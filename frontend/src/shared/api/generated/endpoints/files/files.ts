@@ -96,18 +96,27 @@ export const getPostApiFilesUrl = () => {
 }
 
 export const postApiFiles = async (postApiFilesBody?: PostApiFilesBody, options?: Parameters<typeof httpClient>[1]): Promise<postApiFilesResponse> => {
-    const formData = new FormData();
+    const formData = postApiFilesBody === undefined ? undefined : (() => {
+const formData = new FormData();
 if(postApiFilesBody?.file !== undefined) {
  formData.append(`file`, postApiFilesBody.file);
  }
+return formData;
+})();
 
-  return httpClient<postApiFilesResponse>(getPostApiFilesUrl(),
-  {
+  const requestInit: { body?: unknown } & NonNullable<Parameters<typeof httpClient>[1]> = {
     ...options,
     method: 'POST'
-    ,
-    body: formData
+
+
+  };
+  if (formData === undefined) {
+    delete requestInit.body;
+  } else {
+    requestInit.body = formData;
   }
+  return httpClient<postApiFilesResponse>(getPostApiFilesUrl(),
+  requestInit
 );}
 
 

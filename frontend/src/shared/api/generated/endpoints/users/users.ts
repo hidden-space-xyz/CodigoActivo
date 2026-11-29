@@ -21,6 +21,26 @@ import type {
 
 import { httpClient } from '../../../http-client';
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 export type getApiUsersResponse200 = {
   data: UserResponsePagedResult
   status: 200
@@ -179,25 +199,11 @@ export const getPutApiUsersUserIdUrl = (userId: string,) => {
 export const putApiUsersUserId = async (userId: string,
     updateUserRequest?: UpdateUserRequest, options?: Parameters<typeof httpClient>[1]): Promise<putApiUsersUserIdResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<putApiUsersUserIdResponse>(getPutApiUsersUserIdUrl(userId),
+  return httpClient<putApiUsersUserIdResponse>(getPutApiUsersUserIdUrl(userId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateUserRequest)
   }
 );}
@@ -258,25 +264,11 @@ export const getPatchApiUsersUserIdStaffRoleUrl = (userId: string,) => {
 export const patchApiUsersUserIdStaffRole = async (userId: string,
     setStaffRoleRequest?: SetStaffRoleRequest, options?: Parameters<typeof httpClient>[1]): Promise<patchApiUsersUserIdStaffRoleResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<patchApiUsersUserIdStaffRoleResponse>(getPatchApiUsersUserIdStaffRoleUrl(userId),
+  return httpClient<patchApiUsersUserIdStaffRoleResponse>(getPatchApiUsersUserIdStaffRoleUrl(userId),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(setStaffRoleRequest)
   }
 );}
@@ -305,25 +297,11 @@ export const getPostApiUsersUserIdPrivacyOfficerUrl = (userId: string,) => {
 export const postApiUsersUserIdPrivacyOfficer = async (userId: string,
     designatePrivacyOfficerRequest?: DesignatePrivacyOfficerRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiUsersUserIdPrivacyOfficerResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiUsersUserIdPrivacyOfficerResponse>(getPostApiUsersUserIdPrivacyOfficerUrl(userId),
+  return httpClient<postApiUsersUserIdPrivacyOfficerResponse>(getPostApiUsersUserIdPrivacyOfficerUrl(userId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(designatePrivacyOfficerRequest)
   }
 );}
@@ -352,25 +330,11 @@ export const getPostApiUsersUserIdTwoFactorResetUrl = (userId: string,) => {
 export const postApiUsersUserIdTwoFactorReset = async (userId: string,
     resetTwoFactorRequest?: ResetTwoFactorRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiUsersUserIdTwoFactorResetResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiUsersUserIdTwoFactorResetResponse>(getPostApiUsersUserIdTwoFactorResetUrl(userId),
+  return httpClient<postApiUsersUserIdTwoFactorResetResponse>(getPostApiUsersUserIdTwoFactorResetUrl(userId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(resetTwoFactorRequest)
   }
 );}
@@ -399,25 +363,11 @@ export const getPostApiUsersUserIdChildrenUrl = (userId: string,) => {
 export const postApiUsersUserIdChildren = async (userId: string,
     registerMinorRequest?: RegisterMinorRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiUsersUserIdChildrenResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiUsersUserIdChildrenResponse>(getPostApiUsersUserIdChildrenUrl(userId),
+  return httpClient<postApiUsersUserIdChildrenResponse>(getPostApiUsersUserIdChildrenUrl(userId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(registerMinorRequest)
   }
 );}
@@ -446,25 +396,11 @@ export const getPatchApiUsersUserIdPasswordUrl = (userId: string,) => {
 export const patchApiUsersUserIdPassword = async (userId: string,
     changePasswordRequest?: ChangePasswordRequest, options?: Parameters<typeof httpClient>[1]): Promise<patchApiUsersUserIdPasswordResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<patchApiUsersUserIdPasswordResponse>(getPatchApiUsersUserIdPasswordUrl(userId),
+  return httpClient<patchApiUsersUserIdPasswordResponse>(getPatchApiUsersUserIdPasswordUrl(userId),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(changePasswordRequest)
   }
 );}

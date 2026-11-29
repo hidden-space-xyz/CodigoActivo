@@ -13,17 +13,14 @@ function leaves(value: unknown, path = ''): [string, string][] {
 }
 
 describe('elementPlusLocale', () => {
-  it('is the Spanish locale with no sentence in English besides a developer warning', () => {
+  it('is the Spanish locale with no sentence in English', () => {
     expect(elementPlusLocale.name).toBe('es')
     const english = new Map(leaves(en.el))
     const untranslated = leaves(elementPlusLocale.el).filter(
       ([path, text]) => english.get(path) === text && /[a-z]{3}/i.test(text),
     )
 
-    expect(untranslated.map(([path]) => path)).toEqual([
-      'pagination.total',
-      'pagination.deprecationWarning',
-    ])
+    expect(untranslated.map(([path]) => path)).toEqual(['pagination.total'])
   })
 
   it('starts the weeks of date pickers on Monday', () => {

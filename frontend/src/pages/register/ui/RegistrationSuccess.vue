@@ -38,8 +38,9 @@ const emit = defineEmits<{
 
     <div class="reg-success__verify">
       <p class="reg-success__verify-intro">
-        {{ $t('pages.register.success.verifyIntroBefore') }} <b>{{ email }}</b
-        >{{ $t('pages.register.success.verifyIntroAfter') }}
+        {{ $t('pages.register.success.verifyIntroBefore') }} <b>{{ email }}</b>{{
+          $t('pages.register.success.verifyIntroAfter')
+        }}
       </p>
       <p class="reg-success__resend">
         {{ $t('pages.register.success.resendPrompt') }}

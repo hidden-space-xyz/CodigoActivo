@@ -28,7 +28,7 @@ public sealed class JsonResponseMediaTypeFilter : IOperationFilter
         KeepJsonOnly(operation.RequestBody?.Content);
     }
 
-    private static void KeepJsonOnly(IDictionary<string, OpenApiMediaType>? content)
+    private static void KeepJsonOnly(IDictionary<string, IOpenApiMediaType>? content)
     {
         if (content?.ContainsKey("application/json") is not true)
         {

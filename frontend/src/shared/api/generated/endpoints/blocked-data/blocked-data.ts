@@ -23,6 +23,26 @@ import type {
 
 import { httpClient } from '../../../http-client';
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 export type getApiBlockedDataAccessResponse200 = {
   data: BlockedDataAccessResponse
   status: 200
@@ -116,25 +136,11 @@ export const getPostApiBlockedDataConsultationsUrl = () => {
 
 export const postApiBlockedDataConsultations = async (openBlockedDataConsultationRequest?: OpenBlockedDataConsultationRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiBlockedDataConsultationsResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiBlockedDataConsultationsResponse>(getPostApiBlockedDataConsultationsUrl(),
+  return httpClient<postApiBlockedDataConsultationsResponse>(getPostApiBlockedDataConsultationsUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(openBlockedDataConsultationRequest)
   }
 );}
@@ -201,25 +207,11 @@ export const getPostApiBlockedDataConsultationsCodeUrl = () => {
 
 export const postApiBlockedDataConsultationsCode = async (blockedDataConsultationCodeRequest?: BlockedDataConsultationCodeRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiBlockedDataConsultationsCodeResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiBlockedDataConsultationsCodeResponse>(getPostApiBlockedDataConsultationsCodeUrl(),
+  return httpClient<postApiBlockedDataConsultationsCodeResponse>(getPostApiBlockedDataConsultationsCodeUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(blockedDataConsultationCodeRequest)
   }
 );}
@@ -248,25 +240,11 @@ export const getPostApiBlockedDataConsultationsConsultationIdSearchesUrl = (cons
 export const postApiBlockedDataConsultationsConsultationIdSearches = async (consultationId: string,
     searchBlockedDataRequest?: SearchBlockedDataRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiBlockedDataConsultationsConsultationIdSearchesResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiBlockedDataConsultationsConsultationIdSearchesResponse>(getPostApiBlockedDataConsultationsConsultationIdSearchesUrl(consultationId),
+  return httpClient<postApiBlockedDataConsultationsConsultationIdSearchesResponse>(getPostApiBlockedDataConsultationsConsultationIdSearchesUrl(consultationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(searchBlockedDataRequest)
   }
 );}
@@ -295,25 +273,11 @@ export const getPostApiBlockedDataConsultationsConsultationIdExtractsUrl = (cons
 export const postApiBlockedDataConsultationsConsultationIdExtracts = async (consultationId: string,
     exportBlockedDataRequest?: ExportBlockedDataRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiBlockedDataConsultationsConsultationIdExtractsResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiBlockedDataConsultationsConsultationIdExtractsResponse>(getPostApiBlockedDataConsultationsConsultationIdExtractsUrl(consultationId),
+  return httpClient<postApiBlockedDataConsultationsConsultationIdExtractsResponse>(getPostApiBlockedDataConsultationsConsultationIdExtractsUrl(consultationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(exportBlockedDataRequest)
   }
 );}
@@ -342,25 +306,11 @@ export const getPostApiBlockedDataConsultationsConsultationIdHoldsUrl = (consult
 export const postApiBlockedDataConsultationsConsultationIdHolds = async (consultationId: string,
     placeBlockedDataHoldRequest?: PlaceBlockedDataHoldRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiBlockedDataConsultationsConsultationIdHoldsResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiBlockedDataConsultationsConsultationIdHoldsResponse>(getPostApiBlockedDataConsultationsConsultationIdHoldsUrl(consultationId),
+  return httpClient<postApiBlockedDataConsultationsConsultationIdHoldsResponse>(getPostApiBlockedDataConsultationsConsultationIdHoldsUrl(consultationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(placeBlockedDataHoldRequest)
   }
 );}

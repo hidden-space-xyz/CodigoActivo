@@ -57,8 +57,7 @@ const {
             </template>
             <template v-else>
               {{ $t('pages.loginTwoFactor.emailIntroBefore') }}
-              <b>{{ maskedEmail }}</b
-              >{{ $t('pages.loginTwoFactor.emailIntroAfter') }}
+              <b>{{ maskedEmail }}</b>{{ $t('pages.loginTwoFactor.emailIntroAfter') }}
             </template>
           </p>
 

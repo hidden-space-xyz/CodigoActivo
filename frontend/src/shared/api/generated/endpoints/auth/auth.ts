@@ -23,6 +23,26 @@ import type {
 
 import { httpClient } from '../../../http-client';
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 export type getApiAuthCsrfResponse200 = {
   data: CsrfTokenResponse
   status: 200
@@ -77,25 +97,11 @@ export const getPostApiAuthRegisterUrl = () => {
 
 export const postApiAuthRegister = async (registerRequest?: RegisterRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiAuthRegisterResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiAuthRegisterResponse>(getPostApiAuthRegisterUrl(),
+  return httpClient<postApiAuthRegisterResponse>(getPostApiAuthRegisterUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(registerRequest)
   }
 );}
@@ -124,25 +130,11 @@ export const getPatchApiAuthUserIdVerifyUrl = (userId: string,) => {
 export const patchApiAuthUserIdVerify = async (userId: string,
     verifyRequest?: VerifyRequest, options?: Parameters<typeof httpClient>[1]): Promise<patchApiAuthUserIdVerifyResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<patchApiAuthUserIdVerifyResponse>(getPatchApiAuthUserIdVerifyUrl(userId),
+  return httpClient<patchApiAuthUserIdVerifyResponse>(getPatchApiAuthUserIdVerifyUrl(userId),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(verifyRequest)
   }
 );}
@@ -170,25 +162,11 @@ export const getPostApiAuthResendVerificationUrl = () => {
 
 export const postApiAuthResendVerification = async (resendVerificationRequest?: ResendVerificationRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiAuthResendVerificationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiAuthResendVerificationResponse>(getPostApiAuthResendVerificationUrl(),
+  return httpClient<postApiAuthResendVerificationResponse>(getPostApiAuthResendVerificationUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(resendVerificationRequest)
   }
 );}
@@ -217,25 +195,11 @@ export const getPatchApiAuthUserIdConfirmEmailUrl = (userId: string,) => {
 export const patchApiAuthUserIdConfirmEmail = async (userId: string,
     verifyRequest?: VerifyRequest, options?: Parameters<typeof httpClient>[1]): Promise<patchApiAuthUserIdConfirmEmailResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<patchApiAuthUserIdConfirmEmailResponse>(getPatchApiAuthUserIdConfirmEmailUrl(userId),
+  return httpClient<patchApiAuthUserIdConfirmEmailResponse>(getPatchApiAuthUserIdConfirmEmailUrl(userId),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(verifyRequest)
   }
 );}
@@ -263,25 +227,11 @@ export const getPostApiAuthForgotPasswordUrl = () => {
 
 export const postApiAuthForgotPassword = async (forgotPasswordRequest?: ForgotPasswordRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiAuthForgotPasswordResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiAuthForgotPasswordResponse>(getPostApiAuthForgotPasswordUrl(),
+  return httpClient<postApiAuthForgotPasswordResponse>(getPostApiAuthForgotPasswordUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(forgotPasswordRequest)
   }
 );}
@@ -310,25 +260,11 @@ export const getPatchApiAuthUserIdResetPasswordUrl = (userId: string,) => {
 export const patchApiAuthUserIdResetPassword = async (userId: string,
     resetPasswordRequest?: ResetPasswordRequest, options?: Parameters<typeof httpClient>[1]): Promise<patchApiAuthUserIdResetPasswordResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<patchApiAuthUserIdResetPasswordResponse>(getPatchApiAuthUserIdResetPasswordUrl(userId),
+  return httpClient<patchApiAuthUserIdResetPasswordResponse>(getPatchApiAuthUserIdResetPasswordUrl(userId),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(resetPasswordRequest)
   }
 );}
@@ -356,25 +292,11 @@ export const getPostApiAuthLoginUrl = () => {
 
 export const postApiAuthLogin = async (loginRequest?: LoginRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiAuthLoginResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiAuthLoginResponse>(getPostApiAuthLoginUrl(),
+  return httpClient<postApiAuthLoginResponse>(getPostApiAuthLoginUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(loginRequest)
   }
 );}
@@ -434,25 +356,11 @@ export const getPostApiAuthLoginTwoFactorUrl = () => {
 
 export const postApiAuthLoginTwoFactor = async (twoFactorLoginRequest?: TwoFactorLoginRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiAuthLoginTwoFactorResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiAuthLoginTwoFactorResponse>(getPostApiAuthLoginTwoFactorUrl(),
+  return httpClient<postApiAuthLoginTwoFactorResponse>(getPostApiAuthLoginTwoFactorUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(twoFactorLoginRequest)
   }
 );}
@@ -512,25 +420,11 @@ export const getPostApiAuthTwoFactorAuthenticatorSetupUrl = () => {
 
 export const postApiAuthTwoFactorAuthenticatorSetup = async (authenticatorSetupRequest?: AuthenticatorSetupRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiAuthTwoFactorAuthenticatorSetupResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiAuthTwoFactorAuthenticatorSetupResponse>(getPostApiAuthTwoFactorAuthenticatorSetupUrl(),
+  return httpClient<postApiAuthTwoFactorAuthenticatorSetupResponse>(getPostApiAuthTwoFactorAuthenticatorSetupUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(authenticatorSetupRequest)
   }
 );}
@@ -558,25 +452,11 @@ export const getPostApiAuthTwoFactorAuthenticatorConfirmUrl = () => {
 
 export const postApiAuthTwoFactorAuthenticatorConfirm = async (confirmAuthenticatorRequest?: ConfirmAuthenticatorRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiAuthTwoFactorAuthenticatorConfirmResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiAuthTwoFactorAuthenticatorConfirmResponse>(getPostApiAuthTwoFactorAuthenticatorConfirmUrl(),
+  return httpClient<postApiAuthTwoFactorAuthenticatorConfirmResponse>(getPostApiAuthTwoFactorAuthenticatorConfirmUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(confirmAuthenticatorRequest)
   }
 );}
@@ -604,25 +484,11 @@ export const getPostApiAuthTwoFactorEmailUrl = () => {
 
 export const postApiAuthTwoFactorEmail = async (disableAuthenticatorRequest?: DisableAuthenticatorRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiAuthTwoFactorEmailResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiAuthTwoFactorEmailResponse>(getPostApiAuthTwoFactorEmailUrl(),
+  return httpClient<postApiAuthTwoFactorEmailResponse>(getPostApiAuthTwoFactorEmailUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(disableAuthenticatorRequest)
   }
 );}

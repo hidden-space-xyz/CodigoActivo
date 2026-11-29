@@ -31,6 +31,26 @@ import type {
 
 import { httpClient } from '../../../http-client';
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 export type getApiEventsTermsDocumentResponse200 = {
   data: TermsDocumentResponsePagedResult
   status: 200
@@ -92,25 +112,11 @@ export const getPostApiEventsTermsDocumentUrl = () => {
 
 export const postApiEventsTermsDocument = async (createTermsDocumentRequest?: CreateTermsDocumentRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiEventsTermsDocumentResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiEventsTermsDocumentResponse>(getPostApiEventsTermsDocumentUrl(),
+  return httpClient<postApiEventsTermsDocumentResponse>(getPostApiEventsTermsDocumentUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createTermsDocumentRequest)
   }
 );}
@@ -139,25 +145,11 @@ export const getPutApiEventsTermsDocumentTermsDocumentIdUrl = (termsDocumentId: 
 export const putApiEventsTermsDocumentTermsDocumentId = async (termsDocumentId: string,
     updateTermsDocumentRequest?: UpdateTermsDocumentRequest, options?: Parameters<typeof httpClient>[1]): Promise<putApiEventsTermsDocumentTermsDocumentIdResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<putApiEventsTermsDocumentTermsDocumentIdResponse>(getPutApiEventsTermsDocumentTermsDocumentIdUrl(termsDocumentId),
+  return httpClient<putApiEventsTermsDocumentTermsDocumentIdResponse>(getPutApiEventsTermsDocumentTermsDocumentIdUrl(termsDocumentId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateTermsDocumentRequest)
   }
 );}
@@ -259,25 +251,11 @@ export const getPutApiEventsEventIdRatingUrl = (eventId: string,) => {
 export const putApiEventsEventIdRating = async (eventId: string,
     saveEventRatingRequest?: SaveEventRatingRequest, options?: Parameters<typeof httpClient>[1]): Promise<putApiEventsEventIdRatingResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<putApiEventsEventIdRatingResponse>(getPutApiEventsEventIdRatingUrl(eventId),
+  return httpClient<putApiEventsEventIdRatingResponse>(getPutApiEventsEventIdRatingUrl(eventId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(saveEventRatingRequest)
   }
 );}
@@ -376,25 +354,11 @@ export const getPostApiEventsUrl = () => {
 
 export const postApiEvents = async (createEventRequest?: CreateEventRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiEventsResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiEventsResponse>(getPostApiEventsUrl(),
+  return httpClient<postApiEventsResponse>(getPostApiEventsUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createEventRequest)
   }
 );}
@@ -519,25 +483,11 @@ export const getPutApiEventsEventIdUrl = (eventId: string,) => {
 export const putApiEventsEventId = async (eventId: string,
     updateEventRequest?: UpdateEventRequest, options?: Parameters<typeof httpClient>[1]): Promise<putApiEventsEventIdResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<putApiEventsEventIdResponse>(getPutApiEventsEventIdUrl(eventId),
+  return httpClient<putApiEventsEventIdResponse>(getPutApiEventsEventIdUrl(eventId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateEventRequest)
   }
 );}
@@ -845,25 +795,11 @@ export const getPostApiEventsCategoryTypeUrl = () => {
 
 export const postApiEventsCategoryType = async (createEventCategoryTypeRequest?: CreateEventCategoryTypeRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiEventsCategoryTypeResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiEventsCategoryTypeResponse>(getPostApiEventsCategoryTypeUrl(),
+  return httpClient<postApiEventsCategoryTypeResponse>(getPostApiEventsCategoryTypeUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createEventCategoryTypeRequest)
   }
 );}
@@ -892,25 +828,11 @@ export const getPutApiEventsCategoryTypeEventCategoryTypeIdUrl = (eventCategoryT
 export const putApiEventsCategoryTypeEventCategoryTypeId = async (eventCategoryTypeId: string,
     updateEventCategoryTypeRequest?: UpdateEventCategoryTypeRequest, options?: Parameters<typeof httpClient>[1]): Promise<putApiEventsCategoryTypeEventCategoryTypeIdResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<putApiEventsCategoryTypeEventCategoryTypeIdResponse>(getPutApiEventsCategoryTypeEventCategoryTypeIdUrl(eventCategoryTypeId),
+  return httpClient<putApiEventsCategoryTypeEventCategoryTypeIdResponse>(getPutApiEventsCategoryTypeEventCategoryTypeIdUrl(eventCategoryTypeId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateEventCategoryTypeRequest)
   }
 );}

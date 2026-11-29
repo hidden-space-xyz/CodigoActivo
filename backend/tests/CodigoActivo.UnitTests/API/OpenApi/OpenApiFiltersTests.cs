@@ -7,9 +7,13 @@ namespace CodigoActivo.UnitTests.API.OpenApi;
 
 public sealed class OpenApiFiltersTests
 {
-    private static Dictionary<string, OpenApiMediaType> Content(params string[] mediaTypes)
+    private static Dictionary<string, IOpenApiMediaType> Content(params string[] mediaTypes)
     {
-        return mediaTypes.ToDictionary(m => m, _ => new OpenApiMediaType(), StringComparer.Ordinal);
+        return mediaTypes.ToDictionary(
+            m => m,
+            IOpenApiMediaType (_) => new OpenApiMediaType(),
+            StringComparer.Ordinal
+        );
     }
 
     private static OpenApiParameter QueryParam(string name)

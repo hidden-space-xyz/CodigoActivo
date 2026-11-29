@@ -17,6 +17,26 @@ import type {
 
 import { httpClient } from '../../../http-client';
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 export type getApiInventoryCategoriesResponse200 = {
   data: InventoryCategorySummaryResponsePagedResult
   status: 200
@@ -78,25 +98,11 @@ export const getPostApiInventoryCategoriesUrl = () => {
 
 export const postApiInventoryCategories = async (createInventoryCategoryRequest?: CreateInventoryCategoryRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiInventoryCategoriesResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiInventoryCategoriesResponse>(getPostApiInventoryCategoriesUrl(),
+  return httpClient<postApiInventoryCategoriesResponse>(getPostApiInventoryCategoriesUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createInventoryCategoryRequest)
   }
 );}
@@ -157,25 +163,11 @@ export const getPutApiInventoryCategoriesCategoryIdUrl = (categoryId: string,) =
 export const putApiInventoryCategoriesCategoryId = async (categoryId: string,
     updateInventoryCategoryRequest?: UpdateInventoryCategoryRequest, options?: Parameters<typeof httpClient>[1]): Promise<putApiInventoryCategoriesCategoryIdResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<putApiInventoryCategoriesCategoryIdResponse>(getPutApiInventoryCategoriesCategoryIdUrl(categoryId),
+  return httpClient<putApiInventoryCategoriesCategoryIdResponse>(getPutApiInventoryCategoriesCategoryIdUrl(categoryId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateInventoryCategoryRequest)
   }
 );}
@@ -268,25 +260,11 @@ export const getPostApiInventoryCategoriesCategoryIdEntriesUrl = (categoryId: st
 export const postApiInventoryCategoriesCategoryIdEntries = async (categoryId: string,
     addInventoryEntryRequest?: AddInventoryEntryRequest, options?: Parameters<typeof httpClient>[1]): Promise<postApiInventoryCategoriesCategoryIdEntriesResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<postApiInventoryCategoriesCategoryIdEntriesResponse>(getPostApiInventoryCategoriesCategoryIdEntriesUrl(categoryId),
+  return httpClient<postApiInventoryCategoriesCategoryIdEntriesResponse>(getPostApiInventoryCategoriesCategoryIdEntriesUrl(categoryId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(addInventoryEntryRequest)
   }
 );}
@@ -317,25 +295,11 @@ export const putApiInventoryCategoriesCategoryIdEntriesEntryId = async (category
     entryId: string,
     updateInventoryEntryRequest?: UpdateInventoryEntryRequest, options?: Parameters<typeof httpClient>[1]): Promise<putApiInventoryCategoriesCategoryIdEntriesEntryIdResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<putApiInventoryCategoriesCategoryIdEntriesEntryIdResponse>(getPutApiInventoryCategoriesCategoryIdEntriesEntryIdUrl(categoryId,entryId),
+  return httpClient<putApiInventoryCategoriesCategoryIdEntriesEntryIdResponse>(getPutApiInventoryCategoriesCategoryIdEntriesEntryIdUrl(categoryId,entryId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateInventoryEntryRequest)
   }
 );}

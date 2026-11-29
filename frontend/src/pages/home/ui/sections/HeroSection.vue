@@ -24,8 +24,7 @@ const stats = [
         </div>
         <h1 class="hero__title" data-testid="home-hero-title">
           {{ $t('pages.home.hero.titleLine1') }}<br />{{ $t('pages.home.hero.titleLine2') }}
-          <span style="color: var(--ca-orange)">{{ $t('pages.home.hero.titleHighlight') }}</span
-          >.
+          <span style="color: var(--ca-orange)">{{ $t('pages.home.hero.titleHighlight') }}</span>.
         </h1>
         <p class="hero__subtitle">{{ $t('pages.home.hero.subtitle') }}</p>
 
