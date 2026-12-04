@@ -15,7 +15,7 @@ x-tools: &tools
 
 services:
   secrets:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     entrypoint:
       - sh
       - -c
@@ -25,7 +25,7 @@ services:
 
   db:
     <<: *server
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     mem_limit: ${PERF_DB_MEMORY:-3g}
     depends_on:
       secrets:
@@ -98,7 +98,7 @@ services:
 
   volume:
     <<: *tools
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     depends_on:
       api:
         condition: service_healthy
