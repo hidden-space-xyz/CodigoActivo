@@ -3,7 +3,7 @@ import { fail, sleep } from 'k6'
 import { Trend } from 'k6/metrics'
 import { MAILPIT_URL } from './config.js'
 
-export const LOGIN_CODE = /^\s*(\d{6})\s*$/m
+export const LOGIN_CODE = /^[ \t]*(\d{6})[ \t]*$/m
 export const VERIFICATION_LINK = /\/verify-account#userId=([0-9a-f-]{36})&code=([^\s<>"')\]]+)/
 export const RESET_LINK = /\/reset-password#userId=([0-9a-f-]{36})&code=([^\s<>"')\]]+)/
 

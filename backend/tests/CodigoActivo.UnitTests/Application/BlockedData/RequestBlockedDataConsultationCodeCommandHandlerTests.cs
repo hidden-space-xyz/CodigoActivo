@@ -20,7 +20,7 @@ namespace CodigoActivo.UnitTests.Application.BlockedData;
 
 public sealed class RequestBlockedDataConsultationCodeCommandHandlerTests
 {
-    private const string Password = "Str0ngPass!23";
+    private const string Password = "account-password";
     private const string OfficerEmail = "dpd@test.com";
 
     private readonly IUserRepository users = Substitute.For<IUserRepository>();

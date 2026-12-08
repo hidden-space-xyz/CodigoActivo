@@ -31,8 +31,9 @@ leaves out; each failing test or diagnostic names the rule it guards.
   with `[FromServices]` and contain no business logic.
 - Commands and queries carry typed identifiers and validated fields (`[property: ...]` DataAnnotations checked
   by the validation decorator). HTTP requests live in `API/<Feature>/Contracts/` with standard attributes only,
-  plus the catalog membership check through `CatalogIdentifiers`, and map themselves to the command. Reuse the
-  binding primitives of `Application/Common/Querying` for list criteria and write mappings by hand.
+  plus the catalog membership check through `CatalogIdentifiers`, and map themselves to the command; a
+  value-type field of a body takes `[property: JsonRequired]` unless a default states what leaving it out means.
+  Reuse the binding primitives of `Application/Common/Querying` for list criteria and write mappings by hand.
 - Queries read the rows of `IReadStore` and materialize them through `IQueryExecutor` (the dashboard port
   `IDashboardCountsReader` and the log port `ILogEntryReader` are the exceptions); a cacheable query implements
   `ICachedQuery`.

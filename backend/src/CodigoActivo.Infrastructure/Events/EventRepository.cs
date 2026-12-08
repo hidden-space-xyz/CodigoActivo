@@ -20,6 +20,7 @@ public class EventRepository(CodigoActivoDbContext context)
     {
         return Set.Include(e => e.Categories)
             .Include(e => e.TermsDocuments)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(e => e.Id == id, ct);
     }
 
@@ -49,6 +50,7 @@ public class EventRepository(CodigoActivoDbContext context)
     {
         return await Set.Include(e => e.Categories)
             .Include(e => e.TermsDocuments)
+            .AsSplitQuery()
             .Where(e =>
                 e.Categories.Any(category => category.EventCategoryTypeId == categoryTypeId)
             )

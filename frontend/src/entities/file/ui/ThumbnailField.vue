@@ -140,6 +140,7 @@ onBeforeUnmount(revokeObjectUrl)
       :accept="IMAGE_UPLOAD_ACCEPT"
       class="thumb__input"
       data-testid="thumbnail-input"
+      :aria-label="$t('entities.file.thumbnail.select')"
       aria-hidden="true"
       tabindex="-1"
       @change="onChange"

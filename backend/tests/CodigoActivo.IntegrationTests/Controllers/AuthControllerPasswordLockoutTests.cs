@@ -22,7 +22,7 @@ public sealed class AuthControllerPasswordLockoutTests(CodigoActivoWebAppFactory
 {
     private const string LoginUrl = "/api/auth/login";
     private const string WrongPassword = "Definitely-Not-The-Password";
-    private const string NewPassword = "NuevaPass123!";
+    private const string NewPassword = "renewed-account-password";
     private const int Threshold = 5;
     private static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
 

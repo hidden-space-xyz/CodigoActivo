@@ -43,7 +43,6 @@ public sealed class ProductionConfigurationTests
     [Theory]
     [InlineData("POSTGRES_PASSWORD", "short", "POSTGRES_PASSWORD")]
     [InlineData("POSTGRES_PASSWORD", null, "POSTGRES_PASSWORD")]
-    [InlineData("APP_BASE_URL", "http://app.test", "APP_BASE_URL")]
     [InlineData("APP_BASE_URL", "https://example.org", "APP_BASE_URL")]
     [InlineData("APP_BASE_URL", "https://app.test", "APP_BASE_URL")]
     [InlineData("APP_BASE_URL", "https://192.168.1.20", "APP_BASE_URL")]
@@ -69,6 +68,19 @@ public sealed class ProductionConfigurationTests
         var act = () => ProductionConfiguration.Validate(config);
 
         act.Should().Throw<InvalidOperationException>().WithMessage($"*{expectedMessage}*");
+    }
+
+    [Fact]
+    public void ValidatePlainHttpBaseUrlThrows()
+    {
+        var plainHttp = new UriBuilder(Uri.UriSchemeHttp, "codigoactivo.es").Uri.ToString();
+        var config = BuildConfiguration(
+            new KeyValuePair<string, string?>("APP_BASE_URL", plainHttp)
+        );
+
+        var act = () => ProductionConfiguration.Validate(config);
+
+        act.Should().Throw<InvalidOperationException>().WithMessage("*APP_BASE_URL*");
     }
 
     [Fact]

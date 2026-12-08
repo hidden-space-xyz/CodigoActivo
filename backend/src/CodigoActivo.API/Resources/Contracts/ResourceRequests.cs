@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using CodigoActivo.API.Contracts;
 using CodigoActivo.Application.Common.Catalogs;
 using CodigoActivo.Application.Common.Validation;
@@ -29,8 +30,8 @@ public record CreateResourceRequest(
     [Required] [MaxLength(300)] string Subtitle,
     [MaxLength(RichTextAllowlist.MaxJsonLength)] string? Description,
     [MaxLength(500)] string? Url,
-    Guid ResourceTypeId,
-    Guid ThumbnailId
+    [property: JsonRequired] Guid ResourceTypeId,
+    [property: JsonRequired] Guid ThumbnailId
 ) : IValidatableObject
 {
     /// <inheritdoc />
@@ -81,8 +82,8 @@ public record UpdateResourceRequest(
     [Required] [MaxLength(300)] string Subtitle,
     [MaxLength(RichTextAllowlist.MaxJsonLength)] string? Description,
     [MaxLength(500)] string? Url,
-    Guid ResourceTypeId,
-    Guid ThumbnailId
+    [property: JsonRequired] Guid ResourceTypeId,
+    [property: JsonRequired] Guid ThumbnailId
 ) : IValidatableObject
 {
     /// <inheritdoc />

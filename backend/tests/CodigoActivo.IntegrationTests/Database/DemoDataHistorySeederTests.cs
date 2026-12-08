@@ -179,6 +179,7 @@ public sealed class DemoDataHistorySeederTests(CodigoActivoWebAppFactory factory
         var consultations = await Factory.QueryAsync(db =>
             db.BlockedDataConsultations.Include(c => c.Findings)
                 .Include(c => c.Extracts)
+                .AsSplitQuery()
                 .ToListAsync(Ct)
         );
         consultations.Select(c => c.Requester).Distinct().Should().HaveCountGreaterThan(1);

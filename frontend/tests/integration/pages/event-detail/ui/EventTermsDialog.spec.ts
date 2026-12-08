@@ -225,7 +225,7 @@ describe('EventTermsDialog signatures', () => {
 
     await click(termsCheckbox(document.body, SIGNED_DOC.id))
 
-    expect(signatureCanvas()?.getAttribute('aria-label')).toBe(
+    expect(signatureCanvas()?.closest('[role="img"]')?.getAttribute('aria-label')).toBe(
       t('pages.eventDetail.terms.signature.label', { name: SIGNED_DOC.name }),
     )
   })

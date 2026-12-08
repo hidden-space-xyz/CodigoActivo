@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using CodigoActivo.Application.Common.Validation;
 using CodigoActivo.Application.Events.Commands;
 using CodigoActivo.Domain.EventCategories;
@@ -40,7 +41,7 @@ public record CreateEventRequest(
     DateTimeOffset? EarlySignupStartsAt,
     [Required] DateTimeOffset? SignupStartsAt,
     [Required] DateTimeOffset? SignupEndsAt,
-    Guid ThumbnailId,
+    [property: JsonRequired] Guid ThumbnailId,
     [MaxLength(50)] IReadOnlyList<Guid>? CategoryTypeIds,
     [MaxLength(50)] IReadOnlyList<EventTermsDocumentRequest>? TermsDocuments
 )
@@ -102,7 +103,7 @@ public record UpdateEventRequest(
     DateTimeOffset? EarlySignupStartsAt,
     [Required] DateTimeOffset? SignupStartsAt,
     [Required] DateTimeOffset? SignupEndsAt,
-    Guid ThumbnailId,
+    [property: JsonRequired] Guid ThumbnailId,
     [MaxLength(50)] IReadOnlyList<Guid>? CategoryTypeIds,
     [MaxLength(50)] IReadOnlyList<EventTermsDocumentRequest>? TermsDocuments
 )

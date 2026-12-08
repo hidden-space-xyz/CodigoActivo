@@ -16,7 +16,10 @@ public static class HttpContextExtensions
     /// <returns>A task that represents the asynchronous operation.</returns>
     public static Task WriteApiErrorAsync(this HttpContext context, ApiError error)
     {
-        return context.WriteApiErrorAsync(ApiErrorResponseExtensions.Create(error, context));
+        return context.WriteApiErrorAsync(
+            ApiErrorResponseExtensions.Create(error, context),
+            context.RequestAborted
+        );
     }
 
     /// <summary>

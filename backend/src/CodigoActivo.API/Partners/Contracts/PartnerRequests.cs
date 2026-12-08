@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using CodigoActivo.Application.Partners.Commands;
 using CodigoActivo.Domain.Files;
 using CodigoActivo.Domain.Partners;
@@ -16,9 +17,9 @@ namespace CodigoActivo.API.Partners.Contracts;
 public record CreatePartnerRequest(
     [Required] [MaxLength(200)] string Name,
     [Required] DateOnly? FromDate,
-    [Range(0, int.MaxValue)] int Tier,
+    [property: JsonRequired] [Range(0, int.MaxValue)] int Tier,
     [MaxLength(500)] string? Website,
-    Guid ThumbnailId
+    [property: JsonRequired] Guid ThumbnailId
 )
 {
     /// <summary>
@@ -48,9 +49,9 @@ public record CreatePartnerRequest(
 public record UpdatePartnerRequest(
     [Required] [MaxLength(200)] string Name,
     [Required] DateOnly? FromDate,
-    [Range(0, int.MaxValue)] int Tier,
+    [property: JsonRequired] [Range(0, int.MaxValue)] int Tier,
     [MaxLength(500)] string? Website,
-    Guid ThumbnailId
+    [property: JsonRequired] Guid ThumbnailId
 )
 {
     /// <summary>

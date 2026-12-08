@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using CodigoActivo.API.Contracts;
 using CodigoActivo.Application.Activities.Commands;
 using CodigoActivo.Application.Common.Catalogs;
@@ -56,10 +57,10 @@ public record CreateActivityRequest(
     [Required] [MaxLength(200)] string Title,
     [Required] [MaxLength(4000)] string Description,
     [Required] [MaxLength(200)] string Location,
-    [Required] Guid ActivityModalityTypeId,
+    [property: JsonRequired] Guid ActivityModalityTypeId,
     [Required] DateTimeOffset? ActivityStartsAt,
     [Required] DateTimeOffset? ActivityEndsAt,
-    Guid ThumbnailId,
+    [property: JsonRequired] Guid ThumbnailId,
     [MaxLength(50)] IReadOnlyList<ActivityRoleCapacityRequest>? RoleCapacities
 ) : IValidatableObject
 {
@@ -115,10 +116,10 @@ public record UpdateActivityRequest(
     [Required] [MaxLength(200)] string Title,
     [Required] [MaxLength(4000)] string Description,
     [Required] [MaxLength(200)] string Location,
-    [Required] Guid ActivityModalityTypeId,
+    [property: JsonRequired] Guid ActivityModalityTypeId,
     [Required] DateTimeOffset? ActivityStartsAt,
     [Required] DateTimeOffset? ActivityEndsAt,
-    Guid ThumbnailId,
+    [property: JsonRequired] Guid ThumbnailId,
     [MaxLength(50)] IReadOnlyList<ActivityRoleCapacityRequest>? RoleCapacities
 ) : IValidatableObject
 {
@@ -183,7 +184,7 @@ public record TermsDecisionRequest(
 /// Decisions on the terms documents of the event for the person signed up, if any were asked.
 /// </param>
 public record AssignRequest(
-    [Required] Guid ActivityRoleTypeId,
+    [property: JsonRequired] Guid ActivityRoleTypeId,
     [MaxLength(50)] IReadOnlyList<TermsDecisionRequest>? TermsDecisions = null
 ) : IValidatableObject
 {
@@ -279,7 +280,8 @@ public record HouseholdAssignmentRequest(
 /// Contains the client-supplied data used to change the status of a signup.
 /// </summary>
 /// <param name="AssignmentStatusId">Identifier of the new signup status.</param>
-public record ChangeAssignmentStatusRequest([Required] Guid AssignmentStatusId) : IValidatableObject
+public record ChangeAssignmentStatusRequest([property: JsonRequired] Guid AssignmentStatusId)
+    : IValidatableObject
 {
     /// <inheritdoc />
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
@@ -311,7 +313,8 @@ public record ChangeAssignmentStatusRequest([Required] Guid AssignmentStatusId) 
 /// Contains the client-supplied data used to change the role of a signup.
 /// </summary>
 /// <param name="ActivityRoleTypeId">Identifier of the new role.</param>
-public record ChangeAssignmentRoleRequest([Required] Guid ActivityRoleTypeId) : IValidatableObject
+public record ChangeAssignmentRoleRequest([property: JsonRequired] Guid ActivityRoleTypeId)
+    : IValidatableObject
 {
     /// <inheritdoc />
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

@@ -294,7 +294,7 @@ public sealed class SmtpEmailSender(SmtpOptions options, SmtpServerLimits server
         public async ValueTask DisposeAsync()
         {
             await DisconnectQuietlyAsync();
-            client.Dispose();
+            await client.DisposeAsync();
         }
 
         private async Task<bool> RespondsAsync(CancellationToken ct)

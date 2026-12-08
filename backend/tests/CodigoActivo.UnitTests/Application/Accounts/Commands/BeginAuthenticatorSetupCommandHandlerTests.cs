@@ -16,8 +16,8 @@ namespace CodigoActivo.UnitTests.Application.Accounts.Commands;
 
 public sealed class BeginAuthenticatorSetupCommandHandlerTests
 {
-    private const string Secret = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
     private const string EmailCode = "482913";
+    private static readonly string Secret = AuthenticatorSecrets.Rfc6238;
 
     private readonly IUserRepository users = Substitute.For<IUserRepository>();
     private readonly IUnitOfWork uow = Substitute.For<IUnitOfWork>();
@@ -127,7 +127,7 @@ public sealed class BeginAuthenticatorSetupCommandHandlerTests
         var result = await SetupAsync(user.Id.Value, "password123");
 
         result.IsSuccess.Should().BeTrue();
-        result.Value.SharedKey.Should().Be("JBSW Y3DP EHPK 3PXP JBSW Y3DP EHPK 3PXP");
+        result.Value.SharedKey.Should().Be("GEZD GNBV GY3T QOJQ GEZD GNBV GY3T QOJQ");
         result
             .Value.AuthenticatorUri.Should()
             .Be(

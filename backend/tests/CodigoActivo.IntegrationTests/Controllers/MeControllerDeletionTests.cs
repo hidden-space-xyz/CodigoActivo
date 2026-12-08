@@ -27,17 +27,18 @@ public sealed class MeControllerDeletionTests(CodigoActivoWebAppFactory factory)
 {
     private const string CodeUrl = "/api/me/confirmation-code";
     private const string DeletionUrl = "/api/me/deletion";
-    private const string Secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
-
     private static readonly DateTimeOffset SeededAt = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
     private static readonly Guid EventId = new("eeeeeeee-0000-0000-0000-000000000001");
     private static readonly Guid ActivityId = new("eeeeeeee-0000-0000-0000-000000000002");
     private static readonly Guid ThumbnailId = new("eeeeeeee-0000-0000-0000-000000000003");
     private static readonly Guid TermsDocumentId = new("eeeeeeee-0000-0000-0000-000000000004");
 
-    private string CurrentCode(string secret = Secret)
+    private string CurrentCode()
     {
-        return TotpService.ComputeCode(secret, TotpService.StepOf(Factory.Clock.UtcNow));
+        return TotpService.ComputeCode(
+            TestSeedData.AuthenticatorSecret,
+            TotpService.StepOf(Factory.Clock.UtcNow)
+        );
     }
 
     /// <summary>
@@ -142,7 +143,10 @@ public sealed class MeControllerDeletionTests(CodigoActivoWebAppFactory factory)
                 new
                 {
                     TwoFactorMethod = TwoFactorMethod.Authenticator,
-                    Authenticator = new { Key = FakeSecretProtector.Prefix + Secret },
+                    Authenticator = new
+                    {
+                        Key = FakeSecretProtector.Prefix + TestSeedData.AuthenticatorSecret,
+                    },
                 }
             );
         });

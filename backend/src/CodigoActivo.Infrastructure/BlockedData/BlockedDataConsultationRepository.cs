@@ -21,6 +21,7 @@ public sealed class BlockedDataConsultationRepository(CodigoActivoDbContext cont
     {
         return Set.Include(c => c.Findings)
             .Include(c => c.Extracts)
+            .AsSplitQuery()
             .SingleOrDefaultAsync(c => c.Id == id, ct);
     }
 

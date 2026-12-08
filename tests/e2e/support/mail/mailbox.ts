@@ -156,7 +156,7 @@ export class Mailbox {
 
 /** The six-digit code a code email carries on a line of its own. */
 export function codeIn(email: Email): string {
-  const code = /^\s*(\d{6})\s*$/m.exec(email.text)?.[1]
+  const code = /^[ \t]*(\d{6})[ \t]*$/m.exec(email.text)?.[1]
   if (!code) throw new Error(`«${email.subject}» carries no code`)
   return code
 }

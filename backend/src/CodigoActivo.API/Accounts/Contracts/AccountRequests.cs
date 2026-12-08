@@ -121,7 +121,9 @@ public record DisableAuthenticatorRequest(
 /// Whether the adult declares being of age; a registration without it is refused
 /// (<c>UserAdultDeclarationRequired</c>).
 /// </param>
-/// <param name="NewsConsent">Whether the adult agrees to receive news by email.</param>
+/// <param name="NewsConsent">
+/// Whether the adult agrees to receive news by email; a registration without it gives no consent.
+/// </param>
 /// <param name="Minors">
 /// Minors registered in the household of the adult, at most <see cref="Household.MaxDependents"/>;
 /// <see langword="null"/> means none.
@@ -137,10 +139,10 @@ public record RegisterRequest(
     [Required] [MaxLength(40)] string Phone,
     [Required] [MinLength(12)] [MaxLength(128)] string Password,
     [Required] [MaxLength(12)] string NationalId,
-    [EnumDataType(typeof(Gender))] Gender Gender,
-    bool DeclaresAdult,
-    bool NewsConsent,
-    [MaxLength(Household.MaxDependents)] IReadOnlyList<RegisterMinorRequest>? Minors,
+    [property: JsonRequired] [EnumDataType(typeof(Gender))] Gender Gender,
+    bool DeclaresAdult = false,
+    bool NewsConsent = false,
+    [MaxLength(Household.MaxDependents)] IReadOnlyList<RegisterMinorRequest>? Minors = null,
     [MaxLength(40)] string? SecondaryPhone = null
 )
 {
@@ -181,9 +183,9 @@ public record RegisterRequest(
 public record RegisterMinorRequest(
     [Required] [MaxLength(120)] string FirstName,
     [Required] [MaxLength(120)] string LastName,
-    DateOnly BirthDate,
-    [EnumDataType(typeof(Gender))] Gender Gender,
-    bool DeclaresGuardianship
+    [property: JsonRequired] DateOnly BirthDate,
+    [property: JsonRequired] [EnumDataType(typeof(Gender))] Gender Gender,
+    bool DeclaresGuardianship = false
 )
 {
     /// <summary>

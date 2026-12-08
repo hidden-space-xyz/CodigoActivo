@@ -16,7 +16,7 @@ namespace CodigoActivo.UnitTests.Application.Accounts.Commands;
 
 public sealed class CompleteLoginCommandHandlerTests
 {
-    private const string Secret = "JBSWY3DPEHPK3PXP";
+    private static readonly string Secret = AuthenticatorSecrets.Rfc6238;
 
     private static readonly LoginChallengeId Challenge = LoginChallengeId.New();
 

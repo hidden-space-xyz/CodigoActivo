@@ -60,13 +60,13 @@ watch(
   >
     <div v-if="certificate" class="cert-preview">
       <div class="cert-preview__stage" :style="{ aspectRatio: String(SHEET_RATIO) }">
-        <canvas
-          ref="canvasEl"
-          class="cert-preview__canvas"
-          data-testid="certificate-dialog-canvas"
-          role="img"
-          :aria-label="certificate.eventTitle"
-        />
+        <div class="cert-preview__image" role="img" :aria-label="certificate.eventTitle">
+          <canvas
+            ref="canvasEl"
+            class="cert-preview__canvas"
+            data-testid="certificate-dialog-canvas"
+          />
+        </div>
         <div v-if="painting" class="cert-preview__veil">{{ $t('common.loading') }}</div>
         <div v-else-if="failed" class="cert-preview__veil">
           {{ $t('pages.account.certificates.renderError') }}
@@ -116,6 +116,10 @@ watch(
   overflow: hidden;
   background: var(--ca-certificate-paper);
   box-shadow: var(--ca-shadow-md);
+}
+
+.cert-preview__image {
+  height: 100%;
 }
 
 .cert-preview__canvas {

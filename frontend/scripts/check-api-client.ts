@@ -22,7 +22,7 @@ async function listFiles(root: string, directory = root): Promise<string[]> {
     }
   }
 
-  return files.sort()
+  return files.sort((left, right) => left.localeCompare(right))
 }
 
 async function normalizedContents(root: string, file: string): Promise<string> {

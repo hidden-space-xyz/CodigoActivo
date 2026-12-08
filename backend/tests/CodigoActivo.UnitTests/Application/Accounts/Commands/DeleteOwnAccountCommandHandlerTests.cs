@@ -18,9 +18,9 @@ namespace CodigoActivo.UnitTests.Application.Accounts.Commands;
 
 public sealed class DeleteOwnAccountCommandHandlerTests
 {
-    private const string Password = "Str0ngPass!23";
+    private const string Password = "account-password";
     private const string EmailCode = "482913";
-    private const string Secret = "JBSWY3DPEHPK3PXP";
+    private static readonly string Secret = AuthenticatorSecrets.Rfc6238;
 
     private readonly IUserRepository users = Substitute.For<IUserRepository>();
     private readonly IAccountErasureStore erasureStore = Substitute.For<IAccountErasureStore>();

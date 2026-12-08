@@ -1,6 +1,7 @@
 using CodigoActivo.Domain.Common;
 using CodigoActivo.Domain.Users;
 using CodigoActivo.Infrastructure.Database.Context;
+using OtpNet;
 
 namespace CodigoActivo.IntegrationTests.Infrastructure;
 
@@ -8,8 +9,12 @@ public sealed record TestCredentials(string Identifier, string Password);
 
 public static class TestSeedData
 {
-    public const string Password = "Str0ngPass!23";
+    public const string Password = "seeded-account-password";
     public const string PasswordHash = FakePasswordHasher.Prefix + Password;
+
+    public static readonly string AuthenticatorSecret = Base32Encoding.ToString(
+        "12345678901234567890"u8.ToArray()
+    );
 
     public static class Users
     {

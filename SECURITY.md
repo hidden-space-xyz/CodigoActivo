@@ -344,6 +344,10 @@ recover the account.
   (`[HttpUrl]`, `[RichText]`, `[SpanishNationalId]`, `[NotDefaultOrFutureDate]`), are checked
   again on every command before its handler runs, whatever starts it. JSON bodies accept enum values only by
   their declared name, never as integers, and enums bound from the query string reject undefined values.
+- A JSON body must carry every value-type field (identifier, enum, number, date or flag) its request declares
+  without a default (`[JsonRequired]`): one left out is answered `RequestValidationFailed` instead of being
+  read as zero, an empty identifier or `false`. Flags whose omission means `false` declare that default, such as
+  the declarations and news consent of a registration, which the domain refuses or records as no consent.
 - JSON bodies refuse any string holding a control character other than a tab or a line break
   (`ControlCharacterRejectingConverter`), and so do rich-text texts and labels and the multipart email body
   (`[PlainText]`); free-text list criteria and `sort` take at most 200 characters and no control character

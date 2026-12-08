@@ -26,12 +26,14 @@ public sealed class BlockedDataControllerTests(CodigoActivoWebAppFactory factory
     private const string ConsultationsUrl = "/api/blocked-data/consultations";
     private const string CodeUrl = "/api/blocked-data/consultations/code";
     private const string HoldsUrl = "/api/blocked-data/holds";
-    private const string Secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
     private const string Reference = "Diligencias previas 123/2026";
 
     private string CurrentCode()
     {
-        return TotpService.ComputeCode(Secret, TotpService.StepOf(Factory.Clock.UtcNow));
+        return TotpService.ComputeCode(
+            TestSeedData.AuthenticatorSecret,
+            TotpService.StepOf(Factory.Clock.UtcNow)
+        );
     }
 
     private async Task<HttpClient> OfficerAsync()
@@ -44,7 +46,10 @@ public sealed class BlockedDataControllerTests(CodigoActivoWebAppFactory factory
                 new
                 {
                     TwoFactorMethod = TwoFactorMethod.Authenticator,
-                    Authenticator = new { Key = FakeSecretProtector.Prefix + Secret },
+                    Authenticator = new
+                    {
+                        Key = FakeSecretProtector.Prefix + TestSeedData.AuthenticatorSecret,
+                    },
                 }
             );
         });

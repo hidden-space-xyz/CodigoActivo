@@ -31,12 +31,11 @@ public sealed class AuthControllerTwoFactorTests(CodigoActivoWebAppFactory facto
     private const string ConfirmUrl = "/api/auth/two-factor/authenticator/confirm";
     private const string EmailMethodUrl = "/api/auth/two-factor/email";
     private const string ConfirmationCodeUrl = "/api/me/confirmation-code";
-    private const string Secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
 
-    private string CurrentCode(string secret = Secret, int stepOffset = 0)
+    private string CurrentCode(string? secret = null, int stepOffset = 0)
     {
         return TotpService.ComputeCode(
-            secret,
+            secret ?? TestSeedData.AuthenticatorSecret,
             TotpService.StepOf(Factory.Clock.UtcNow) + stepOffset
         );
     }
@@ -82,11 +81,7 @@ public sealed class AuthControllerTwoFactorTests(CodigoActivoWebAppFactory facto
         return await client.SendAsync(request, Ct);
     }
 
-    private Task SeedAuthenticatorAsync(
-        Guid userId,
-        string secret = Secret,
-        long? lastUsedStep = null
-    )
+    private Task SeedAuthenticatorAsync(Guid userId, long? lastUsedStep = null)
     {
         return Factory.SeedAsync(async db =>
         {
@@ -98,7 +93,7 @@ public sealed class AuthControllerTwoFactorTests(CodigoActivoWebAppFactory facto
                     TwoFactorMethod = TwoFactorMethod.Authenticator,
                     Authenticator = new
                     {
-                        Key = FakeSecretProtector.Prefix + secret,
+                        Key = FakeSecretProtector.Prefix + TestSeedData.AuthenticatorSecret,
                         LastUsedStep = lastUsedStep,
                     },
                 }
@@ -712,7 +707,9 @@ public sealed class AuthControllerTwoFactorTests(CodigoActivoWebAppFactory facto
         await setup.ShouldBeConflictAsync(ErrorCode.AuthenticatorAlreadyEnabled);
         var stored = await FindAsync<User>(TestSeedData.Users.MemberId);
         stored!.Authenticator.PendingKey.Should().BeNull();
-        stored.Authenticator.Key.Should().Be(FakeSecretProtector.Prefix + Secret);
+        stored
+            .Authenticator.Key.Should()
+            .Be(FakeSecretProtector.Prefix + TestSeedData.AuthenticatorSecret);
     }
 
     [Fact]

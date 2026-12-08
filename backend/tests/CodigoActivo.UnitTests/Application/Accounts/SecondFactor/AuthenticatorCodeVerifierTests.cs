@@ -9,8 +9,8 @@ namespace CodigoActivo.UnitTests.Application.Accounts.SecondFactor;
 
 public sealed class AuthenticatorCodeVerifierTests
 {
-    private const string Secret = "JBSWY3DPEHPK3PXP";
-    private const string ProtectedSecret = FakeSecretProtector.Prefix + Secret;
+    private static readonly string Secret = AuthenticatorSecrets.Rfc6238;
+    private static readonly string ProtectedSecret = FakeSecretProtector.Prefix + Secret;
 
     private readonly ITotpService totp = Substitute.For<ITotpService>();
     private readonly TestClock clock = new();

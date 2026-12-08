@@ -124,9 +124,14 @@ describe('ConsentsSection', () => {
 
   it('reports a withdrawal the API refuses', async () => {
     serveConsents([buildConsentResponse()])
+    const posted: string[] = []
     server.use(
-      http.post('/api/events/:eventId/terms/decisions/:userId/:termsDocumentId/withdraw', () =>
-        apiError(409, 'EventTermsConsentNotGiven'),
+      http.post(
+        '/api/events/:eventId/terms/decisions/:userId/:termsDocumentId/withdraw',
+        ({ request }) => {
+          posted.push(new URL(request.url).pathname)
+          return apiError(409, 'EventTermsConsentNotGiven')
+        },
       ),
     )
     await renderSection()
@@ -135,6 +140,7 @@ describe('ConsentsSection', () => {
     await acceptMessageBox()
 
     await expectNotification(t('errors.EventTermsConsentNotGiven'))
+    expect(posted).toEqual(['/api/events/event-1/terms/decisions/child-1/terms-1/withdraw'])
   })
 
   it('tells when there are no consents or they cannot be loaded', async () => {

@@ -21,7 +21,7 @@ namespace CodigoActivo.IntegrationTests.Controllers;
 public sealed class ConcurrentRequestTests(CodigoActivoWebAppFactory factory)
     : IntegrationTestBase(factory)
 {
-    private const string NewPassword = "NuevaPass123!";
+    private const string NewPassword = "renewed-account-password";
     private const int Rounds = 6;
 
     [Fact]

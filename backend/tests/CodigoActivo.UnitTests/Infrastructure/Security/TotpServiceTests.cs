@@ -1,15 +1,13 @@
 using AwesomeAssertions;
 using CodigoActivo.Infrastructure.Security;
+using CodigoActivo.UnitTests.TestSupport;
 using Xunit;
 
 namespace CodigoActivo.UnitTests.Infrastructure.Security;
 
 public sealed class TotpServiceTests
 {
-    /// <summary>
-    /// The RFC 6238 reference secret "12345678901234567890" in Base32.
-    /// </summary>
-    private const string RfcSecret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+    private static readonly string RfcSecret = AuthenticatorSecrets.Rfc6238;
 
     private readonly TotpService sut = new();
 

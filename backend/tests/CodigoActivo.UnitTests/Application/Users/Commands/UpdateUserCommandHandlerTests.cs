@@ -27,7 +27,7 @@ public sealed class UpdateUserCommandHandlerTests
 {
     private const string ActingPassword = "acting-user-password";
     private const string EmailCode = "482913";
-    private const string Secret = "JBSWY3DPEHPK3PXP";
+    private static readonly string Secret = AuthenticatorSecrets.Rfc6238;
 
     private readonly IUserRepository users = Substitute.For<IUserRepository>();
     private readonly FakePasswordHasher hasher = new();

@@ -384,12 +384,19 @@ describe('admin partners page', () => {
 
   it('shows an error toast when deleting fails', async () => {
     servePartners([buildPartnerResponse()])
-    server.use(http.delete('/api/partners/:id', () => apiError(500)))
+    const attempted: string[] = []
+    server.use(
+      http.delete('/api/partners/:id', ({ params }) => {
+        attempted.push(String(params.id))
+        return apiError(500)
+      }),
+    )
     await renderPage()
 
     await click(findButton(t('common.delete')))
     await acceptMessageBox()
 
     await expectNotification(t('common.error'))
+    expect(attempted).toEqual(['partner-1'])
   })
 })

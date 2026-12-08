@@ -110,7 +110,9 @@ export function createFakeContext(options: FakeContextOptions = {}) {
     },
     measureText: (text: string) => {
       if (options.zeroWidth?.(state.font)) return { width: 0 }
-      const size = Number(/(\d+(?:\.\d+)?)px/u.exec(state.font)?.[1] ?? '10')
+      const size = Number.parseFloat(
+        state.font.split(' ').find((part) => part.endsWith('px')) ?? '10',
+      )
       return { width: [...text].length * size * 0.6 }
     },
     fillText: (text: string, x: number, y: number) => {

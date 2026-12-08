@@ -949,7 +949,7 @@ function slug(value: string): string {
       .replace(/\p{Diacritic}/gu, '')
       .toLowerCase()
       .replace(/[^a-z0-9]+/gu, '-')
-      .replace(/^-+|-+$/gu, '')
+      .replace(/^-|-$/gu, '')
       .slice(0, 48) || 'certificate'
   )
 }

@@ -41,7 +41,7 @@ export function t(key: MessageKey, values: MessageValues = {}): string {
 }
 
 function choose(message: string, values: MessageValues): string {
-  const choices = message.split(/\s*\|\s*/)
+  const choices = message.split('|').map((choice) => choice.trim())
   if (choices.length === 1) return message
   const count = Math.abs(Number(values.count ?? values.n))
   const index = choices.length === 2 ? (count === 1 ? 0 : 1) : Math.min(count, 2)

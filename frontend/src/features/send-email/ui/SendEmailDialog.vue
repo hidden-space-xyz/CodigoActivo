@@ -268,6 +268,7 @@ function send(): void {
           multiple
           class="attachments__input"
           data-testid="send-email-attachments-input"
+          :aria-label="$t('features.sendEmail.attachments.add')"
           aria-hidden="true"
           tabindex="-1"
           @change="onFilesPicked"

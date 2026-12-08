@@ -266,6 +266,7 @@ describe('admin resources page', () => {
     await click(findButton(t('common.save'), dialog))
 
     await expectNotification(t('common.error'))
+    expect(isDialogOpen(t('pages.admin.resources.form.newHeader'))).toBe(true)
   })
 
   it('loads the full resource before editing and saves the changes', async () => {
@@ -306,6 +307,7 @@ describe('admin resources page', () => {
     )
 
     await expectNotification(t('common.error'))
+    expect(isDialogOpen(t('pages.admin.resources.form.editHeader'))).toBe(true)
   })
 
   it('reports a resource that no longer exists with the not-found message without opening the editor', async () => {
@@ -327,6 +329,7 @@ describe('admin resources page', () => {
     await click(findButton(t('common.edit')))
 
     await expectNotification(t('common.error'))
+    expect(isDialogOpen(t('pages.admin.resources.form.editHeader'))).toBe(false)
   })
 
   it('ignores new edit or create requests while a detail is loading', async () => {

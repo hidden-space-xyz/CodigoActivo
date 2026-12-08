@@ -63,7 +63,7 @@ public sealed class HandlerRegistrationTests
         services.AddSingleton(Substitute.For<ICurrentUser>());
         services.AddSingleton(Substitute.For<IRequestOrigin>());
         services.AddCodigoActivo(configuration);
-        services.AddSingleton(new FileStorageOptions { RootPath = Path.GetTempPath() });
+        services.AddSingleton(new FileStorageOptions { RootPath = AppContext.BaseDirectory });
         return services;
     }
 

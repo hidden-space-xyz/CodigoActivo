@@ -22,7 +22,7 @@ export const windowMetric = (metric, window, filter = API) =>
 /** Names the count of the iterations that arrived in one load window. */
 export const arrivalsMetric = (window) => runMetric('arrivals', `window:${window}`)
 
-const perEndpoint = (entry) => Object.fromEntries(ENDPOINTS.map(entry))
+const perEndpoint = (entry) => Object.fromEntries(ENDPOINTS.map((endpoint) => entry(endpoint)))
 
 /** Gate: every catalogued endpoint receives at least one request. */
 export function everyEndpointExercised() {

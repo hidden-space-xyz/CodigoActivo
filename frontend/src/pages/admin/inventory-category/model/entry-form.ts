@@ -8,7 +8,7 @@ import {
 } from '@/shared/config'
 import type { FormProblem, FormReading } from '@/shared/lib/form'
 
-const NUMBER = /^-?\d*\.?\d+$/
+const NUMBER = /^-?(?:\d+(?:\.\d+)?|\.\d+)$/
 
 /**
  * What the entry dialog binds its inputs to: the text of each column by column id (a number as

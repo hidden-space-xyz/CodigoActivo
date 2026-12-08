@@ -51,7 +51,7 @@ describe('SignaturePad', () => {
     await renderPad()
 
     const canvas = document.body.querySelector('canvas')
-    expect(canvas?.getAttribute('aria-label')).toBe(LABEL)
+    expect(canvas?.closest('[role="img"]')?.getAttribute('aria-label')).toBe(LABEL)
     expect(pad().canvas).toBe(canvas)
     expect(pad().options.penColor).toBe('black')
   })

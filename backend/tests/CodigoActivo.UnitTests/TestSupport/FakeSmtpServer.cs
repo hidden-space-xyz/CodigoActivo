@@ -162,7 +162,7 @@ public sealed class FakeSmtpServer : IAsyncDisposable
 
         string from = string.Empty;
         var recipients = new List<string>();
-        await writer.WriteLineAsync("220 localhost ESMTP fake");
+        await writer.ReplyAsync("220 localhost ESMTP fake", ct);
 
         while (await reader.ReadLineAsync(ct) is { } line)
         {
@@ -171,8 +171,9 @@ public sealed class FakeSmtpServer : IAsyncDisposable
             {
                 case "EHLO":
                     var size = AdvertisedSize is { } limit ? $"250-SIZE {limit}\r\n" : string.Empty;
-                    await writer.WriteAsync(
-                        $"250-localhost\r\n{size}250-AUTH PLAIN\r\n250 8BITMIME\r\n"
+                    await writer.ReplyAsync(
+                        $"250-localhost\r\n{size}250-AUTH PLAIN\r\n250 8BITMIME",
+                        ct
                     );
                     break;
                 case "AUTH":
@@ -180,25 +181,26 @@ public sealed class FakeSmtpServer : IAsyncDisposable
                     break;
                 case "MAIL":
                     from = ParsePath(line);
-                    await writer.WriteLineAsync(MailReply ?? "250 2.1.0 Ok");
+                    await writer.ReplyAsync(MailReply ?? "250 2.1.0 Ok", ct);
                     break;
                 case "RCPT":
                     var recipient = ParsePath(line);
                     if (string.Equals(recipient, RejectedRecipient, StringComparison.Ordinal))
                     {
-                        await writer.WriteLineAsync(
+                        await writer.ReplyAsync(
                             RejectedRecipientReply
-                                ?? $"550 5.1.1 <{recipient}>: Mailbox unavailable"
+                                ?? $"550 5.1.1 <{recipient}>: Mailbox unavailable",
+                            ct
                         );
                     }
                     else if (string.Equals(recipient, DeferredRecipient, StringComparison.Ordinal))
                     {
-                        await writer.WriteLineAsync($"450 4.2.0 <{recipient}>: Greylisted");
+                        await writer.ReplyAsync($"450 4.2.0 <{recipient}>: Greylisted", ct);
                     }
                     else
                     {
                         recipients.Add(recipient);
-                        await writer.WriteLineAsync("250 2.1.5 Ok");
+                        await writer.ReplyAsync("250 2.1.5 Ok", ct);
                     }
 
                     break;
@@ -206,11 +208,11 @@ public sealed class FakeSmtpServer : IAsyncDisposable
                     if (DataCommandReply is { } dataRefusal)
                     {
                         recipients = [];
-                        await writer.WriteLineAsync(dataRefusal);
+                        await writer.ReplyAsync(dataRefusal, ct);
                         break;
                     }
 
-                    await writer.WriteLineAsync("354 End data with <CR><LF>.<CR><LF>");
+                    await writer.ReplyAsync("354 End data with <CR><LF>.<CR><LF>", ct);
                     var data = await ReadDataAsync(reader, ct);
                     var count = Interlocked.Increment(ref dataCommands);
                     OnMessageData?.Invoke();
@@ -221,11 +223,11 @@ public sealed class FakeSmtpServer : IAsyncDisposable
 
                     if (MessageReply is null)
                     {
-                        Record(from, recipients, data);
+                        Record(from, recipients, data, ct);
                     }
 
                     recipients = [];
-                    await writer.WriteLineAsync(MessageReply ?? "250 2.0.0 Queued");
+                    await writer.ReplyAsync(MessageReply ?? "250 2.0.0 Queued", ct);
                     if (count == CloseAfterQueuedMessages)
                     {
                         return;
@@ -234,13 +236,13 @@ public sealed class FakeSmtpServer : IAsyncDisposable
                     break;
                 case "RSET":
                     recipients = [];
-                    await writer.WriteLineAsync("250 2.0.0 Ok");
+                    await writer.ReplyAsync("250 2.0.0 Ok", ct);
                     break;
                 case "QUIT":
-                    await writer.WriteLineAsync("221 2.0.0 Bye");
+                    await writer.ReplyAsync("221 2.0.0 Bye", ct);
                     return;
                 default:
-                    await writer.WriteLineAsync("250 2.0.0 Ok");
+                    await writer.ReplyAsync("250 2.0.0 Ok", ct);
                     break;
             }
         }
@@ -257,7 +259,7 @@ public sealed class FakeSmtpServer : IAsyncDisposable
         string? response = parts.Length > 2 ? parts[2] : null;
         if (response is null)
         {
-            await writer.WriteLineAsync("334 ");
+            await writer.ReplyAsync("334 ", ct);
             response = await reader.ReadLineAsync(ct);
         }
 
@@ -266,7 +268,7 @@ public sealed class FakeSmtpServer : IAsyncDisposable
             .Split('\0');
         AuthenticatedUser = credentials.ElementAtOrDefault(1);
         AuthenticatedPassword = credentials.ElementAtOrDefault(2);
-        await writer.WriteLineAsync("235 2.7.0 Authentication successful");
+        await writer.ReplyAsync("235 2.7.0 Authentication successful", ct);
     }
 
     private static async Task<string> ReadDataAsync(StreamReader reader, CancellationToken ct)
@@ -281,10 +283,10 @@ public sealed class FakeSmtpServer : IAsyncDisposable
         return data.ToString();
     }
 
-    private void Record(string from, List<string> recipients, string data)
+    private void Record(string from, List<string> recipients, string data, CancellationToken ct)
     {
         using var content = new MemoryStream(Encoding.Latin1.GetBytes(data));
-        var message = MimeMessage.Load(content);
+        var message = MimeMessage.Load(content, ct);
         lock (gate)
         {
             received.Add(new ReceivedEmail(from, recipients, message));

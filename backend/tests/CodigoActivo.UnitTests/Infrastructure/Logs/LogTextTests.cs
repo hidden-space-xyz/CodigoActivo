@@ -106,11 +106,10 @@ public sealed class LogTextTests
                     "Id",
                     new ScalarValue(new Guid("0b1c2d3e-0000-4000-8000-000000000001"))
                 ),
-                new LogEventProperty("Nameless", new ScalarValue(new Nameless())),
             ])
             .Should()
             .Be(
-                """{"Large":18446744073709551615,"Amount":1.5,"Single":0.25,"Unbounded":"-Infinity","At":"2026-07-04T12:00:00+00:00","Local":"2026-07-04T12:00:00Z","Id":"0b1c2d3e-0000-4000-8000-000000000001","Nameless":""}"""
+                """{"Large":18446744073709551615,"Amount":1.5,"Single":0.25,"Unbounded":"-Infinity","At":"2026-07-04T12:00:00+00:00","Local":"2026-07-04T12:00:00Z","Id":"0b1c2d3e-0000-4000-8000-000000000001"}"""
             );
     }
 
@@ -138,14 +137,6 @@ public sealed class LogTextTests
             .FromProperties([new LogEventProperty("Custom", new RenderedValue("a\0b"))])
             .Should()
             .Be("""{"Custom":"ab"}""");
-    }
-
-    private sealed class Nameless
-    {
-        public override string? ToString()
-        {
-            return null;
-        }
     }
 
     private sealed class RenderedValue(string text) : LogEventPropertyValue

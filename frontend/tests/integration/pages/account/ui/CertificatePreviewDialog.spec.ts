@@ -56,7 +56,7 @@ describe('CertificatePreviewDialog', () => {
     expect(dialog?.textContent).toContain(t('pages.account.certificates.dialog.header'))
     expect(dialog?.textContent).toContain(t('pages.account.certificates.dialog.hint'))
     const canvas = document.querySelector('canvas')
-    expect(canvas?.getAttribute('aria-label')).toBe(certificate.eventTitle)
+    expect(canvas?.closest('[role="img"]')?.getAttribute('aria-label')).toBe(certificate.eventTitle)
     expect(renderCertificatePreview).toHaveBeenCalledExactlyOnceWith(
       canvas,
       certificate,

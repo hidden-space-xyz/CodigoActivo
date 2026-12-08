@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using CodigoActivo.UnitTests.TestSupport;
 
 namespace CodigoActivo.UnitTests.Infrastructure.Communication;
 
@@ -86,33 +87,33 @@ internal sealed class ScriptedSmtpServer : IAsyncDisposable
             NewLine = "\r\n",
             AutoFlush = true,
         };
-        await writer.WriteLineAsync("220 localhost ESMTP scripted");
+        await writer.ReplyAsync("220 localhost ESMTP scripted", ct);
 
         while (await reader.ReadLineAsync(ct) is { } line)
         {
             switch ((line.Length > 4 ? line[..4] : line).ToUpperInvariant())
             {
                 case "EHLO":
-                    await writer.WriteAsync("250-localhost\r\n250-AUTH PLAIN\r\n250 8BITMIME\r\n");
+                    await writer.ReplyAsync("250-localhost\r\n250-AUTH PLAIN\r\n250 8BITMIME", ct);
                     break;
                 case "AUTH":
-                    await writer.WriteLineAsync(AuthReply);
+                    await writer.ReplyAsync(AuthReply, ct);
                     break;
                 case "NOOP":
-                    await writer.WriteLineAsync(NoOpReply);
+                    await writer.ReplyAsync(NoOpReply, ct);
                     break;
                 case "DATA":
-                    await writer.WriteLineAsync("354 End data with <CR><LF>.<CR><LF>");
+                    await writer.ReplyAsync("354 End data with <CR><LF>.<CR><LF>", ct);
                     while (await reader.ReadLineAsync(ct) is { } data && data != ".") { }
 
                     Interlocked.Increment(ref delivered);
-                    await writer.WriteLineAsync("250 2.0.0 Queued");
+                    await writer.ReplyAsync("250 2.0.0 Queued", ct);
                     break;
                 case "QUIT":
-                    await writer.WriteLineAsync("221 2.0.0 Bye");
+                    await writer.ReplyAsync("221 2.0.0 Bye", ct);
                     return;
                 default:
-                    await writer.WriteLineAsync("250 2.0.0 Ok");
+                    await writer.ReplyAsync("250 2.0.0 Ok", ct);
                     break;
             }
         }

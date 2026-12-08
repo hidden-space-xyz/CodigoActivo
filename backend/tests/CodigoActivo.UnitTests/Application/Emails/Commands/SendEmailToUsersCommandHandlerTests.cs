@@ -331,7 +331,7 @@ public sealed class SendEmailToUsersCommandHandlerTests : IDisposable
 
     [Theory]
     [InlineData("ac\u0000ta\r\n.pdf", "acta.pdf")]
-    [InlineData("‮fdp.exe", "fdp.exe")]
+    [InlineData("\u202Efdp.exe", "fdp.exe")]
     [InlineData("\u0001\u0002", "adjunto")]
     public async Task HandleAsyncAttachmentNameDropsControlAndFormatCharacters(
         string fileName,

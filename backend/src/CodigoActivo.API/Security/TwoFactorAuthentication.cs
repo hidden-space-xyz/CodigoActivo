@@ -38,7 +38,7 @@ public sealed class TwoFactorTicketValidator(
     ICommandHandler<EndLoginChallengeCommand, Result> endChallenge
 )
 {
-    private const string PasswordFingerprintClaim = "codigoactivo:credential";
+    private const string CredentialStampClaim = "codigoactivo:credential";
     private const string ChallengeIdClaim = "codigoactivo:challenge";
     private const string KeepSignedInClaim = "codigoactivo:keep-signed-in";
 
@@ -78,8 +78,8 @@ public sealed class TwoFactorTicketValidator(
     {
         ArgumentNullException.ThrowIfNull(context);
         var challenge = ReadChallenge(context.Principal);
-        var presentedFingerprint = context.Principal?.FindFirstValue(PasswordFingerprintClaim);
-        if (challenge is null || string.IsNullOrEmpty(presentedFingerprint))
+        var presentedStamp = context.Principal?.FindFirstValue(CredentialStampClaim);
+        if (challenge is null || string.IsNullOrEmpty(presentedStamp))
         {
             await RejectAsync(context);
             return;
@@ -89,7 +89,7 @@ public sealed class TwoFactorTicketValidator(
             new GetLoginChallengeTicketQuery(challenge),
             context.HttpContext.RequestAborted
         );
-        if (ticket is null || !ticket.Accepts(presentedFingerprint))
+        if (ticket is null || !ticket.Accepts(presentedStamp))
         {
             await RejectAsync(context);
         }
@@ -147,7 +147,7 @@ public sealed class TwoFactorTicketValidator(
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, challenge.UserId.ToString()),
-            new(PasswordFingerprintClaim, credentialStamp),
+            new(CredentialStampClaim, credentialStamp),
             new(ChallengeIdClaim, challenge.ChallengeId.ToString()),
             new(KeepSignedInClaim, keepSignedIn.ToString(), ClaimValueTypes.Boolean),
         };

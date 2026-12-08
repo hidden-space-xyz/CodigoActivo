@@ -9,6 +9,8 @@ namespace CodigoActivo.UnitTests.Infrastructure.Communication;
 
 public sealed class SmtpEmailSenderTests
 {
+    private const string SmtpPassword = "smtp-password";
+
     private readonly SmtpServerLimits limits = new();
 
     private static SmtpOptions Options(
@@ -23,7 +25,7 @@ public sealed class SmtpEmailSenderTests
             Port = server.Port,
             Security = security,
             Username = username,
-            Password = username.Length > 0 ? "secret" : string.Empty,
+            Password = username.Length > 0 ? SmtpPassword : string.Empty,
             FromAddress = "no-reply@codigoactivo.test",
             FromName = "Codigo Activo",
         };
@@ -89,7 +91,7 @@ public sealed class SmtpEmailSenderTests
         await SendOneAsync(Options(server, username: "mailer"), message, Timeout());
 
         server.AuthenticatedUser.Should().Be("mailer");
-        server.AuthenticatedPassword.Should().Be("secret");
+        server.AuthenticatedPassword.Should().Be(SmtpPassword);
         var delivered = server.Messages.Should().ContainSingle().Subject;
         delivered.From.Should().Be("no-reply@codigoactivo.test");
         delivered.Recipients.Should().Equal("member@example.test");
@@ -346,7 +348,7 @@ public sealed class SmtpEmailSenderTests
             Port = server.Port,
             Security = SmtpSecurityMode.None,
             Username = "mailer",
-            Password = "secret",
+            Password = SmtpPassword,
             FromAddress = "no-reply@codigoactivo.test",
         };
 
@@ -354,7 +356,7 @@ public sealed class SmtpEmailSenderTests
 
         var thrown = (await act.Should().ThrowAsync<EmailDeliveryException>()).Which;
         thrown.Failure.Should().Be(EmailDeliveryFailure.ServerUnavailable);
-        thrown.ToString().Should().NotContain("secret");
+        thrown.ToString().Should().NotContain(SmtpPassword);
         server.Delivered.Should().Be(0);
     }
 

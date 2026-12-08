@@ -21,7 +21,7 @@ export const LEGAL_ENTITY = {
 } as const
 
 /** Password of every account the suite creates or takes over. */
-export const PASSWORD = 'Playwright-e2e-2026'
+export const PASSWORD = 'Playwright-e2e-password'
 
 /** Domain of the addresses the suite registers; `.test` never resolves to a real mailbox. */
 export const EMAIL_DOMAIN = 'e2e.codigoactivo.test'

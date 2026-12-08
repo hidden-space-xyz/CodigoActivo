@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using CodigoActivo.Application.BlockedData.Commands;
 using CodigoActivo.Application.Common.Querying;
 using CodigoActivo.Domain.BlockedData;
@@ -83,7 +84,7 @@ public record SearchBlockedDataRequest(
 /// every kind.
 /// </param>
 public record ExportBlockedDataRequest(
-    [Required] Guid AccountId,
+    [property: JsonRequired] Guid AccountId,
     DateOnly? From,
     DateOnly? To,
     [MaxLength(32)] IReadOnlyList<string>? Entities
@@ -110,7 +111,7 @@ public record ExportBlockedDataRequest(
 /// Request to keep the data history of an account past its retention while a claim is open.
 /// </summary>
 /// <param name="AccountId">Identifier of an account a search of the consultation found.</param>
-public record PlaceBlockedDataHoldRequest([Required] Guid AccountId)
+public record PlaceBlockedDataHoldRequest([property: JsonRequired] Guid AccountId)
 {
     /// <summary>
     /// Builds the command that places the hold.

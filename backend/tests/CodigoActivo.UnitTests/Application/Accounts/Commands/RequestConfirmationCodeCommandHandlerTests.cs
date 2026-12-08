@@ -21,7 +21,7 @@ namespace CodigoActivo.UnitTests.Application.Accounts.Commands;
 
 public sealed class RequestConfirmationCodeCommandHandlerTests
 {
-    private const string Password = "Str0ngPass!23";
+    private const string Password = "account-password";
 
     private readonly IUserRepository users = Substitute.For<IUserRepository>();
     private readonly IUserSessionRepository sessions = Substitute.For<IUserSessionRepository>();

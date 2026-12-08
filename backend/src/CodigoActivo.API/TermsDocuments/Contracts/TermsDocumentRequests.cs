@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using CodigoActivo.Application.Common.Mapping;
 using CodigoActivo.Application.Common.Validation;
 using CodigoActivo.Application.TermsDocuments.Commands;
@@ -19,7 +20,7 @@ namespace CodigoActivo.API.TermsDocuments.Contracts;
 public record CreateTermsDocumentRequest(
     [Required] [MaxLength(120)] string Name,
     [Required] [MaxLength(RichTextAllowlist.MaxJsonLength)] string Description,
-    [EnumDataType(typeof(TermsDocumentKind))] TermsDocumentKind Kind,
+    [property: JsonRequired] [EnumDataType(typeof(TermsDocumentKind))] TermsDocumentKind Kind,
     bool RequiresSignature = false
 )
 {
@@ -53,7 +54,7 @@ public record CreateTermsDocumentRequest(
 public record UpdateTermsDocumentRequest(
     [Required] [MaxLength(120)] string Name,
     [Required] [MaxLength(RichTextAllowlist.MaxJsonLength)] string Description,
-    [EnumDataType(typeof(TermsDocumentKind))] TermsDocumentKind Kind,
+    [property: JsonRequired] [EnumDataType(typeof(TermsDocumentKind))] TermsDocumentKind Kind,
     bool RequiresSignature = false
 )
 {

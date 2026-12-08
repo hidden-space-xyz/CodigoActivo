@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using CodigoActivo.Application.Common.Validation;
 using CodigoActivo.Application.News.Commands;
 using CodigoActivo.Domain.Files;
@@ -17,7 +18,7 @@ public record CreateNewsItemRequest(
     [Required] [MaxLength(200)] string Title,
     [Required] [MaxLength(300)] string Subtitle,
     [MaxLength(RichTextAllowlist.MaxJsonLength)] string Description,
-    Guid ThumbnailId
+    [property: JsonRequired] Guid ThumbnailId
 )
 {
     /// <summary>
@@ -46,7 +47,7 @@ public record UpdateNewsItemRequest(
     [Required] [MaxLength(200)] string Title,
     [Required] [MaxLength(300)] string Subtitle,
     [MaxLength(RichTextAllowlist.MaxJsonLength)] string Description,
-    Guid ThumbnailId
+    [property: JsonRequired] Guid ThumbnailId
 )
 {
     /// <summary>

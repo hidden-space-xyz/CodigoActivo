@@ -26,7 +26,7 @@ public sealed class SessionTicketValidator(
     IQueryHandler<GetSessionIdentityQuery, SessionIdentity?> sessionIdentity
 )
 {
-    private const string PasswordFingerprintClaim = "codigoactivo:credential";
+    private const string CredentialStampClaim = "codigoactivo:credential";
     private const string SessionIdClaim = "sid";
 
     /// <summary>
@@ -81,8 +81,8 @@ public sealed class SessionTicketValidator(
         ArgumentNullException.ThrowIfNull(context);
         var userId = context.Principal?.GetUserId();
         var sessionId = ReadSessionId(context.Principal);
-        var presentedFingerprint = context.Principal?.FindFirstValue(PasswordFingerprintClaim);
-        if (userId is null || sessionId is null || string.IsNullOrEmpty(presentedFingerprint))
+        var presentedStamp = context.Principal?.FindFirstValue(CredentialStampClaim);
+        if (userId is null || sessionId is null || string.IsNullOrEmpty(presentedStamp))
         {
             await RejectAsync(context);
             return;
@@ -92,7 +92,7 @@ public sealed class SessionTicketValidator(
             new GetSessionIdentityQuery(UserId.From(userId.Value), sessionId.Value),
             context.HttpContext.RequestAborted
         );
-        if (identity is null || !identity.Accepts(presentedFingerprint))
+        if (identity is null || !identity.Accepts(presentedStamp))
         {
             await RejectAsync(context);
             return;
@@ -119,7 +119,7 @@ public sealed class SessionTicketValidator(
         {
             new(ClaimTypes.NameIdentifier, identity.UserId.ToString()),
             new(ClaimTypes.Name, $"{identity.FirstName} {identity.LastName}"),
-            new(PasswordFingerprintClaim, identity.CredentialStamp),
+            new(CredentialStampClaim, identity.CredentialStamp),
             new(SessionIdClaim, sessionId.ToString()),
         };
         if (!string.IsNullOrEmpty(identity.Email))

@@ -137,7 +137,7 @@ public static class LogJson
     private static string Text(object? value)
     {
         return LogText.Clean(
-            Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty,
+            string.Create(CultureInfo.InvariantCulture, $"{value}"),
             TextMaxLength
         );
     }

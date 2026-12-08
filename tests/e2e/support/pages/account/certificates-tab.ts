@@ -39,11 +39,11 @@ export class CertificateDialog {
     this.downloadPng = this.root.getByTestId('certificate-dialog-download-png')
   }
 
-  /** The canvas that draws the diploma, an image labelled with the title of the event. */
+  /** The canvas that draws the diploma, inside an image labelled with the title of the event. */
   preview(event: string): Locator {
     return this.root
+      .locator(`[role="img"][aria-label=${JSON.stringify(event)}]`)
       .getByTestId('certificate-dialog-canvas')
-      .and(this.root.locator(`[aria-label=${JSON.stringify(event)}]`))
   }
 }
 
@@ -58,6 +58,6 @@ function slug(value: string): string {
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/gu, '-')
-    .replace(/^-+|-+$/gu, '')
+    .replace(/^-|-$/gu, '')
     .slice(0, 48)
 }

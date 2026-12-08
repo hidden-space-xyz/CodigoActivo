@@ -257,11 +257,18 @@ describe('EventCategoriesSection', () => {
 
   it('reports delete failures', async () => {
     serveCategories([buildEventCategoryType()])
-    server.use(http.delete('/api/events/categoryType/:id', () => apiError(500)))
+    const attempted: string[] = []
+    server.use(
+      http.delete('/api/events/categoryType/:id', ({ params }) => {
+        attempted.push(String(params.id))
+        return apiError(500)
+      }),
+    )
     await renderSection()
 
     await click(findButton(t('common.delete')))
     await acceptMessageBox()
     await expectNotification(t('common.error'))
+    expect(attempted).toEqual(['category-1'])
   })
 })

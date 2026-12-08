@@ -1,4 +1,3 @@
-using System.Net;
 using System.Text.Json.Serialization;
 using CodigoActivo.API.Diagnostics;
 using CodigoActivo.API.Errors;
@@ -19,10 +18,10 @@ internal static class ApiServiceConfiguration
 {
     private static readonly IPNetwork[] TrustedProxyNetworks =
     [
-        new(IPAddress.Parse("127.0.0.0"), 8),
-        new(IPAddress.Parse("10.0.0.0"), 8),
-        new(IPAddress.Parse("172.16.0.0"), 12),
-        new(IPAddress.Parse("192.168.0.0"), 16),
+        IPNetwork.Parse("127.0.0.0/8"),
+        IPNetwork.Parse("10.0.0.0/8"),
+        IPNetwork.Parse("172.16.0.0/12"),
+        IPNetwork.Parse("192.168.0.0/16"),
     ];
 
     internal static void AddApiServices(this WebApplicationBuilder builder)

@@ -394,6 +394,7 @@ onBeforeUnmount(() => editor.value?.destroy())
       type="file"
       :accept="IMAGE_UPLOAD_ACCEPT"
       class="rt__file"
+      :aria-label="$t('editor.insertImage')"
       aria-hidden="true"
       tabindex="-1"
       @change="onFileChange"

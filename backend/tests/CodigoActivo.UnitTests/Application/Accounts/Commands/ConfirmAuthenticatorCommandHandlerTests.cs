@@ -20,7 +20,7 @@ namespace CodigoActivo.UnitTests.Application.Accounts.Commands;
 
 public sealed class ConfirmAuthenticatorCommandHandlerTests
 {
-    private const string Secret = "JBSWY3DPEHPK3PXP";
+    private static readonly string Secret = AuthenticatorSecrets.Rfc6238;
 
     private readonly IUserRepository users = Substitute.For<IUserRepository>();
     private readonly TestClock clock = new();

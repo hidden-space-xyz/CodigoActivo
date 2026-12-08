@@ -23,6 +23,7 @@ public class ActivityRepository(CodigoActivoDbContext context)
     {
         return Set.Include(activity => activity.RoleCapacities)
             .Include(activity => activity.Assignments)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(activity => activity.Id == id, ct);
     }
 

@@ -21,7 +21,7 @@ export function toWebUrl(value: string | null | undefined): string | null {
   }
 }
 
-const BIDI_CONTROLS = /[‎‏‪-‮⁦-⁩]/g
+const BIDI_CONTROLS = /[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g
 
 function decodeForDisplay(value: string): string {
   try {
