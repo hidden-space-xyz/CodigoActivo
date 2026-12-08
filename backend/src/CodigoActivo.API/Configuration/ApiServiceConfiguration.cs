@@ -7,7 +7,6 @@ using CodigoActivo.API.OpenApi;
 using CodigoActivo.API.Security;
 using CodigoActivo.Application.Abstractions.Security;
 using CodigoActivo.Composition;
-using CodigoActivo.Domain.Common;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using IPNetwork = System.Net.IPNetwork;

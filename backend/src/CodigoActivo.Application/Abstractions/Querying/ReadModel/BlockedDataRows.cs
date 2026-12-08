@@ -1,5 +1,3 @@
-using CodigoActivo.Domain.BlockedData;
-
 namespace CodigoActivo.Application.Abstractions.Querying.ReadModel;
 
 /// <summary>

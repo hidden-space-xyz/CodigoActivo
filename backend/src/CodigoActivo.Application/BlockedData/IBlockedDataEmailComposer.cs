@@ -1,5 +1,4 @@
 using CodigoActivo.Application.Abstractions.Email;
-using CodigoActivo.Domain.BlockedData;
 
 namespace CodigoActivo.Application.BlockedData;
 

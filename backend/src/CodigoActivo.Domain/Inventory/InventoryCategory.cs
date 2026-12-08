@@ -298,19 +298,15 @@ public class InventoryCategory : AggregateRoot<InventoryCategoryId>
             }
         }
 
-        foreach (var definition in definitions.Where(definition => definition.Required))
-        {
-            var existing = columns.Find(column => column.Id == definition.Id);
-            var empty = existing is null
-                ? entries.Count > 0
-                : entries.Exists(entry => !entry.HasValueIn(existing));
-            if (empty)
-            {
-                return Error.Conflict(DomainErrorCode.InventoryColumnRequiredWithEmptyEntries);
-            }
-        }
-
-        return Result.Success();
+        var leavesEntriesEmpty = definitions
+            .Where(definition => definition.Required)
+            .Select(definition => columns.Find(column => column.Id == definition.Id))
+            .Any(existing =>
+                entries.Exists(entry => existing is null || !entry.HasValueIn(existing))
+            );
+        return leavesEntriesEmpty
+            ? Error.Conflict(DomainErrorCode.InventoryColumnRequiredWithEmptyEntries)
+            : Result.Success();
     }
 
     private Result<InventoryValues> ReadEntry(

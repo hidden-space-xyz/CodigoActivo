@@ -5,7 +5,6 @@ using CodigoActivo.Application.Abstractions.Auditing;
 using CodigoActivo.Application.Accounts.SecondFactor;
 using CodigoActivo.Application.Accounts.Sessions;
 using CodigoActivo.Application.Common.Messaging;
-using CodigoActivo.Domain.Common;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 

@@ -1,4 +1,3 @@
-using CodigoActivo.Infrastructure.Communication;
 using CodigoActivo.Infrastructure.Database.Configurations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;

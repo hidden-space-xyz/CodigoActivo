@@ -36,9 +36,11 @@ public sealed class AuditLogEventsTests
 
         foreach (var logEvent in events)
         {
-            var act = () => AuditLogEvents.ToEntry(logEvent);
-
-            act.Should().Throw<ArgumentException>().WithParameterName("logEvent");
+            logEvent
+                .Invoking(AuditLogEvents.ToEntry)
+                .Should()
+                .Throw<ArgumentException>()
+                .WithParameterName("logEvent");
         }
     }
 }

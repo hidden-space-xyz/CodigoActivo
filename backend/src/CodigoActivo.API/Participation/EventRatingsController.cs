@@ -7,7 +7,6 @@ using CodigoActivo.Application.Participation.Commands;
 using CodigoActivo.Application.Participation.Contracts;
 using CodigoActivo.Application.Participation.Queries;
 using CodigoActivo.Domain.Common;
-using CodigoActivo.Domain.Events;
 using CodigoActivo.Domain.Users;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

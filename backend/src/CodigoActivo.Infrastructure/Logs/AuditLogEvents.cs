@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Text.Json;
 using CodigoActivo.Application.Abstractions.Auditing;
 using Serilog.Events;
 using Serilog.Parsing;

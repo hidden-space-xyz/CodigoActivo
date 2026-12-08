@@ -1,6 +1,5 @@
 using System.Net;
 using CodigoActivo.Application.Abstractions.Email;
-using CodigoActivo.Application.Common.Localization;
 
 namespace CodigoActivo.Infrastructure.Communication.Templates;
 

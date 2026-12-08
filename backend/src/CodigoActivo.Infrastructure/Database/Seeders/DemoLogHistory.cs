@@ -487,7 +487,7 @@ internal sealed class DemoLogHistory : IDisposable
         for (var index = 0; index < added.Count; index++)
         {
             Record(
-                start.AddSeconds(index * 75),
+                start.AddSeconds(index * 75d),
                 caller,
                 AuditAction.AddInventoryEntry,
                 new AuditEntity(AuditEntityType.InventoryEntry, added[index]),
@@ -528,7 +528,7 @@ internal sealed class DemoLogHistory : IDisposable
         for (var index = 0; index < counted.Count; index++)
         {
             Record(
-                start.AddSeconds(index * 40),
+                start.AddSeconds(index * 40d),
                 caller,
                 AuditAction.UpdateInventoryEntry,
                 InventoryCategoryEntity(category.Id),

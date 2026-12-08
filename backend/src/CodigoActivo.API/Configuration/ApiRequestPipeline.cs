@@ -1,7 +1,6 @@
 using CodigoActivo.API.Errors;
 using CodigoActivo.API.Extensions;
 using CodigoActivo.API.Middlewares;
-using CodigoActivo.Domain.Common;
 
 namespace CodigoActivo.API.Configuration;
 

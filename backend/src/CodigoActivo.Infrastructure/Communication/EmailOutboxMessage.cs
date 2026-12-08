@@ -1,5 +1,4 @@
 using CodigoActivo.Application.Abstractions.Email;
-using CodigoActivo.Domain.Common;
 
 namespace CodigoActivo.Infrastructure.Communication;
 

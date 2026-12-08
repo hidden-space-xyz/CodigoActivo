@@ -1,4 +1,3 @@
-using CodigoActivo.Application.Files;
 using CodigoActivo.Domain.Files;
 using CodigoActivo.Infrastructure.Database.Context;
 using CodigoActivo.Infrastructure.Database.Repositories.Abstractions;

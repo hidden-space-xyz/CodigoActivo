@@ -43,16 +43,15 @@ internal static class ApiRateLimitConfiguration
     {
         options.GlobalLimiter = CreateGlobalLimiter(limits);
 
-        foreach (
-            var policy in (string[])
-                [
-                    SecurityPolicies.Credentials,
-                    SecurityPolicies.Reports,
-                    SecurityPolicies.SingleRecipientEmail,
-                    SecurityPolicies.BulkEmail,
-                    SecurityPolicies.FileUploads,
-                ]
-        )
+        string[] policies =
+        [
+            SecurityPolicies.Credentials,
+            SecurityPolicies.Reports,
+            SecurityPolicies.SingleRecipientEmail,
+            SecurityPolicies.BulkEmail,
+            SecurityPolicies.FileUploads,
+        ];
+        foreach (var policy in policies)
         {
             options.AddPolicy(policy, _ => RateLimitPartition.GetNoLimiter(policy));
         }

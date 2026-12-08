@@ -1,5 +1,4 @@
 using CodigoActivo.Application.BlockedData.Contracts;
-using CodigoActivo.Domain.BlockedData;
 
 namespace CodigoActivo.Application.BlockedData;
 

@@ -1,6 +1,5 @@
 using CodigoActivo.API.Errors;
 using CodigoActivo.API.Extensions;
-using CodigoActivo.Domain.Common;
 using Microsoft.AspNetCore.Antiforgery;
 
 namespace CodigoActivo.API.Middlewares;

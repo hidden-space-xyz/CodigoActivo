@@ -141,7 +141,7 @@ public sealed class TwoFactorTicketValidatorTests
         var context = Context(await IssuedTicketAsync());
         tickets
             .HandleAsync(Arg.Any<GetLoginChallengeTicketQuery>(), Arg.Any<CancellationToken>())
-            .Returns((LoginChallengeTicket?)null);
+            .Returns(default(LoginChallengeTicket));
 
         await Build().ValidateAsync(context);
 

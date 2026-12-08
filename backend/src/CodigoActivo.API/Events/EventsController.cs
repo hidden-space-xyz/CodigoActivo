@@ -14,7 +14,6 @@ using CodigoActivo.Application.TermsDecisions.Commands;
 using CodigoActivo.Application.TermsDecisions.Contracts;
 using CodigoActivo.Application.TermsDecisions.Queries;
 using CodigoActivo.Domain.Common;
-using CodigoActivo.Domain.Events;
 using CodigoActivo.Domain.TermsDocuments;
 using CodigoActivo.Domain.Users;
 using Microsoft.AspNetCore.Authorization;

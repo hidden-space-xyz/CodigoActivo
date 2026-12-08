@@ -1,6 +1,5 @@
 using System.Text.Json;
 using CodigoActivo.Application.Accounts.Contracts;
-using CodigoActivo.Domain.BlockedData;
 
 namespace CodigoActivo.Application.BlockedData.Contracts;
 

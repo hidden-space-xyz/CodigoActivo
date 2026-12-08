@@ -1,7 +1,6 @@
 using CodigoActivo.Application.Activities.Signups;
 using CodigoActivo.Application.TermsDecisions;
 using CodigoActivo.Domain.Activities;
-using CodigoActivo.Domain.Events;
 using CodigoActivo.Domain.Users;
 
 namespace CodigoActivo.Application.Activities.Commands;

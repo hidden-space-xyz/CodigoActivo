@@ -4,7 +4,6 @@ using CodigoActivo.API.Controllers.Abstractions;
 using CodigoActivo.API.Emails.Contracts;
 using CodigoActivo.API.Security;
 using CodigoActivo.Application.Abstractions.Messaging;
-using CodigoActivo.Application.Common.Validation;
 using CodigoActivo.Application.Emails;
 using CodigoActivo.Application.Emails.Commands;
 using CodigoActivo.Application.Emails.Contracts;

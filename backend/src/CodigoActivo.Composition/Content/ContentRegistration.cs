@@ -7,8 +7,6 @@ using CodigoActivo.Domain.Files;
 using CodigoActivo.Domain.News;
 using CodigoActivo.Domain.Partners;
 using CodigoActivo.Domain.Resources;
-using CodigoActivo.Infrastructure.Database;
-using CodigoActivo.Infrastructure.Database.Repositories;
 using CodigoActivo.Infrastructure.Files;
 using CodigoActivo.Infrastructure.Messaging;
 using CodigoActivo.Infrastructure.News;

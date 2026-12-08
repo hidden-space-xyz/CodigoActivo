@@ -10,7 +10,6 @@ using CodigoActivo.Domain.TermsDecisions;
 using CodigoActivo.Domain.TermsDocuments;
 using CodigoActivo.Infrastructure.Activities;
 using CodigoActivo.Infrastructure.Communication.Templates;
-using CodigoActivo.Infrastructure.Database.Repositories;
 using CodigoActivo.Infrastructure.EventCategories;
 using CodigoActivo.Infrastructure.Events;
 using CodigoActivo.Infrastructure.TermsDecisions;

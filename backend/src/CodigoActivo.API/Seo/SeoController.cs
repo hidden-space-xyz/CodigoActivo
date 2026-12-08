@@ -1,7 +1,6 @@
 using System.Text;
 using CodigoActivo.API.Caching;
 using CodigoActivo.API.Controllers.Abstractions;
-using CodigoActivo.API.Seo;
 using CodigoActivo.Application.Abstractions.Messaging;
 using CodigoActivo.Application.Common;
 using CodigoActivo.Application.Seo;

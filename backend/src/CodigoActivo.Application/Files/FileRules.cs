@@ -1,5 +1,4 @@
 using System.Globalization;
-using CodigoActivo.Application.Common.Localization;
 using CodigoActivo.Domain.Files;
 
 namespace CodigoActivo.Application.Files;

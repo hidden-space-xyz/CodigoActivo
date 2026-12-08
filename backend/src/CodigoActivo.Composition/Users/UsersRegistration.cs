@@ -1,10 +1,7 @@
 using CodigoActivo.Application.Accounts.Commands;
 using CodigoActivo.Application.Common.Security;
 using CodigoActivo.Application.Users.Commands;
-using CodigoActivo.Composition.Configuration;
 using CodigoActivo.Domain.Users;
-using CodigoActivo.Infrastructure.Database;
-using CodigoActivo.Infrastructure.Database.Repositories;
 using CodigoActivo.Infrastructure.Messaging;
 using CodigoActivo.Infrastructure.Users;
 using Microsoft.Extensions.DependencyInjection;

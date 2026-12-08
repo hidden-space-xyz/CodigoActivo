@@ -4,7 +4,6 @@ using CodigoActivo.API.Contracts;
 using CodigoActivo.API.Controllers.Abstractions;
 using CodigoActivo.API.Diagnostics;
 using CodigoActivo.API.Errors;
-using CodigoActivo.API.Extensions;
 using CodigoActivo.API.Security;
 using CodigoActivo.Application.Abstractions.Messaging;
 using CodigoActivo.Application.Accounts.Commands;

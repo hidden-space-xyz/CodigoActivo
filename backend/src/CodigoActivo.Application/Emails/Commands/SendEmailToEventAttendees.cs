@@ -1,4 +1,3 @@
-using CodigoActivo.Application.Emails.Contracts;
 using CodigoActivo.Application.Reports;
 using CodigoActivo.Application.Reports.Contracts;
 using CodigoActivo.Domain.Events;

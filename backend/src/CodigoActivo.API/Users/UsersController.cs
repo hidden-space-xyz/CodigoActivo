@@ -7,7 +7,6 @@ using CodigoActivo.API.Users.Contracts;
 using CodigoActivo.Application.Abstractions.Messaging;
 using CodigoActivo.Application.Abstractions.Querying;
 using CodigoActivo.Application.Accounts.Commands;
-using CodigoActivo.Application.Accounts.Contracts;
 using CodigoActivo.Application.Common.Catalogs;
 using CodigoActivo.Application.Users.Commands;
 using CodigoActivo.Application.Users.Contracts;

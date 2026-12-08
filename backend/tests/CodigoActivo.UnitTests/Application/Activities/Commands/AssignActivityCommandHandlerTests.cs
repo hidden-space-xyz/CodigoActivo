@@ -115,7 +115,7 @@ public sealed class AssignActivityCommandHandlerTests
         var activityId = Guid.NewGuid();
         clock.UtcNow = Now;
         activities.HasActivityWindow(events, activityId, OpenStart, OpenEnd);
-        events.GetByIdAsync(Arg.Any<EventId>(), Arg.Any<CancellationToken>()).Returns((Event?)null);
+        events.Finds(null);
 
         var result = await AssignAsync(
             activityId,

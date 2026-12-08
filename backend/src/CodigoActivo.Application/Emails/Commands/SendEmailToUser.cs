@@ -1,4 +1,3 @@
-using CodigoActivo.Application.Emails.Contracts;
 using CodigoActivo.Domain.Users;
 
 namespace CodigoActivo.Application.Emails.Commands;
