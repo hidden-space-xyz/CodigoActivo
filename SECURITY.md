@@ -308,10 +308,10 @@ token from `GET /api/auth/csrf`, which also sets the `HttpOnly`, `SameSite=Lax` 
 (`__Host-CodigoActivo.Csrf` in Production) and returns the token in its body; the client sends it back in
 `X-CSRF-TOKEN`, which the SPA's HTTP client does automatically. A missing or invalid token answers 400
 `InvalidCsrfToken`; the rejection is not logged, since the client refreshes the token and sends the request
-again. The only exception is `POST /api/emails/unsubscribe/one-click` (`[RequireAntiforgeryToken(false)]`),
-which mail clients call without cookies; it uses no session or other ambient credential, only the unforgeable
-token in its own URL, so a forged cross-site request can do nothing that the token's holder could not already
-do.
+again. The only exception is `POST /api/emails/unsubscribe/one-click`
+(`[RequireAntiforgeryToken(required: false)]`), which mail clients call without cookies; it uses no session or
+other ambient credential, only the unforgeable token in its own URL, so a forged cross-site request can do
+nothing that the token's holder could not already do.
 
 ### Account deletion
 
@@ -732,7 +732,8 @@ itself is the record, and neither does a change of excluded properties alone.
   Historized: users, signups, terms decisions and their history, news consent changes, ratings, events,
   activities, terms documents and their versions, news, partners, resources and file metadata (never the file).
   `ExcludedFromHistory()` keeps out the password hash, every code (an email change keeps only the address asked
-  for), authenticator secrets, the login challenge, lockouts, the last login and the row version.
+  for), authenticator secrets, the login challenge, lockouts, the last login, the row version and the pending
+  mark of a consent withdrawal notice.
 - **Coverage**: historized rows change only through the change tracker, the only writes the recorder sees, so
   none escapes the history; the model and `DataHistoryConventionTests` enforce it.
 - **Entry**: `id` (UUID v7), `entity`, `occurred_at`, `subject_ids` and `payload`. `subject_ids` holds every

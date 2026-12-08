@@ -49,8 +49,8 @@ read-only root filesystems with explicit writable mounts. `db` also uses `no-new
 capabilities its entrypoint needs to fix the volume ownership and switch to the `postgres` user (`CHOWN`,
 `DAC_OVERRIDE`, `FOWNER`, `SETGID`, `SETUID`); its entrypoint also hands `logs-db` to that user.
 
-Health checks target `pg_isready` (`db`, which `api` waits for), `/api/auth/csrf` (API, through a probe bundled
-in its image) and `/healthz` (nginx).
+Health checks target `pg_isready` (`db`, which `api` waits for), `/api/auth/csrf` (API, which `web` waits for,
+through a probe bundled in its image) and `/healthz` (nginx).
 
 nginx gzips text responses of 1 KiB or more on the fly, both static files and proxied API responses; the API
 itself does not compress. The `web` image build also stores a `.gz` sibling of each text asset, which nginx

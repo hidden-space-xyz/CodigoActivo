@@ -183,8 +183,8 @@ entries. Without that volume, lists and reports would be measured on a few dozen
 assumptions, set in that file; replace them when real ones exist.
 
 The containers reproduce the production server (4 vCPUs, 8 GB): the API and PostgreSQL share CPUs 0–3, with
-4 GB and 3 GB of memory respectively, and k6 and Mailpit run on CPUs 4–11 so they take nothing from the first
-two. On another host, or one with fewer than 12 CPUs, set `PERF_SERVER_CPUSET`, `PERF_TOOLS_CPUSET`,
+4 GB and 3 GB of memory respectively, and k6 and Mailpit run on CPUs 4–11 so they take nothing from the API
+and PostgreSQL. On another host, or one with fewer than 12 CPUs, set `PERF_SERVER_CPUSET`, `PERF_TOOLS_CPUSET`,
 `PERF_API_MEMORY` and `PERF_DB_MEMORY` in the shell. nginx and the TLS proxy share the server in production but
 are not measured, and the host's CPUs may be faster than the server's, so leave headroom on any capacity
 figure.
