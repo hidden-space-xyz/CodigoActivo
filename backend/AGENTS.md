@@ -80,7 +80,7 @@ leaves out; each failing test or diagnostic names the rule it guards.
 - A rule about the shape or the dependencies of production code goes in `CodigoActivo.ArchitectureTests`, read
   from the compiled assemblies (`ProductionAssemblies`, `IlReferences`) or the sources (`BackendSources`). Its
   reviewed lists name every accepted exception: extend one only after reviewing the new case.
-- Integration tests share one disposable PostgreSQL 18 instance started by Testcontainers. Each test class
+- Integration tests share one disposable PostgreSQL 19 instance started by Testcontainers. Each test class
   works on its own database, copied from a template migrated once (`PostgresDatabaseFixture`, or
   `Factory.Database` for classes on `CodigoActivoWebAppFactory`), so classes run in parallel and the tests of a
   class run one after another.

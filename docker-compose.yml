@@ -9,7 +9,7 @@ x-database: &database
 
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     restart: unless-stopped
     entrypoint:
       - sh

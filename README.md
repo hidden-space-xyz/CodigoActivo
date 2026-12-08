@@ -9,7 +9,7 @@
   <img alt=".NET" src="https://img.shields.io/badge/.NET_10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" />
   <img alt="Vue" src="https://img.shields.io/badge/Vue_3-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
-  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL_18-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" />
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL_19-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" />
   <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" />
   <img alt="License" src="https://img.shields.io/badge/GPL--3.0-red?style=for-the-badge&logo=gnu&logoColor=white" />
 </p>
@@ -36,7 +36,7 @@ interface is Spanish, managed through Vue I18n.
 
 | Area     | Main technologies                                                                                     |
 | -------- | ----------------------------------------------------------------------------------------------------- |
-| Backend  | ASP.NET Core on .NET 10, EF Core, PostgreSQL 18, Argon2id, Otp.NET, MailKit, OpenAPI                  |
+| Backend  | ASP.NET Core on .NET 10, EF Core, PostgreSQL 19, Argon2id, Otp.NET, MailKit, OpenAPI                  |
 | Frontend | Vue 3, Vite, TypeScript, Element Plus, TanStack Query, Vue I18n, Tiptap, Chart.js, Orval              |
 | Quality  | .NET analyzers, CSharpier, ESLint, Stylelint, Steiger, Knip, Prettier, `vue-tsc`                      |
 | Tests    | xUnit v3, AwesomeAssertions, NSubstitute, Testcontainers, Vitest, Vue Test Utils, MSW, Playwright, k6 |

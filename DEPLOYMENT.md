@@ -13,7 +13,7 @@ directory; it does not require a repository clone.
 
 | Service | Image                                                   | Exposure and role                                                                |
 | ------- | ------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `db`    | `postgres:18-alpine`                                    | PostgreSQL on the internal `backend` network; no production host port            |
+| `db`    | `postgres:19-alpine`                                    | PostgreSQL on the internal `backend` network; no production host port            |
 | `api`   | `ghcr.io/hidden-space-xyz/codigoactivo-backend:latest`  | ASP.NET Core on `api:8080`; reachable only by the Compose networks               |
 | `web`   | `ghcr.io/hidden-space-xyz/codigoactivo-frontend:latest` | Unprivileged nginx serving the SPA and proxying API/SEO routes; host port `8080` |
 

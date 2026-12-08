@@ -9,7 +9,7 @@ x-accounts: &accounts
 
 services:
   secrets:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     entrypoint:
       - sh
       - -c
@@ -18,7 +18,7 @@ services:
       - secrets:/secrets
 
   db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     depends_on:
       secrets:
         condition: service_completed_successfully

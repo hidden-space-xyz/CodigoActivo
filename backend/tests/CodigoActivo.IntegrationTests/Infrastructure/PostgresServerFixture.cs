@@ -38,7 +38,7 @@ public sealed class PostgresServerFixture : IAsyncLifetime
     {
         if (string.IsNullOrWhiteSpace(externalConnectionString))
         {
-            container = new PostgreSqlBuilder("postgres:18-alpine")
+            container = new PostgreSqlBuilder("postgres:19-alpine")
                 .WithDatabase("codigoactivo")
                 .WithUsername("codigoactivo")
                 .WithPassword("codigoactivo")
