@@ -398,11 +398,12 @@ JavaScript/TypeScript uses the build-free analysis mode.
 
 API and UI share one version and one GitHub release, tagged `vX.Y.Z`. Every commit since the highest stable
 `vX.Y.Z` tag is considered; with no matching tag, the baseline is `0.0.0` and the full commit history is
-considered. The largest Conventional Commit increment wins: `feat` = minor, `fix`/`perf` = patch, any type with
-`!` = major. Any other type (`refactor`, `docs`, `chore`, Dependabot's `bump`, ...) and non-conventional
-subjects produce no increment. Scopes are optional; for squash merges use a conventional pull request title.
-Normal merges also inspect branch commits. With no qualifying commits, publishing is skipped for both
-containers.
+considered. The largest Conventional Commit increment wins: any type with `!` = major, `feat` = minor, and any
+other commit (`fix`, `perf`, `refactor`, `docs`, `chore`, Dependabot's `bump`, merge commits, non-conventional
+subjects, ...) = patch, so every merge or commit that reaches `master` publishes a release. Scopes are
+optional; for squash merges use a conventional pull request title. Normal merges also inspect branch commits.
+Only when there is no commit since the latest tag, as in a rerun of the released commit, is publishing skipped
+for both containers.
 
 Each release builds and pushes both GHCR images with the same `X.Y.Z`, even when only one component changed.
 Only after both pushes succeed does the final job update their `latest` tags and create one GitHub release
