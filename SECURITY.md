@@ -708,10 +708,10 @@ code cite only these laws.
 
 ### Event ratings
 
-`event_ratings` keeps one rating per account and event (unique `event_id`, `user_id`), without timestamps, in
-these columns: `id` (random v4), `event_id`, `user_id`, `score` (1–5, or null when only answers were written),
-`most_liked`, `least_liked` and `suggestions`. The account that wrote it is its author, also when it rates for
-a dependent. `PUT /api/events/{eventId}/rating` requires the event to exist and have ended, the caller or a
+`event_ratings` keeps one rating per account and event (unique `event_id`, `user_id`) in these columns: `id`,
+`event_id`, `user_id`, `score` (1–5, or null when only answers were written), `most_liked`, `least_liked` and
+`suggestions`. The account that wrote it is its author, also when it rates for a dependent.
+`PUT /api/events/{eventId}/rating` requires the event to exist and have ended, the caller or a
 dependent to have a confirmed signup in one of its activities (`EventRatingAttendanceRequired`) and the rating
 to carry a score or an answer (`EventRatingEmpty`); the first call stores the rating and later ones replace
 it, and a concurrent first save answers `ConcurrentUpdate`. `DELETE /api/events/{eventId}/rating` removes the

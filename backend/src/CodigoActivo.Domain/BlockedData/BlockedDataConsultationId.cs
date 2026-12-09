@@ -10,7 +10,7 @@ public readonly record struct BlockedDataConsultationId(Guid Value)
     /// <inheritdoc />
     public static BlockedDataConsultationId New()
     {
-        return new BlockedDataConsultationId(Guid.NewGuid());
+        return new BlockedDataConsultationId(Guid.CreateVersion7());
     }
 
     /// <inheritdoc />

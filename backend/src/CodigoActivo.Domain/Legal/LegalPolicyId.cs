@@ -9,7 +9,7 @@ public readonly record struct LegalPolicyId(Guid Value) : IEntityId<LegalPolicyI
     /// <inheritdoc />
     public static LegalPolicyId New()
     {
-        return new LegalPolicyId(Guid.NewGuid());
+        return new LegalPolicyId(Guid.CreateVersion7());
     }
 
     /// <inheritdoc />

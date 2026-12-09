@@ -9,7 +9,7 @@ public readonly record struct UserSessionId(Guid Value) : IEntityId<UserSessionI
     /// <inheritdoc />
     public static UserSessionId New()
     {
-        return new UserSessionId(Guid.NewGuid());
+        return new UserSessionId(Guid.CreateVersion7());
     }
 
     /// <inheritdoc />

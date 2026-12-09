@@ -9,7 +9,7 @@ public readonly record struct InventoryCategoryId(Guid Value) : IEntityId<Invent
     /// <inheritdoc />
     public static InventoryCategoryId New()
     {
-        return new InventoryCategoryId(Guid.NewGuid());
+        return new InventoryCategoryId(Guid.CreateVersion7());
     }
 
     /// <inheritdoc />

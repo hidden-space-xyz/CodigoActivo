@@ -14,7 +14,10 @@ public interface IEntityId<TSelf>
     public Guid Value { get; }
 
     /// <summary>
-    /// Creates a new identifier.
+    /// Creates a new identifier: a UUIDv7, whose first 48 bits are the current time in
+    /// milliseconds and whose other 74 are random, so new rows land at the end of their indexes.
+    /// That time only orders the index: it is never read as data, nor is the order of two
+    /// identifiers created in the same millisecond.
     /// </summary>
     /// <returns>A new identifier.</returns>
     public static abstract TSelf New();

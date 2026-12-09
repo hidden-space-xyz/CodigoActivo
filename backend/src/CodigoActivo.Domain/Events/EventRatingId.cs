@@ -9,7 +9,7 @@ public readonly record struct EventRatingId(Guid Value) : IEntityId<EventRatingI
     /// <inheritdoc />
     public static EventRatingId New()
     {
-        return new EventRatingId(Guid.NewGuid());
+        return new EventRatingId(Guid.CreateVersion7());
     }
 
     /// <inheritdoc />

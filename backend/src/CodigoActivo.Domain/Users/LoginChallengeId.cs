@@ -9,7 +9,7 @@ public readonly record struct LoginChallengeId(Guid Value) : IEntityId<LoginChal
     /// <inheritdoc />
     public static LoginChallengeId New()
     {
-        return new LoginChallengeId(Guid.NewGuid());
+        return new LoginChallengeId(Guid.CreateVersion7());
     }
 
     /// <inheritdoc />

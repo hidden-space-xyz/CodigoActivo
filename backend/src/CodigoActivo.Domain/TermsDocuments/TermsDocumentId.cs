@@ -9,7 +9,7 @@ public readonly record struct TermsDocumentId(Guid Value) : IEntityId<TermsDocum
     /// <inheritdoc />
     public static TermsDocumentId New()
     {
-        return new TermsDocumentId(Guid.NewGuid());
+        return new TermsDocumentId(Guid.CreateVersion7());
     }
 
     /// <inheritdoc />

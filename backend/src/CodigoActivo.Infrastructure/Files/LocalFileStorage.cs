@@ -44,7 +44,7 @@ public sealed class LocalFileStorage : IFileStorage
     public async Task SaveAsync(string storedName, Stream content, CancellationToken ct = default)
     {
         var path = ResolvePath(storedName);
-        var temporaryPath = ResolvePath($".{Guid.NewGuid():N}.tmp");
+        var temporaryPath = ResolvePath($".{Guid.CreateVersion7():N}.tmp");
         try
         {
             await using (

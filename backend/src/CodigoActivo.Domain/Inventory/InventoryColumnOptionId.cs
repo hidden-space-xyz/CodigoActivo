@@ -10,7 +10,7 @@ public readonly record struct InventoryColumnOptionId(Guid Value)
     /// <inheritdoc />
     public static InventoryColumnOptionId New()
     {
-        return new InventoryColumnOptionId(Guid.NewGuid());
+        return new InventoryColumnOptionId(Guid.CreateVersion7());
     }
 
     /// <inheritdoc />

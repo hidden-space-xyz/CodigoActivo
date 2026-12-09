@@ -9,7 +9,7 @@ public readonly record struct EventCategoryTypeId(Guid Value) : IEntityId<EventC
     /// <inheritdoc />
     public static EventCategoryTypeId New()
     {
-        return new EventCategoryTypeId(Guid.NewGuid());
+        return new EventCategoryTypeId(Guid.CreateVersion7());
     }
 
     /// <inheritdoc />

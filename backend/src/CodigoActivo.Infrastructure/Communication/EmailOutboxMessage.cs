@@ -12,7 +12,7 @@ public class EmailOutboxMessage
     /// <summary>
     /// Gets the unique identifier, fixed when the row is created.
     /// </summary>
-    public Guid Id { get; init; } = Guid.NewGuid();
+    public Guid Id { get; init; } = Guid.CreateVersion7();
 
     /// <summary>
     /// Identifies the maximum stored length of <see cref="LastError"/>; a longer diagnostic is cut.

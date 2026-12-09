@@ -9,7 +9,7 @@ public readonly record struct PartnerId(Guid Value) : IEntityId<PartnerId>
     /// <inheritdoc />
     public static PartnerId New()
     {
-        return new PartnerId(Guid.NewGuid());
+        return new PartnerId(Guid.CreateVersion7());
     }
 
     /// <inheritdoc />

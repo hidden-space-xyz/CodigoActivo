@@ -9,7 +9,7 @@ public readonly record struct NewsItemId(Guid Value) : IEntityId<NewsItemId>
     /// <inheritdoc />
     public static NewsItemId New()
     {
-        return new NewsItemId(Guid.NewGuid());
+        return new NewsItemId(Guid.CreateVersion7());
     }
 
     /// <inheritdoc />

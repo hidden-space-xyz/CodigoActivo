@@ -9,7 +9,7 @@ public readonly record struct StoredFileId(Guid Value) : IEntityId<StoredFileId>
     /// <inheritdoc />
     public static StoredFileId New()
     {
-        return new StoredFileId(Guid.NewGuid());
+        return new StoredFileId(Guid.CreateVersion7());
     }
 
     /// <inheritdoc />

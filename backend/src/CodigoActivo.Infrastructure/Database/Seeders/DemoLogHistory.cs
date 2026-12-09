@@ -544,7 +544,7 @@ internal sealed class DemoLogHistory : IDisposable
             SignedIn(Administrator, at),
             AuditAction.DeleteInventoryEntry,
             InventoryCategoryEntity(category.Id),
-            related: [new(AuditEntityType.InventoryEntry, Guid.NewGuid())]
+            related: [new(AuditEntityType.InventoryEntry, Guid.CreateVersion7(at))]
         );
     }
 

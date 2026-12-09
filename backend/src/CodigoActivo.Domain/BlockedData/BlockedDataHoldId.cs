@@ -9,7 +9,7 @@ public readonly record struct BlockedDataHoldId(Guid Value) : IEntityId<BlockedD
     /// <inheritdoc />
     public static BlockedDataHoldId New()
     {
-        return new BlockedDataHoldId(Guid.NewGuid());
+        return new BlockedDataHoldId(Guid.CreateVersion7());
     }
 
     /// <inheritdoc />

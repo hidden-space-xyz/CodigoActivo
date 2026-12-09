@@ -9,7 +9,7 @@
 begin;
 
 create temporary table household on commit drop as
-select n, gen_random_uuid() as id
+select n, uuidv7() as id
 from generate_series(1, :households) as n;
 
 create function pg_temp.first_name(n bigint) returns text immutable language sql as $$
@@ -46,7 +46,7 @@ insert into users (
     two_factor_method, password_failed_attempts, two_factor_failed_attempts
 )
 select
-    gen_random_uuid(),
+    uuidv7(),
     pg_temp.first_name(h.n + child),
     pg_temp.last_name(h.n),
     h.id,
@@ -68,7 +68,7 @@ where event_ends_at < current_date;
 
 create temporary table cloned_event on commit drop as
 select
-    gen_random_uuid() as id,
+    uuidv7() as id,
     t.id as source_id,
     (select max(event_starts_at) - min(event_starts_at) from events where event_ends_at < current_date) + n * 7 as days
 from generate_series(1, :past_events) as n
@@ -97,7 +97,7 @@ from cloned_event c
 join event_terms_documents s on s.event_id = c.source_id;
 
 create temporary table cloned_activity on commit drop as
-select gen_random_uuid() as id, a.id as source_id, c.id as event_id, c.days
+select uuidv7() as id, a.id as source_id, c.id as event_id, c.days
 from activities a
 join cloned_event c on c.source_id = a.event_id;
 
@@ -141,7 +141,7 @@ join attendee p on (p.n + a.n * 97) % :people < :attendees_per_activity;
 
 insert into event_ratings (id, event_id, user_id, score, most_liked, suggestions)
 select
-    gen_random_uuid(),
+    uuidv7(),
     rated.event_id,
     rated.user_id,
     3 + abs(hashtext(rated.user_id::text)) % 3,
@@ -201,7 +201,7 @@ from (
 ) log;
 
 create temporary table inventory_category on commit drop as
-select n, gen_random_uuid() as id
+select n, uuidv7() as id
 from generate_series(1, :inventory_categories) as n;
 
 insert into inventory_categories (id, name)
@@ -209,7 +209,7 @@ select id, format('Almacén %s', lpad(n::text, 2, '0'))
 from inventory_category;
 
 create temporary table inventory_column on commit drop as
-select gen_random_uuid() as id, c.id as category_id, c.n, col.position, col.name, col.type, col.required
+select uuidv7() as id, c.id as category_id, c.n, col.position, col.name, col.type, col.required
 from inventory_category c
 cross join (values
     (0, 'Nombre', 'Text', true),
@@ -226,7 +226,7 @@ select id, category_id, name, type, required, position
 from inventory_column;
 
 create temporary table inventory_option on commit drop as
-select gen_random_uuid() as id, c.id as column_id, c.category_id, o.position, o.name, o.color
+select uuidv7() as id, c.id as column_id, c.category_id, o.position, o.name, o.color
 from inventory_column c
 cross join (values
     (0, 'Disponible', '#16A34A'),
@@ -260,7 +260,7 @@ group by c.category_id, c.n, s.states;
 
 insert into inventory_entries (id, category_id, quantity, values)
 select
-    gen_random_uuid(),
+    uuidv7(),
     l.id,
     1 + e % 12,
     jsonb_strip_nulls(jsonb_build_object(
