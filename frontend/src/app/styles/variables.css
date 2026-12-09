@@ -113,27 +113,27 @@
 .ca-dark {
   color-scheme: dark;
 
-  --ca-bg: #0c1130;
-  --ca-bg-deep: #080c25;
-  --ca-surface-2: #121839;
-  --ca-bg-elevated: #1a2150;
-  --ca-surface: #131a40;
-  --ca-input-bg: #0e1434;
+  --ca-bg: #121110;
+  --ca-bg-deep: #0b0a09;
+  --ca-surface-2: #181715;
+  --ca-bg-elevated: #24221f;
+  --ca-surface: #1c1b19;
+  --ca-input-bg: #151412;
 
-  --ca-border: rgba(176, 188, 255, 0.11);
-  --ca-border-soft: rgba(176, 188, 255, 0.08);
-  --ca-border-strong: rgba(176, 188, 255, 0.17);
-  --ca-border-strong-2: rgba(176, 188, 255, 0.24);
+  --ca-border: rgba(255, 246, 232, 0.1);
+  --ca-border-soft: rgba(255, 246, 232, 0.07);
+  --ca-border-strong: rgba(255, 246, 232, 0.16);
+  --ca-border-strong-2: rgba(255, 246, 232, 0.23);
 
-  --ca-text-bright: #f2f4fc;
-  --ca-text: #dde1f3;
-  --ca-text-muted: #a3a9ca;
-  --ca-text-dim: #9097bb;
-  --ca-text-faint-2: #7e85ab;
-  --ca-text-faint: #6d749b;
-  --ca-text-ghost: #59608a;
+  --ca-text-bright: #f5f4f1;
+  --ca-text: #e3e1dc;
+  --ca-text-muted: #aeaaa2;
+  --ca-text-dim: #9b978f;
+  --ca-text-faint-2: #88847d;
+  --ca-text-faint: #77736c;
+  --ca-text-ghost: #625f59;
 
-  --ca-navy: #6f84ea;
+  --ca-navy: #7489ee;
 
   --ca-orange: #f9a826;
   --ca-orange-strong: #ffb944;
@@ -160,20 +160,20 @@
   --ca-danger-ink: #ff8a80;
   --ca-danger-soft: rgba(255, 111, 98, 0.15);
 
-  --ca-on-primary: #141c4f;
+  --ca-on-primary: #121110;
 
-  --ca-band: #080c25;
-  --ca-band-text: #e6e9f7;
-  --ca-band-muted: #9aa1c6;
+  --ca-band: #0b0a09;
+  --ca-band-text: #ecebe7;
+  --ca-band-muted: #a7a39b;
 
-  --ca-glass-bg: rgba(12, 17, 48, 0.9);
-  --ca-grid-line: rgba(176, 188, 255, 0.09);
-  --ca-mask: rgba(4, 6, 22, 0.68);
+  --ca-glass-bg: rgba(18, 17, 16, 0.9);
+  --ca-grid-line: rgba(255, 246, 232, 0.08);
+  --ca-mask: rgba(0, 0, 0, 0.7);
 
-  --ca-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --ca-shadow-md: 0 8px 28px rgba(0, 0, 0, 0.38);
-  --ca-shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.5);
-  --ca-shadow-edge: rgba(0, 0, 0, 0.5);
+  --ca-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --ca-shadow-md: 0 8px 28px rgba(0, 0, 0, 0.5);
+  --ca-shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.65);
+  --ca-shadow-edge: rgba(0, 0, 0, 0.6);
 }
 
 @media (max-width: 640px) {
