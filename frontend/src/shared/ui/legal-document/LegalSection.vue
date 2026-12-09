@@ -46,14 +46,10 @@ defineProps<{
 }
 
 .legal-section :deep(a) {
-  color: var(--ca-orange-ink);
+  color: var(--ca-primary-ink);
   font-weight: 600;
   text-decoration: none;
   overflow-wrap: anywhere;
-}
-
-.legal-section :deep(a:hover) {
-  text-decoration: underline;
 }
 
 .legal-section :deep(strong) {

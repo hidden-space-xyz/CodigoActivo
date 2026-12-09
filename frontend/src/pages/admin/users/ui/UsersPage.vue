@@ -547,19 +547,14 @@ const staffRoleOptions = computed(() =>
   border: 0;
   border-radius: 3px;
   background: none;
-  color: var(--ca-orange-ink);
+  color: var(--ca-primary-ink);
   font: inherit;
   cursor: pointer;
 }
 
-.user-meta__link:hover {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 .user-meta__link:focus-visible {
   outline: 2px solid transparent;
-  background-color: var(--ca-orange-soft);
+  background-color: var(--ca-primary-soft);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 2px;

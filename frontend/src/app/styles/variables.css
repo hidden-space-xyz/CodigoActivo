@@ -54,6 +54,10 @@
   --ca-info-ink: var(--ca-azure-ink);
   --ca-info-soft: var(--ca-azure-soft);
 
+  --ca-primary: var(--ca-orange);
+  --ca-primary-strong: var(--ca-orange-strong);
+  --ca-primary-ink: var(--ca-orange-ink);
+  --ca-primary-soft: var(--ca-orange-soft);
   --ca-on-primary: #141c4f;
 
   --ca-band: #18215a;
@@ -141,6 +145,7 @@
   --ca-orange-soft: rgba(249, 168, 38, 0.16);
 
   --ca-lime: #8cc63f;
+  --ca-lime-strong: #a2d65a;
   --ca-lime-ink: #b0de6c;
   --ca-lime-soft: rgba(140, 198, 63, 0.16);
 
@@ -160,6 +165,10 @@
   --ca-danger-ink: #ff8a80;
   --ca-danger-soft: rgba(255, 111, 98, 0.15);
 
+  --ca-primary: var(--ca-lime);
+  --ca-primary-strong: var(--ca-lime-strong);
+  --ca-primary-ink: var(--ca-lime-ink);
+  --ca-primary-soft: var(--ca-lime-soft);
   --ca-on-primary: #121110;
 
   --ca-band: #0b0a09;

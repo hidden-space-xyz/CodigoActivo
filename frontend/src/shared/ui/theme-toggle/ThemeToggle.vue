@@ -59,7 +59,7 @@ const label = computed(() => (isDark.value ? t('theme.toLight') : t('theme.toDar
 }
 
 .theme-toggle:hover .theme-toggle__track {
-  border-color: var(--ca-orange);
+  border-color: var(--ca-primary);
 }
 
 .theme-toggle__track .theme-toggle__icon {
@@ -72,7 +72,7 @@ const label = computed(() => (isDark.value ? t('theme.toLight') : t('theme.toDar
 }
 
 .theme-toggle__track .theme-toggle__icon--sun {
-  color: var(--ca-orange);
+  color: var(--ca-primary);
 }
 
 .theme-toggle__track .theme-toggle__icon--moon {
@@ -84,7 +84,7 @@ const label = computed(() => (isDark.value ? t('theme.toLight') : t('theme.toDar
 }
 
 .theme-toggle--dark .theme-toggle__icon--moon {
-  color: var(--ca-orange);
+  color: var(--ca-primary);
 }
 
 .theme-toggle__thumb {
@@ -94,7 +94,7 @@ const label = computed(() => (isDark.value ? t('theme.toLight') : t('theme.toDar
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--ca-orange);
+  background: var(--ca-primary);
   box-shadow: var(--ca-shadow-sm);
   transform: translateY(-50%);
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);

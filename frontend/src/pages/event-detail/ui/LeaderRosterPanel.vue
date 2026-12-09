@@ -369,8 +369,8 @@ function telHref(phone: string): string {
   flex-shrink: 0;
   padding: 4px 12px;
   border-radius: var(--ca-radius-pill);
-  background: var(--ca-orange-soft);
-  color: var(--ca-orange-ink);
+  background: var(--ca-primary-soft);
+  color: var(--ca-primary-ink);
   font-size: 13px;
   font-weight: 600;
 }
@@ -397,8 +397,8 @@ function telHref(phone: string): string {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--ca-orange);
-  box-shadow: 0 0 0 3px var(--ca-orange-soft);
+  background: var(--ca-primary);
+  box-shadow: 0 0 0 3px var(--ca-primary-soft);
 }
 
 .lr-role__count {

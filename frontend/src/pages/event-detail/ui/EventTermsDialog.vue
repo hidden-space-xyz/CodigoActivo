@@ -344,7 +344,7 @@ function confirm(): void {
   padding: 0;
   font: inherit;
   font-weight: 600;
-  color: var(--ca-orange);
+  color: var(--ca-primary);
   text-decoration: underline;
   cursor: pointer;
 }

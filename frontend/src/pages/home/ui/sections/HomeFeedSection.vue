@@ -73,7 +73,7 @@ defineProps<{
 }
 
 .base-button--link.home-section__view-all {
-  color: var(--ca-orange-ink);
+  color: var(--ca-primary-ink);
   font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 1.5px;

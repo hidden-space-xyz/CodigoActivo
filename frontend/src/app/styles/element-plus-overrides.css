@@ -12,13 +12,13 @@
   --el-component-size-large: 48px;
   --el-component-size-small: 36px;
 
-  --el-color-primary: var(--ca-orange);
-  --el-color-primary-light-3: color-mix(in srgb, var(--ca-orange) 70%, #ffffff);
-  --el-color-primary-light-5: color-mix(in srgb, var(--ca-orange) 50%, #ffffff);
-  --el-color-primary-light-7: color-mix(in srgb, var(--ca-orange) 30%, #ffffff);
-  --el-color-primary-light-8: color-mix(in srgb, var(--ca-orange) 20%, #ffffff);
-  --el-color-primary-light-9: var(--ca-orange-soft);
-  --el-color-primary-dark-2: var(--ca-orange-strong);
+  --el-color-primary: var(--ca-primary);
+  --el-color-primary-light-3: color-mix(in srgb, var(--ca-primary) 70%, #ffffff);
+  --el-color-primary-light-5: color-mix(in srgb, var(--ca-primary) 50%, #ffffff);
+  --el-color-primary-light-7: color-mix(in srgb, var(--ca-primary) 30%, #ffffff);
+  --el-color-primary-light-8: color-mix(in srgb, var(--ca-primary) 20%, #ffffff);
+  --el-color-primary-light-9: var(--ca-primary-soft);
+  --el-color-primary-dark-2: var(--ca-primary-strong);
 
   --el-color-success: var(--ca-success);
   --el-color-success-light-3: color-mix(in srgb, var(--ca-success) 70%, #ffffff);
@@ -105,11 +105,11 @@
 }
 
 :root:root.ca-dark {
-  --el-color-primary-light-3: color-mix(in srgb, var(--ca-orange) 70%, var(--ca-bg));
-  --el-color-primary-light-5: color-mix(in srgb, var(--ca-orange) 50%, var(--ca-bg));
-  --el-color-primary-light-7: color-mix(in srgb, var(--ca-orange) 30%, var(--ca-bg));
-  --el-color-primary-light-8: color-mix(in srgb, var(--ca-orange) 20%, var(--ca-bg));
-  --el-color-primary-dark-2: var(--ca-orange-ink);
+  --el-color-primary-light-3: color-mix(in srgb, var(--ca-primary) 70%, var(--ca-bg));
+  --el-color-primary-light-5: color-mix(in srgb, var(--ca-primary) 50%, var(--ca-bg));
+  --el-color-primary-light-7: color-mix(in srgb, var(--ca-primary) 30%, var(--ca-bg));
+  --el-color-primary-light-8: color-mix(in srgb, var(--ca-primary) 20%, var(--ca-bg));
+  --el-color-primary-dark-2: var(--ca-primary-ink);
 
   --el-color-success-light-3: color-mix(in srgb, var(--ca-success) 70%, var(--ca-bg));
   --el-color-success-light-5: color-mix(in srgb, var(--ca-success) 50%, var(--ca-bg));
@@ -144,7 +144,7 @@
   --el-input-text-color: var(--ca-text);
   --el-input-border-color: var(--ca-border-strong);
   --el-input-hover-border-color: var(--ca-border-strong-2);
-  --el-input-focus-border-color: var(--ca-orange);
+  --el-input-focus-border-color: var(--ca-primary);
   --el-input-placeholder-color: var(--ca-text-faint);
   --el-input-icon-color: var(--ca-text-muted);
   --el-input-clear-hover-color: var(--ca-text);
@@ -181,7 +181,7 @@
 .el-select {
   --el-select-input-color: var(--ca-text-muted);
   --el-select-multiple-input-color: var(--ca-text);
-  --el-select-input-focus-border-color: var(--ca-orange);
+  --el-select-input-focus-border-color: var(--ca-primary);
   --el-select-border-color-hover: var(--ca-border-strong-2);
 }
 
@@ -199,7 +199,7 @@
 }
 
 .el-select__wrapper.is-focused {
-  box-shadow: 0 0 0 1px var(--ca-orange) inset;
+  box-shadow: 0 0 0 1px var(--ca-primary) inset;
 }
 
 .el-select__placeholder.is-transparent {
@@ -212,8 +212,8 @@
 }
 
 .el-select-dropdown__item.is-selected {
-  background-color: var(--ca-orange-soft);
-  color: var(--ca-orange-ink);
+  background-color: var(--ca-primary-soft);
+  color: var(--ca-primary-ink);
 }
 
 .el-popper.is-light {
@@ -293,11 +293,11 @@
 }
 
 .el-rate {
-  --el-rate-fill-color: var(--ca-orange);
+  --el-rate-fill-color: var(--ca-primary);
   --el-rate-void-color: var(--ca-border-strong-2);
   --el-rate-disabled-void-color: var(--ca-surface-2);
   --el-rate-text-color: var(--ca-text-muted);
-  --el-rate-outline-color: var(--ca-orange-soft);
+  --el-rate-outline-color: var(--ca-primary-soft);
 }
 
 .el-color-picker__trigger {
@@ -351,47 +351,47 @@
 
 .el-button:focus-visible,
 .el-button.is-text:not(.is-disabled):focus-visible {
-  outline-color: var(--ca-orange-ink);
+  outline-color: var(--ca-primary-ink);
 }
 
 .el-checkbox input:focus-visible + .el-checkbox__inner,
 .el-radio__original:focus-visible + .el-radio__inner,
 .el-switch__input:focus-visible ~ .el-switch__core {
-  outline-color: var(--ca-orange-ink);
+  outline-color: var(--ca-primary-ink);
 }
 
 .el-button.el-button--primary {
   --el-button-text-color: var(--ca-on-primary);
-  --el-button-bg-color: var(--ca-orange);
-  --el-button-border-color: var(--ca-orange);
+  --el-button-bg-color: var(--ca-primary);
+  --el-button-border-color: var(--ca-primary);
   --el-button-hover-text-color: var(--ca-on-primary);
-  --el-button-hover-bg-color: var(--ca-orange-strong);
-  --el-button-hover-border-color: var(--ca-orange-strong);
+  --el-button-hover-bg-color: var(--ca-primary-strong);
+  --el-button-hover-border-color: var(--ca-primary-strong);
   --el-button-active-text-color: var(--ca-on-primary);
-  --el-button-active-bg-color: var(--ca-orange-strong);
-  --el-button-active-border-color: var(--ca-orange-strong);
-  --el-button-disabled-text-color: var(--ca-orange-ink);
-  --el-button-disabled-bg-color: var(--ca-orange-soft);
+  --el-button-active-bg-color: var(--ca-primary-strong);
+  --el-button-active-border-color: var(--ca-primary-strong);
+  --el-button-disabled-text-color: var(--ca-primary-ink);
+  --el-button-disabled-bg-color: var(--ca-primary-soft);
   --el-button-disabled-border-color: transparent;
 }
 
 .el-button.el-button--primary.is-plain,
 .el-button.el-button--primary.is-text,
 .el-button.el-button--primary.is-link {
-  --el-button-text-color: var(--ca-orange-ink);
+  --el-button-text-color: var(--ca-primary-ink);
   --el-button-bg-color: transparent;
   --el-button-border-color: var(--ca-border-strong);
-  --el-button-hover-text-color: var(--ca-orange-ink);
-  --el-button-hover-bg-color: var(--ca-orange-soft);
-  --el-button-hover-border-color: var(--ca-orange);
-  --el-button-active-text-color: var(--ca-orange-ink);
-  --el-button-active-bg-color: var(--ca-orange-soft);
-  --el-button-active-border-color: var(--ca-orange);
+  --el-button-hover-text-color: var(--ca-primary-ink);
+  --el-button-hover-bg-color: var(--ca-primary-soft);
+  --el-button-hover-border-color: var(--ca-primary);
+  --el-button-active-text-color: var(--ca-primary-ink);
+  --el-button-active-bg-color: var(--ca-primary-soft);
+  --el-button-active-border-color: var(--ca-primary);
 }
 
 .el-button.el-button--primary.is-text:not(.is-disabled):hover,
 .el-button.el-button--primary.is-text:not(.is-disabled):active {
-  background-color: var(--ca-orange-soft);
+  background-color: var(--ca-primary-soft);
 }
 
 .el-button.el-button--danger,
@@ -442,8 +442,8 @@
   --el-table-bg-color: var(--ca-surface);
   --el-table-tr-bg-color: var(--ca-surface);
   --el-table-expanded-cell-bg-color: var(--ca-surface);
-  --el-table-row-hover-bg-color: color-mix(in srgb, var(--ca-orange) 5%, var(--ca-surface));
-  --el-table-current-row-bg-color: var(--ca-orange-soft);
+  --el-table-row-hover-bg-color: color-mix(in srgb, var(--ca-primary) 5%, var(--ca-surface));
+  --el-table-current-row-bg-color: var(--ca-primary-soft);
   --el-table-fixed-left-column: inset 10px 0 10px -10px var(--ca-shadow-edge);
   --el-table-fixed-right-column: inset -10px 0 10px -10px var(--ca-shadow-edge);
 }
@@ -456,11 +456,11 @@
 }
 
 .el-table .ascending .sort-caret.ascending {
-  border-bottom-color: var(--ca-orange-ink);
+  border-bottom-color: var(--ca-primary-ink);
 }
 
 .el-table .descending .sort-caret.descending {
-  border-top-color: var(--ca-orange-ink);
+  border-top-color: var(--ca-primary-ink);
 }
 
 .el-table tr th.el-table__fixed-right-patch,
@@ -486,14 +486,14 @@
 
 .el-pager li.is-active,
 .el-pagination.is-background .el-pager li.is-active {
-  background-color: var(--ca-orange-soft);
-  color: var(--ca-orange-ink);
+  background-color: var(--ca-primary-soft);
+  color: var(--ca-primary-ink);
 }
 
 .el-pager li:focus-visible,
 .el-pagination .btn-prev:focus-visible,
 .el-pagination .btn-next:focus-visible {
-  outline-color: var(--ca-orange-ink);
+  outline-color: var(--ca-primary-ink);
 }
 
 .el-pagination .el-select__wrapper {
@@ -678,7 +678,7 @@
 }
 
 .el-dropdown-menu__item:not(.is-disabled):focus-visible {
-  outline: 2px solid var(--ca-orange-ink);
+  outline: 2px solid var(--ca-primary-ink);
   outline-offset: -2px;
 }
 
@@ -709,7 +709,7 @@
 }
 
 .el-segmented__item-selected.is-focus-visible::before {
-  outline-color: var(--ca-orange-ink);
+  outline-color: var(--ca-primary-ink);
 }
 
 .el-segmented--small {
@@ -733,13 +733,13 @@
 
 .el-tabs__item.is-active,
 .el-tabs__item.is-active:hover {
-  color: var(--ca-orange-ink);
+  color: var(--ca-primary-ink);
 }
 
 .el-tabs__active-bar {
   height: 3px;
   border-radius: var(--ca-radius-pill);
-  background-color: var(--ca-orange);
+  background-color: var(--ca-primary);
 }
 
 .el-tabs__nav-wrap::after {
@@ -759,7 +759,7 @@
   --el-menu-hover-bg-color: var(--ca-surface-2);
   --el-menu-hover-text-color: var(--ca-text-bright);
   --el-menu-item-hover-fill: var(--ca-surface-2);
-  --el-menu-active-color: var(--ca-orange-ink);
+  --el-menu-active-color: var(--ca-primary-ink);
   --el-menu-border-color: var(--ca-border);
 }
 
@@ -773,7 +773,7 @@
 }
 
 .el-loading-spinner .path {
-  stroke: var(--ca-orange);
+  stroke: var(--ca-primary);
 }
 
 .el-skeleton {

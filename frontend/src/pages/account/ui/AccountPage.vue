@@ -104,7 +104,7 @@ const tab = useRouteQuery<string, AccountTab>('tab', DEFAULT_TAB, {
 .account-head__glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(700px 400px at 80% -20%, var(--ca-orange-soft), transparent 60%);
+  background: radial-gradient(700px 400px at 80% -20%, var(--ca-primary-soft), transparent 60%);
 }
 
 .account-head__inner {

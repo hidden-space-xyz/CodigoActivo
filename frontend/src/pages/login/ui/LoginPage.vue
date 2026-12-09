@@ -120,12 +120,8 @@ const { form, submit, isSubmitting, errorMessage } = useLogin()
   align-self: flex-end;
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--ca-orange-ink);
+  color: var(--ca-primary-ink);
   text-decoration: none;
-}
-
-.login-forgot:hover {
-  text-decoration: underline;
 }
 
 .login-keep .login-keep__label {
@@ -145,12 +141,8 @@ const { form, submit, isSubmitting, errorMessage } = useLogin()
 }
 
 .login-alt__link {
-  color: var(--ca-orange-ink);
+  color: var(--ca-primary-ink);
   font-weight: 600;
   text-decoration: none;
-}
-
-.login-alt__link:hover {
-  text-decoration: underline;
 }
 </style>

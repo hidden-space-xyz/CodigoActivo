@@ -75,12 +75,8 @@ const { data: legalEntity } = useQuery(legalEntityQueries.detail())
 
 .reg-privacy__link {
   font-weight: 600;
-  color: var(--ca-orange-ink);
+  color: var(--ca-primary-ink);
   text-decoration: none;
-}
-
-.reg-privacy__link:hover {
-  text-decoration: underline;
 }
 
 @media (max-width: 640px) {

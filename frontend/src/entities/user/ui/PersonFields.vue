@@ -130,7 +130,7 @@ defineProps<{
 }
 
 .person-fields__date:focus {
-  border-color: var(--ca-orange);
+  border-color: var(--ca-primary);
 }
 
 .person-fields__date--invalid {

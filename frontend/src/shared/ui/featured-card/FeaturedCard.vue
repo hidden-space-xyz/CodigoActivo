@@ -104,7 +104,7 @@ const posterUrl = computed(() => fileContentUrl(props.thumbnailId))
   margin-bottom: 16px;
   font-size: 14px;
   font-weight: 650;
-  color: var(--ca-orange-ink);
+  color: var(--ca-primary-ink);
 }
 
 .featured__badge::before {
@@ -112,7 +112,7 @@ const posterUrl = computed(() => fileContentUrl(props.thumbnailId))
   width: 22px;
   height: 4px;
   border-radius: var(--ca-radius-pill);
-  background: var(--ca-orange);
+  background: var(--ca-primary);
 }
 
 .featured__title {

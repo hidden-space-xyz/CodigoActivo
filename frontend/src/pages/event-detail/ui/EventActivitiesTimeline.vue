@@ -318,8 +318,8 @@ const clusters = computed(() => toTimeline(items.value))
   height: 14px;
   margin-top: 4px;
   border-radius: 50%;
-  background: var(--ca-orange);
-  box-shadow: 0 0 0 4px var(--ca-orange-soft);
+  background: var(--ca-primary);
+  box-shadow: 0 0 0 4px var(--ca-primary-soft);
 }
 
 .tl-rail::after {

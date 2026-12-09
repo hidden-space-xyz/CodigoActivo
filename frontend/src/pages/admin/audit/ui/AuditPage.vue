@@ -277,7 +277,7 @@ function entryActions(entry: AuditEntry): RowAction[] {
   max-width: 100%;
   padding: 0;
   overflow: hidden;
-  color: var(--ca-orange-ink);
+  color: var(--ca-primary-ink);
   font: inherit;
   text-align: left;
   text-overflow: ellipsis;
@@ -288,14 +288,9 @@ function entryActions(entry: AuditEntry): RowAction[] {
   cursor: pointer;
 }
 
-.pin:hover {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 .pin:focus-visible {
   outline: 2px solid transparent;
-  background-color: var(--ca-orange-soft);
+  background-color: var(--ca-primary-soft);
 }
 
 .mono {

@@ -147,7 +147,7 @@ const emit = defineEmits<{
 .reg-success__verify {
   margin-top: 22px;
   text-align: left;
-  background: var(--ca-orange-soft);
+  background: var(--ca-primary-soft);
   border: 1px solid var(--ca-border-strong);
   border-radius: var(--ca-radius-md);
   padding: 18px;

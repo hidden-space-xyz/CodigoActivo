@@ -59,12 +59,12 @@
 .rich-text :where(blockquote) {
   margin: 0 0 12px;
   padding-left: 14px;
-  border-left: 3px solid var(--ca-orange);
+  border-left: 3px solid var(--ca-primary);
   color: var(--ca-text-muted);
 }
 
 .rich-text :where(a) {
-  color: var(--ca-orange-ink);
+  color: var(--ca-primary-ink);
   text-decoration: underline;
 }
 
@@ -159,7 +159,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--ca-orange-soft);
+  background: var(--ca-primary-soft);
   pointer-events: none;
 }
 
@@ -169,7 +169,7 @@
   top: 0;
   bottom: -2px;
   width: 3px;
-  background: var(--ca-orange);
+  background: var(--ca-primary);
   pointer-events: none;
 }
 
@@ -178,7 +178,7 @@
 }
 
 .rich-text .ProseMirror-selectednode {
-  outline: 2px solid var(--ca-orange);
+  outline: 2px solid var(--ca-primary);
 }
 
 .rich-text > :where(:last-child) {

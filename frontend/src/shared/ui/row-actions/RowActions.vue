@@ -118,7 +118,7 @@ const triggerLabel = computed(() => props.menuLabel ?? t('table.moreActions'))
 }
 
 .row-actions :deep(.el-button:focus-visible) {
-  outline: 2px solid var(--ca-orange-ink);
+  outline: 2px solid var(--ca-primary-ink);
   outline-offset: 1px;
 }
 </style>

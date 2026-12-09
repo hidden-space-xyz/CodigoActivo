@@ -467,8 +467,8 @@ onBeforeUnmount(() => editor.value?.destroy())
 }
 
 .rt__btn--active {
-  background: var(--ca-orange-soft);
-  color: var(--ca-orange-ink);
+  background: var(--ca-primary-soft);
+  color: var(--ca-primary-ink);
 }
 
 .rt__btn--danger:hover:not(:disabled) {
@@ -481,7 +481,7 @@ onBeforeUnmount(() => editor.value?.destroy())
 
 .rt__color-letter {
   text-decoration: underline;
-  text-decoration-color: var(--ca-orange);
+  text-decoration-color: var(--ca-primary);
   text-underline-offset: 2px;
 }
 

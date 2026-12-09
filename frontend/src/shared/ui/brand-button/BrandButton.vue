@@ -90,7 +90,7 @@ const bindings = computed(() => {
 }
 
 .base-button:focus-visible {
-  outline: 2px solid var(--ca-orange-ink);
+  outline: 2px solid var(--ca-primary-ink);
   outline-offset: 3px;
 }
 
@@ -100,10 +100,10 @@ const bindings = computed(() => {
 
 .base-button--primary {
   color: var(--ca-on-primary);
-  background: var(--ca-orange);
+  background: var(--ca-primary);
 }
 .base-button--primary:hover {
-  background: var(--ca-orange-strong);
+  background: var(--ca-primary-strong);
 }
 
 .base-button--light {

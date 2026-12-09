@@ -244,7 +244,7 @@ const { data: legalEntity } = useQuery(legalEntityQueries.detail())
 
 .join__item .app-icon {
   font-size: 15px;
-  color: var(--ca-orange-ink);
+  color: var(--ca-primary-ink);
 }
 
 .join__label {
@@ -260,8 +260,7 @@ const { data: legalEntity } = useQuery(legalEntityQueries.detail())
 }
 
 .join__value:hover {
-  color: var(--ca-orange-ink);
-  text-decoration: underline;
+  color: var(--ca-primary-ink);
 }
 
 .join__note {

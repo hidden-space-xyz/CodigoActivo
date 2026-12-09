@@ -143,7 +143,7 @@ async function onDownload(
 }
 
 .cert-tile:hover {
-  border-color: var(--ca-orange);
+  border-color: var(--ca-primary);
   transform: translateY(-2px);
 }
 

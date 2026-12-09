@@ -98,6 +98,7 @@ const { data: legalEntity } = useQuery(legalEntityQueries.detail())
               class="footer__legal-link"
               data-testid="nav-privacy-policy"
             >
+              <AppIcon name="lock" />
               {{ $t('widgets.siteFooter.privacy') }}
             </RouterLink>
             <RouterLink
@@ -105,6 +106,7 @@ const { data: legalEntity } = useQuery(legalEntityQueries.detail())
               class="footer__legal-link"
               data-testid="nav-cookie-policy"
             >
+              <AppIcon name="cookie" />
               {{ $t('widgets.siteFooter.cookies') }}
             </RouterLink>
           </div>
@@ -194,14 +196,14 @@ const { data: legalEntity } = useQuery(legalEntityQueries.detail())
 .footer__link:hover,
 .footer__channel-link:hover,
 .footer__legal-link:hover {
-  color: var(--ca-band-text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--ca-primary);
 }
 
 .footer__link--icon .app-icon,
-.footer__channel-link .app-icon {
+.footer__channel-link .app-icon,
+.footer__legal-link .app-icon {
   flex: none;
+  color: var(--ca-primary);
   font-size: 15px;
 }
 

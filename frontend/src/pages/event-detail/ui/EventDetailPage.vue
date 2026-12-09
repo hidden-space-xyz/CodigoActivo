@@ -333,7 +333,7 @@ useSeo(seo)
   bottom: -1px;
   height: 2px;
   border-radius: 2px;
-  background: var(--ca-orange);
+  background: var(--ca-primary);
 }
 
 .detail-body {

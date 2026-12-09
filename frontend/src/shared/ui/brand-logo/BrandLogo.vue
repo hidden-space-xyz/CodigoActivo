@@ -35,6 +35,6 @@ import { logoMark } from '@/shared/branding'
 }
 
 .brand__accent {
-  color: var(--ca-orange);
+  color: var(--ca-primary);
 }
 </style>

@@ -276,7 +276,7 @@ function isActive(section: NavSection): boolean {
   width: 100%;
   height: 4px;
   border-radius: var(--ca-radius-pill);
-  background: var(--ca-orange);
+  background: var(--ca-primary);
   opacity: 0;
 }
 
@@ -347,7 +347,7 @@ function isActive(section: NavSection): boolean {
   width: 18px;
   height: 4px;
   border-radius: var(--ca-radius-pill);
-  background: var(--ca-orange);
+  background: var(--ca-primary);
 }
 
 .menu__actions {

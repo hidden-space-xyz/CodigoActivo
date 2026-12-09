@@ -42,7 +42,7 @@ defineProps<{
 }
 
 .event-card-footer__status--earlySignupOpen {
-  color: var(--ca-orange-ink);
+  color: var(--ca-primary-ink);
 }
 
 .event-card-footer__status--signupOpen {

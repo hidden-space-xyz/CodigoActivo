@@ -258,8 +258,8 @@ function onSignup(): void {
 }
 
 .act--mine {
-  border-color: var(--ca-orange);
-  background: var(--ca-orange-soft);
+  border-color: var(--ca-primary);
+  background: var(--ca-primary-soft);
 }
 
 .act__head {

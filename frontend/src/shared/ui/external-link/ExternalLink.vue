@@ -32,7 +32,7 @@ const hint = computed(() => ` ${t('common.opensInNewTab')}`)
   gap: 4px;
   max-width: 100%;
   border-radius: 4px;
-  color: var(--ca-orange-ink);
+  color: var(--ca-primary-ink);
   text-decoration: none;
   vertical-align: bottom;
 }
@@ -44,15 +44,10 @@ const hint = computed(() => ` ${t('common.opensInNewTab')}`)
   white-space: nowrap;
 }
 
-.external-link:hover .external-link__text {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .external-link:focus-visible {
   outline: 2px solid transparent;
   border-radius: 3px;
-  background-color: var(--ca-orange-soft);
+  background-color: var(--ca-primary-soft);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 2px;

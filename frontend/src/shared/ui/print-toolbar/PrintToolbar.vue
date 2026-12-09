@@ -79,7 +79,7 @@ function print(): void {
 }
 
 .print-toolbar__print:hover {
-  border-color: var(--ca-orange);
+  border-color: var(--ca-primary);
 }
 
 @media screen and (max-width: 1024px) {

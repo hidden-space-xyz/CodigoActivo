@@ -148,8 +148,8 @@ defineExpose({
 
 .column-filter__toggle--active,
 .column-filter__toggle--active:hover {
-  color: var(--ca-orange-ink);
-  background: var(--ca-orange-soft);
+  color: var(--ca-primary-ink);
+  background: var(--ca-primary-soft);
 }
 
 .column-filter__pill {
@@ -180,8 +180,8 @@ defineExpose({
 .column-filter__pill--active,
 .column-filter__pill--active:hover {
   border: 1px solid transparent;
-  background: var(--ca-orange-soft);
-  color: var(--ca-orange-ink);
+  background: var(--ca-primary-soft);
+  color: var(--ca-primary-ink);
 }
 
 .column-filter__pill-icon {
@@ -190,7 +190,7 @@ defineExpose({
 
 .column-filter__toggle:focus-visible,
 .column-filter__pill:focus-visible {
-  outline: 2px solid var(--ca-orange-ink);
+  outline: 2px solid var(--ca-primary-ink);
   outline-offset: 2px;
 }
 

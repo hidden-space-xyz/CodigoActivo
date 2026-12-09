@@ -139,11 +139,7 @@ const { form, state, errorMessage, canRequestNewLink, submit, hasValidLink, isSu
   margin-top: -8px;
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--ca-orange-ink);
+  color: var(--ca-primary-ink);
   text-decoration: none;
-}
-
-.reset-request-link:hover {
-  text-decoration: underline;
 }
 </style>

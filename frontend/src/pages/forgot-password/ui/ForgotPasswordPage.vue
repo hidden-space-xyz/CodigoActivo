@@ -108,12 +108,8 @@ const { form, sent, submit, isSubmitting, isError } = useForgotPassword()
 }
 
 .forgot-alt__link {
-  color: var(--ca-orange-ink);
+  color: var(--ca-primary-ink);
   font-weight: 600;
   text-decoration: none;
-}
-
-.forgot-alt__link:hover {
-  text-decoration: underline;
 }
 </style>

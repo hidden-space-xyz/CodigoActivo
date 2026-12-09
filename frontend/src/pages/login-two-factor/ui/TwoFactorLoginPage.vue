@@ -185,12 +185,8 @@ const {
 }
 
 .two-factor-alt__link {
-  color: var(--ca-orange-ink);
+  color: var(--ca-primary-ink);
   font-weight: 600;
   text-decoration: none;
-}
-
-.two-factor-alt__link:hover {
-  text-decoration: underline;
 }
 </style>

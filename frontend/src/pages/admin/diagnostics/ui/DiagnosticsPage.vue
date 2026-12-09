@@ -167,7 +167,7 @@ function entryActions(entry: DiagnosticEntry): RowAction[] {
   max-width: 100%;
   padding: 0;
   overflow: hidden;
-  color: var(--ca-orange-ink);
+  color: var(--ca-primary-ink);
   font-family: var(--ca-font-mono);
   font-size: 12px;
   text-overflow: ellipsis;
@@ -178,14 +178,9 @@ function entryActions(entry: DiagnosticEntry): RowAction[] {
   cursor: pointer;
 }
 
-.trace:hover {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 .trace:focus-visible {
   outline: 2px solid transparent;
-  background-color: var(--ca-orange-soft);
+  background-color: var(--ca-primary-soft);
 }
 
 .none {

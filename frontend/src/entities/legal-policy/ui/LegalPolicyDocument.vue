@@ -65,7 +65,7 @@ const updated = computed(() =>
 }
 
 .legal-policy :deep(:where(a)) {
-  color: var(--ca-orange-ink);
+  color: var(--ca-primary-ink);
   font-weight: 600;
 }
 

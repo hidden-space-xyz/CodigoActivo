@@ -206,11 +206,11 @@ watch(
   left: -16px;
   width: 4px;
   border-radius: 0 var(--ca-radius-pill) var(--ca-radius-pill) 0;
-  background: var(--ca-orange);
+  background: var(--ca-primary);
 }
 
 .admin__link--active .app-icon {
-  color: var(--ca-orange-ink);
+  color: var(--ca-primary-ink);
 }
 
 .admin__body {

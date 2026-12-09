@@ -248,7 +248,7 @@ watch(
 }
 
 .data-table:focus-visible {
-  outline: 2px solid var(--ca-orange-ink);
+  outline: 2px solid var(--ca-primary-ink);
   outline-offset: 2px;
 }
 
@@ -465,7 +465,7 @@ watch(
   inset: 0 0 auto;
   z-index: 5;
   height: 2px;
-  background: linear-gradient(90deg, transparent, var(--ca-orange), transparent) 0 0 / 40% 100%
+  background: linear-gradient(90deg, transparent, var(--ca-primary), transparent) 0 0 / 40% 100%
     no-repeat;
   animation: data-table-progress 1s linear infinite;
 }
@@ -487,7 +487,7 @@ watch(
 
 @media (prefers-reduced-motion: reduce) {
   .data-table--refreshing::before {
-    background: color-mix(in srgb, var(--ca-orange) 60%, transparent);
+    background: color-mix(in srgb, var(--ca-primary) 60%, transparent);
     animation: none;
   }
 }

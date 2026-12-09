@@ -46,7 +46,7 @@ p {
 }
 
 a:focus-visible {
-  outline: 2px solid var(--ca-orange-ink);
+  outline: 2px solid var(--ca-primary-ink);
   outline-offset: 3px;
 }
 
@@ -65,7 +65,7 @@ a {
 }
 
 ::selection {
-  background: var(--ca-orange);
+  background: var(--ca-primary);
   color: var(--ca-on-primary);
 }
 
@@ -92,15 +92,11 @@ a {
   line-height: 1.25;
   letter-spacing: -0.01em;
   color: var(--ca-text-bright);
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-  transition: text-decoration-color 0.16s ease;
+  transition: color 0.16s ease;
 }
 
 .ca-list-card:hover .ca-list-card__title {
-  text-decoration-color: var(--ca-orange);
+  color: var(--ca-primary-ink);
 }
 
 .ca-list-card__subtitle {

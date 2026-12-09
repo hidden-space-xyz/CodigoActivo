@@ -39,8 +39,8 @@ const emit = defineEmits<{
   height: 28px;
   padding: 0 3px 0 10px;
   border-radius: var(--ca-radius-pill);
-  background: var(--ca-orange-soft);
-  color: var(--ca-orange-ink);
+  background: var(--ca-primary-soft);
+  color: var(--ca-primary-ink);
   font: 600 12.5px/1 var(--ca-font-display);
   white-space: nowrap;
 }
@@ -71,11 +71,11 @@ const emit = defineEmits<{
 }
 
 .filter-chip__remove:hover {
-  background: color-mix(in srgb, var(--ca-orange) 25%, transparent);
+  background: color-mix(in srgb, var(--ca-primary) 25%, transparent);
 }
 
 .filter-chip__remove:focus-visible {
-  outline: 2px solid var(--ca-orange-ink);
+  outline: 2px solid var(--ca-primary-ink);
   outline-offset: 1px;
 }
 

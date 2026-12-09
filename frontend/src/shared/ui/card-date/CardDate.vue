@@ -30,7 +30,7 @@ defineProps<{
 
 .card-date__icon {
   flex: 0 0 auto;
-  color: var(--ca-text-dim);
+  color: var(--ca-primary);
   font-size: 14px;
 }
 
