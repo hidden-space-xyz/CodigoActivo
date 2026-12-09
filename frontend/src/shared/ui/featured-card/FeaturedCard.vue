@@ -42,14 +42,17 @@ const posterUrl = computed(() => fileContentUrl(props.thumbnailId))
 <template>
   <div class="featured" data-testid="featured-card">
     <div class="featured__grid">
-      <div class="featured__poster">
-        <img
-          v-if="posterUrl"
-          :src="posterUrl"
-          :alt="title"
-          class="featured__poster-img"
-          data-testid="featured-card-poster"
-        />
+      <div class="featured__media">
+        <img v-if="posterUrl" :src="posterUrl" alt="" class="featured__glow" />
+        <div class="featured__poster">
+          <img
+            v-if="posterUrl"
+            :src="posterUrl"
+            :alt="title"
+            class="featured__poster-img"
+            data-testid="featured-card-poster"
+          />
+        </div>
       </div>
 
       <div class="featured__body">
@@ -163,6 +166,23 @@ const posterUrl = computed(() => fileContentUrl(props.thumbnailId))
 
 .featured__cta {
   margin-top: 28px;
+}
+
+.featured__media {
+  position: relative;
+}
+
+.featured__glow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--ca-radius-lg);
+  transform: translateY(6%) scale(0.94);
+  filter: blur(36px) saturate(1.4);
+  opacity: 0.45;
+  pointer-events: none;
 }
 
 .featured__poster {

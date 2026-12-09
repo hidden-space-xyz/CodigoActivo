@@ -53,12 +53,21 @@ watch(
 
 <style scoped>
 .list-thumb {
+  position: relative;
   aspect-ratio: 16 / 9;
   width: 100%;
   overflow: hidden;
   border-radius: var(--ca-radius-md);
   background: var(--ca-bg-deep);
-  border: 1px solid var(--ca-border-soft);
+}
+
+.list-thumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--ca-border-soft);
+  pointer-events: none;
 }
 
 .list-thumb__img {
@@ -66,6 +75,7 @@ watch(
   height: 100%;
   object-fit: cover;
   display: block;
+  transition: transform 0.45s ease;
 }
 
 .list-thumb__placeholder {
@@ -82,7 +92,6 @@ watch(
   flex: none;
   width: 56px;
   border-radius: var(--ca-radius-sm);
-  border-color: var(--ca-border-soft);
   background: var(--ca-surface-2);
 }
 
@@ -94,5 +103,9 @@ watch(
   padding: 2px;
   object-fit: contain;
   background: var(--ca-surface);
+}
+
+a:hover > .list-thumb .list-thumb__img {
+  transform: scale(1.04);
 }
 </style>

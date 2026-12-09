@@ -42,9 +42,12 @@ describe('FeaturedCard', () => {
       ['Date', '15 ene 2025'],
       ['Place', 'Madrid'],
     ])
-    const poster = wrapper.find('img')
+    const poster = wrapper.find('[data-testid="featured-card-poster"]')
     expect(poster.attributes('src')).toBe('/api/files/poster-1/content')
     expect(poster.attributes('alt')).toBe('Hackathon 2025')
+    const glow = wrapper.find('.featured__glow')
+    expect(glow.attributes('src')).toBe('/api/files/poster-1/content')
+    expect(glow.attributes('alt')).toBe('')
 
     const cta = wrapper.find('a.featured__cta')
     expect(cta.text()).toBe('See event')
