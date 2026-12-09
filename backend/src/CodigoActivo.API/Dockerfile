@@ -3,7 +3,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0-resolute AS build
 ARG TARGETARCH
 WORKDIR /source
-COPY Directory.Packages.props Directory.Build.props Directory.Build.Analyzers.props Directory.Build.targets ./
+COPY nuget.config Directory.Packages.props Directory.Build.props Directory.Build.Analyzers.props Directory.Build.targets ./
 COPY src/CodigoActivo.Domain/CodigoActivo.Domain.csproj                 src/CodigoActivo.Domain/
 COPY src/CodigoActivo.Application/CodigoActivo.Application.csproj       src/CodigoActivo.Application/
 COPY src/CodigoActivo.Infrastructure/CodigoActivo.Infrastructure.csproj src/CodigoActivo.Infrastructure/

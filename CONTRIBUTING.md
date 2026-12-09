@@ -83,6 +83,9 @@ dotnet test tests/CodigoActivo.IntegrationTests
 dotnet test tests/CodigoActivo.UnitTests --filter "FullyQualifiedName~ClassName.MethodName"
 ```
 
+`nuget.config` clears the package sources of the user and machine NuGet configuration and restores every
+package from nuget.org only.
+
 Integration tests require Docker unless `CODIGOACTIVO_TEST_DB_CONNECTION` points to an empty, disposable
 PostgreSQL database whose role may create databases; that database becomes the template each test class copies.
 
