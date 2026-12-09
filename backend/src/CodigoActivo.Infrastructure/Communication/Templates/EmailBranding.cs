@@ -1,4 +1,5 @@
 using CodigoActivo.Application.Abstractions.Email;
+using CodigoActivo.Infrastructure.Branding;
 
 namespace CodigoActivo.Infrastructure.Communication.Templates;
 
@@ -111,26 +112,10 @@ public static class EmailBranding
     public static readonly EmailAccent Danger = new("#d84a3b", "#fae8e6", "#c13b2e");
 
     /// <summary>
-    /// Inline images every rendered email carries: the logo, read once from the embedded resource.
+    /// Inline images every rendered email carries: the logo of the association.
     /// </summary>
     public static readonly IReadOnlyList<EmailInlineImage> InlineImages =
     [
-        new EmailInlineImage(LogoContentId, LogoFileName, "image/png", ReadLogo()),
+        new EmailInlineImage(LogoContentId, LogoFileName, "image/png", BrandLogo.Png),
     ];
-
-    private const string LogoResourceName =
-        "CodigoActivo.Infrastructure.Communication.Templates.Images.logo-mark.png";
-
-    private static byte[] ReadLogo()
-    {
-        using var stream =
-            typeof(EmailBranding).Assembly.GetManifestResourceStream(LogoResourceName)
-            ?? throw new InvalidOperationException(
-                $"Missing embedded resource '{LogoResourceName}'."
-            );
-
-        var buffer = new byte[stream.Length];
-        stream.ReadExactly(buffer);
-        return buffer;
-    }
 }

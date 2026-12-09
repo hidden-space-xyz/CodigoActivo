@@ -1,10 +1,12 @@
+using CodigoActivo.Infrastructure.Branding;
 using NetVips;
 
 namespace CodigoActivo.Infrastructure.Database.Seeders;
 
 /// <summary>
-/// Draws the demo images locally: a diagonal gradient between two colors chosen by the file
-/// identifier, so the same file always gets the same image and seeding needs no network.
+/// Draws the demo images locally, so seeding needs no network: a diagonal gradient between two
+/// colors chosen by the file identifier, so the same file always gets the same image, and the
+/// sponsor logos, which recolor the logo of the association in one hue per sponsor.
 /// </summary>
 internal static class DemoImageGenerator
 {
@@ -18,7 +20,15 @@ internal static class DemoImageGenerator
     /// </summary>
     internal const int Height = 720;
 
+    /// <summary>
+    /// Side of every square demo sponsor logo.
+    /// </summary>
+    internal const int LogoSide = 256;
+
     private const int JpegQuality = 90;
+    private const double LogoMinLightness = 18;
+
+    private static readonly double[] LogoToneScale = [0.7, 0.9, 0];
 
     private static readonly (double[] From, double[] To)[] Gradients =
     [
@@ -49,5 +59,24 @@ internal static class DemoImageGenerator
         using var pixels = gradient.Cast(Enums.BandFormat.Uchar);
         using var srgb = pixels.Copy(interpretation: Enums.Interpretation.Srgb);
         return srgb.JpegsaveBuffer(q: JpegQuality);
+    }
+
+    /// <summary>
+    /// Encodes as PNG a sponsor logo: the logo of the association on its transparent background,
+    /// every color turned to one hue while each part keeps its shade, with the lightness narrowed
+    /// so the logo stands out on light and dark backgrounds alike.
+    /// </summary>
+    /// <param name="hue">Hue of the logo, in degrees of the CIE LCh color space.</param>
+    /// <returns>The encoded image.</returns>
+    internal static byte[] GenerateLogo(double hue)
+    {
+        using var mark = Image.ThumbnailBuffer(BrandLogo.Png, LogoSide);
+        using var color = mark.ExtractBand(0, n: 3);
+        using var alpha = mark.ExtractBand(3);
+        using var lch = color.Colourspace(Enums.Interpretation.Lch);
+        using var tinted = lch.Linear(LogoToneScale, [LogoMinLightness, 0, hue]);
+        using var srgb = tinted.Colourspace(Enums.Interpretation.Srgb);
+        using var logo = srgb.Bandjoin(alpha);
+        return logo.PngsaveBuffer();
     }
 }

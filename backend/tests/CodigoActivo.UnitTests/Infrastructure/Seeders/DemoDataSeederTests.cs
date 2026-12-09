@@ -908,6 +908,13 @@ public sealed class DemoDataSeederTests
     }
 
     [Fact]
+    public void BuildGraphDefaultGivesEveryPartnerLogoItsOwnHue()
+    {
+        graph.LogoHues.Keys.Should().BeEquivalentTo(graph.Partners.Select(p => p.ThumbnailId));
+        graph.LogoHues.Values.Should().OnlyHaveUniqueItems();
+    }
+
+    [Fact]
     public void BuildGraphDefaultEmbeddedEventImagesReferenceSeededFiles()
     {
         var fileIds = graph.Files.Select(f => f.Id).ToHashSet();

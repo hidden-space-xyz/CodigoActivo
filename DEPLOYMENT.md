@@ -253,8 +253,9 @@ earlier versions of the conditions and the legal policies. The initial administr
 and invented dependents. One registration waits for its verification: the purge erases it after a day and each
 start brings it back. Whoever demonstrates the site signs in as the initial administrator, the only account
 that can; its password reset and login codes arrive at `BOOTSTRAP_ADMIN_EMAIL` through the configured SMTP
-server. Seeding generates its sample images locally as color gradients, so it needs no network. A start stops
-if demo seeding, logs and data history included, has not finished within five minutes.
+server. Seeding generates its sample images locally, so it needs no network: color gradients, and sponsor logos
+that recolor the association's logo in one hue per sponsor. A start stops if demo seeding, logs and data
+history included, has not finished within five minutes.
 
 Demo mode also fills the diagnostic and audit logs with an invented three-week history that follows the demo
 data: logins, signups, published content, inventory changes, a password attack, email outages and slow

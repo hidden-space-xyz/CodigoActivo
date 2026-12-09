@@ -163,11 +163,10 @@ public sealed class DemoDataSeeder(
             ct
         );
         var graph = BuildGraph(clock, passwordHasher, administrator);
-        var fileIds = graph.Files.ConvertAll(f => f.Id.Value);
 
         try
         {
-            await StoreImagesAsync(fileIds, ct);
+            await StoreImagesAsync(graph, ct);
 
             await using var transaction = await context.Database.BeginTransactionAsync(ct);
             await AddAsync(context, graph, ct);
@@ -175,9 +174,9 @@ public sealed class DemoDataSeeder(
         }
         catch
         {
-            foreach (var id in fileIds)
+            foreach (var file in graph.Files)
             {
-                storage.DiscardVariants(StoredFileId.From(id), ProcessedImage.Format.Extension);
+                storage.DiscardVariants(file.Id, ProcessedImage.Format.Extension);
             }
 
             throw;
@@ -253,19 +252,21 @@ public sealed class DemoDataSeeder(
         var now = clock.UtcNow;
         var passwordHash = UnusablePassword.Hash(passwordHasher);
         var files = new List<StoredFile>();
+        var logoHues = new Dictionary<StoredFileId, double>();
         var users = BuildUsers(now, clock.Today, passwordHash, administrator);
         var (categoryTypes, categoryIdByName) = BuildCategoryTypes();
         var termsDocuments = BuildTermsDocuments();
         var schedule = BuildSchedule(clock, now, files, categoryIdByName, users, administrator);
         var news = BuildNews(now, files);
         var resources = BuildResources(now, files);
-        var partners = BuildPartners(clock, now, files);
+        var partners = BuildPartners(clock, now, files, logoHues);
         var legalPolicies = BuildLegalPolicies(now);
         var inventoryCategories = BuildInventory(clock.Today);
 
         return new DemoGraph(
             users,
             files,
+            logoHues,
             categoryTypes,
             termsDocuments,
             schedule.Events,
@@ -645,20 +646,23 @@ public sealed class DemoDataSeeder(
     private static List<Partner> BuildPartners(
         IClock clock,
         DateTimeOffset now,
-        List<StoredFile> files
+        List<StoredFile> files,
+        Dictionary<StoredFileId, double> logoHues
     )
     {
         return DemoPartners
             .Select(
                 (seed, index) =>
                 {
+                    var logoId = NewFile(files, now);
+                    logoHues.Add(logoId, seed.LogoHue);
                     return Partner.Create(
                         new PartnerDetails(
                             seed.Name,
                             clock.Today.AddMonths(-(6 + (index * 4))),
                             seed.Tier,
                             seed.Web,
-                            NewFile(files, now)
+                            logoId
                         ),
                         DemoAuthorId,
                         SpreadCreatedAt(now, index, DemoPartners.Length, 720, 30)
@@ -1023,28 +1027,32 @@ public sealed class DemoDataSeeder(
         return ids.Count > 0 ? ids : [DemoCategory(0)];
     }
 
-    private Task StoreImagesAsync(IReadOnlyCollection<Guid> fileIds, CancellationToken ct)
+    private Task StoreImagesAsync(DemoGraph graph, CancellationToken ct)
     {
         return Parallel.ForEachAsync(
-            fileIds,
+            graph.Files,
             ct,
-            (fileId, token) => new ValueTask(SaveVariantsAsync(fileId, token))
+            (file, token) => new ValueTask(SaveVariantsAsync(file.Id, Draw(graph, file.Id), token))
         );
     }
 
-    private async Task SaveVariantsAsync(Guid fileId, CancellationToken ct)
+    private static byte[] Draw(DemoGraph graph, StoredFileId fileId)
     {
-        await using var image = new MemoryStream(
-            DemoImageGenerator.Generate(fileId),
-            writable: false
-        );
+        return graph.LogoHues.TryGetValue(fileId, out var hue)
+            ? DemoImageGenerator.GenerateLogo(hue)
+            : DemoImageGenerator.Generate(fileId.Value);
+    }
+
+    private async Task SaveVariantsAsync(StoredFileId fileId, byte[] encoded, CancellationToken ct)
+    {
+        await using var image = new MemoryStream(encoded, writable: false);
         var processed = await processor.ProcessAsync(image, ct);
         if (processed.IsFailure)
         {
             throw new InvalidOperationException("A demo image could not be processed.");
         }
 
-        await storage.SaveVariantsAsync(StoredFileId.From(fileId), processed.Value, ct);
+        await storage.SaveVariantsAsync(fileId, processed.Value, ct);
     }
 
     private static string BuildRichText(
@@ -1276,7 +1284,7 @@ public sealed class DemoDataSeeder(
         (string? Heading, string Text)[] Sections
     );
 
-    private sealed record PartnerSeed(string Name, int Tier, string? Web);
+    private sealed record PartnerSeed(string Name, int Tier, string? Web, int LogoHue);
 
     /// <summary>
     /// Inventory category with its entries. Each entry lists one cell per column, in column order:
@@ -3039,16 +3047,16 @@ public sealed class DemoDataSeeder(
 
     private static readonly PartnerSeed[] DemoPartners =
     [
-        new("Fundación Almadía Digital", 0, "https://almadiadigital.example.com"),
-        new("Ayuntamiento de Villaejemplo", 1, "https://villaejemplo.example.com"),
-        new("Universidad Tecnológica de Ejemplo", 1, "https://universidadejemplo.example.com"),
-        new("Cuarzo Índigo Tecnologías", 2, "https://cuarzoindigo.example.com"),
-        new("Fundación Sillar Digital", 2, "https://sillardigital.example.com"),
-        new("Ingeniería y Software Quilmara S.L.", 2, "https://quilmara.example.com"),
-        new("Academia de Robótica Engranaje", 3, "https://engranaje.example.com"),
-        new("Librería Técnica El Compilador", 3, null),
-        new("Taller 3D Filamento Verde", 3, "https://filamentoverde.example.com"),
-        new("Cafetería Molienda Binaria", 3, null),
+        new("Fundación Almadía Digital", 0, "https://almadiadigital.example.com", 350),
+        new("Ayuntamiento de Villaejemplo", 1, "https://villaejemplo.example.com", 250),
+        new("Universidad Tecnológica de Ejemplo", 1, "https://universidadejemplo.example.com", 15),
+        new("Cuarzo Índigo Tecnologías", 2, "https://cuarzoindigo.example.com", 295),
+        new("Fundación Sillar Digital", 2, "https://sillardigital.example.com", 90),
+        new("Ingeniería y Software Quilmara S.L.", 2, "https://quilmara.example.com", 205),
+        new("Academia de Robótica Engranaje", 3, "https://engranaje.example.com", 320),
+        new("Librería Técnica El Compilador", 3, null, 170),
+        new("Taller 3D Filamento Verde", 3, "https://filamentoverde.example.com", 135),
+        new("Cafetería Molienda Binaria", 3, null, 55),
     ];
 
     private static readonly InventoryCategorySeed[] DemoInventory =
@@ -3539,6 +3547,7 @@ public sealed class DemoDataSeeder(
 internal sealed record DemoGraph(
     List<User> Users,
     List<StoredFile> Files,
+    Dictionary<StoredFileId, double> LogoHues,
     List<EventCategoryType> CategoryTypes,
     List<TermsDocument> TermsDocuments,
     List<Event> Events,

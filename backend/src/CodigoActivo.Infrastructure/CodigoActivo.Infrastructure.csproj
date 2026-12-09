@@ -31,8 +31,8 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource
-      Include="Communication\Templates\Images\logo-mark.png"
-      LogicalName="CodigoActivo.Infrastructure.Communication.Templates.Images.logo-mark.png"
+      Include="Branding\logo-mark.png"
+      LogicalName="CodigoActivo.Infrastructure.Branding.logo-mark.png"
     />
   </ItemGroup>
 </Project>

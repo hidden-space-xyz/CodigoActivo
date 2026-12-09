@@ -191,10 +191,6 @@ function distanceOf(offset: number): number {
   justify-content: center;
   width: 124px;
   height: 124px;
-  border-radius: var(--ca-radius-lg);
-  overflow: hidden;
-  background: var(--ca-surface);
-  border: 1px solid var(--ca-border);
   font-family: var(--ca-font-display);
   font-weight: 700;
   font-size: 40px;
@@ -202,14 +198,14 @@ function distanceOf(offset: number): number {
 }
 
 .sponsor__logo--color {
-  border: none;
+  border-radius: var(--ca-radius-lg);
   background: var(--logo-color);
 }
 
 .sponsor__logo-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 
