@@ -8,7 +8,6 @@ const { data: policy, isLoading, isError } = useQuery(legalPolicyQueries.current
 
 <template>
   <LegalPolicyDocument
-    :eyebrow="$t('pages.cookiePolicy.eyebrow')"
     :title="$t('pages.cookiePolicy.title')"
     :policy="policy"
     :loading="isLoading"

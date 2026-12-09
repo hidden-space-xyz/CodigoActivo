@@ -45,48 +45,54 @@ defineProps<{
 
 <style scoped>
 .home-section {
-  padding: 28px var(--ca-gutter) 8px;
+  padding: 56px var(--ca-gutter) 24px;
 }
 
 .home-section--compact {
-  padding-top: 16px;
+  padding-top: 24px;
 }
 
 .home-section__head {
   display: flex;
-  align-items: flex-end;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 26px;
+  gap: 8px 24px;
+  margin-bottom: 28px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--ca-border);
   flex-wrap: wrap;
 }
 
 .home-section__title {
   font-family: var(--ca-font-display);
-  font-size: 38px;
-  font-weight: 700;
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 800;
+  line-height: 1.05;
   color: var(--ca-text-bright);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 .base-button--link.home-section__view-all {
-  color: var(--ca-orange);
+  color: var(--ca-orange-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
 }
 
 .base-button--link.home-section__view-all:hover {
-  color: var(--ca-orange-strong);
+  color: var(--ca-text-bright);
 }
 
 .home-section__grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-  margin-top: 18px;
+  gap: 40px 28px;
+  margin-top: 40px;
 }
 
 .home-section__loading {
   color: var(--ca-text-dim);
-  font-family: var(--ca-font-mono);
 }
 
 @media (max-width: 1024px) {

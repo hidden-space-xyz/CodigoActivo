@@ -11,7 +11,7 @@ const { form, submit, isSubmitting, errorMessage } = useLogin()
 <template>
   <div>
     <section class="login-head">
-      <div class="ca-container">
+      <div class="login-card">
         <PageHeading :title="$t('pages.login.title')" :description="$t('pages.login.intro')" />
       </div>
     </section>
@@ -93,23 +93,23 @@ const { form, submit, isSubmitting, errorMessage } = useLogin()
 
 <style scoped>
 .login-head {
-  padding: 48px var(--ca-gutter) 20px;
+  padding: clamp(40px, 7vw, 72px) var(--ca-gutter) 8px;
 }
 
 .login-body {
-  padding: 24px var(--ca-gutter) 80px;
+  padding: 24px var(--ca-gutter) 88px;
 }
 
 .login-card {
-  max-width: 440px;
+  max-width: 460px;
   margin: 0 auto;
 }
 
 .login-form {
   background: var(--ca-bg-elevated);
-  border: 1px solid var(--ca-border-strong);
-  border-radius: 18px;
-  padding: 30px;
+  border: 1px solid var(--ca-border);
+  border-radius: var(--ca-radius-lg);
+  padding: 32px;
   display: flex;
   flex-direction: column;
   gap: 16px;

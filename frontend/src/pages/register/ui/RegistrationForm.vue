@@ -340,7 +340,7 @@ function removeMinor(index: number): void {
 .reg__form {
   background: var(--ca-bg-elevated);
   border: 1px solid var(--ca-border-strong);
-  border-radius: 18px;
+  border-radius: var(--ca-radius-lg);
   padding: 30px;
 }
 
@@ -373,7 +373,7 @@ function removeMinor(index: number): void {
   margin-top: 16px;
   padding: 22px;
   border: 1px solid var(--ca-border-strong);
-  border-radius: 14px;
+  border-radius: var(--ca-radius-md);
   background: var(--ca-surface);
 }
 
@@ -391,7 +391,7 @@ function removeMinor(index: number): void {
   right: 14px;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--ca-radius-sm);
   border: 1px solid var(--ca-border-strong);
   background: var(--ca-bg-elevated);
   color: var(--ca-text-muted);

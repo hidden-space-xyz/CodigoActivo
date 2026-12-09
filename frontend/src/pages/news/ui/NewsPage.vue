@@ -99,7 +99,7 @@ const isEmpty = computed(() => !isLoading.value && news.value.length === 0)
 
 .news-loading {
   color: var(--ca-text-dim);
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .news-more {

@@ -160,7 +160,7 @@ defineExpose({
   height: 32px;
   padding: 0 12px;
   border: 1px dashed var(--ca-border-strong-2);
-  border-radius: 999px;
+  border-radius: var(--ca-radius-pill);
   background: transparent;
   color: var(--ca-text-muted);
   font: 600 13px/1 var(--ca-font-display);

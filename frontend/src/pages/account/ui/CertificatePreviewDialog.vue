@@ -112,7 +112,7 @@ watch(
 .cert-preview__stage {
   position: relative;
   width: 100%;
-  border-radius: 10px;
+  border-radius: var(--ca-radius-sm);
   overflow: hidden;
   background: var(--ca-certificate-paper);
   box-shadow: var(--ca-shadow-md);
@@ -136,7 +136,7 @@ watch(
   justify-content: center;
   background: var(--ca-glass-bg);
   color: var(--ca-text-muted);
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 14px;
 }
 

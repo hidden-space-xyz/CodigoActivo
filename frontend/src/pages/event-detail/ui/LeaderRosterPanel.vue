@@ -289,7 +289,7 @@ function telHref(phone: string): string {
   gap: 12px;
   padding: 14px 16px;
   border: 1px solid var(--ca-info);
-  border-radius: 14px;
+  border-radius: var(--ca-radius-md);
   background: linear-gradient(var(--ca-info-soft), var(--ca-info-soft)), var(--ca-bg-elevated);
   color: var(--ca-text);
 }
@@ -322,7 +322,7 @@ function telHref(phone: string): string {
   gap: 20px;
   padding: 22px 24px 24px;
   border: 1px solid var(--ca-border);
-  border-radius: 18px;
+  border-radius: var(--ca-radius-lg);
   background: var(--ca-bg-elevated);
   box-shadow: 0 16px 40px var(--ca-shadow-md);
 }
@@ -354,7 +354,7 @@ function telHref(phone: string): string {
   flex-wrap: wrap;
   gap: 6px 18px;
   margin: 8px 0 0;
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12.5px;
   color: var(--ca-text-muted);
 }
@@ -368,7 +368,7 @@ function telHref(phone: string): string {
 .lr-activity__count {
   flex-shrink: 0;
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: var(--ca-radius-pill);
   background: var(--ca-orange-soft);
   color: var(--ca-orange-ink);
   font-size: 13px;
@@ -417,7 +417,7 @@ function telHref(phone: string): string {
   overflow: hidden;
   border: 1px solid var(--ca-border-soft);
   border-left: 3px solid var(--kind);
-  border-radius: 12px;
+  border-radius: var(--ca-radius-md);
   background: var(--ca-surface);
 }
 
@@ -468,11 +468,9 @@ function telHref(phone: string): string {
 .lr-head {
   padding: 8px 14px;
   border-bottom: 1px solid var(--ca-border-soft);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ca-text-dim);
+  color: var(--ca-text-muted);
 }
 
 .lr-list {
@@ -530,7 +528,7 @@ function telHref(phone: string): string {
 }
 
 .lr-field--date dd {
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12.5px;
   color: var(--ca-text-muted);
 }

@@ -471,7 +471,7 @@ function hasConflicts(attendee: EventAttendee): boolean {
   background: var(--ca-surface);
   border: 1px solid var(--ca-border-soft);
   border-left: 3px solid var(--user-type, var(--ca-border-strong));
-  border-radius: 12px;
+  border-radius: var(--ca-radius-md);
   padding: 12px 16px;
 }
 

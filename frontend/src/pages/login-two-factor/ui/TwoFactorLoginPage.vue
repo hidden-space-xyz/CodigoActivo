@@ -24,10 +24,7 @@ const {
 
 <template>
   <div>
-    <PageHead
-      :eyebrow="$t('pages.loginTwoFactor.eyebrow')"
-      :title="$t('pages.loginTwoFactor.title')"
-    >
+    <PageHead form :title="$t('pages.loginTwoFactor.title')">
       <p class="two-factor-head__intro">
         {{ $t('pages.loginTwoFactor.intro') }}
       </p>
@@ -139,14 +136,14 @@ const {
 }
 
 .two-factor-card {
-  max-width: 440px;
+  max-width: 460px;
   margin: 0 auto;
 }
 
 .two-factor-form {
   background: var(--ca-bg-elevated);
   border: 1px solid var(--ca-border-strong);
-  border-radius: 18px;
+  border-radius: var(--ca-radius-lg);
   padding: 30px;
   display: flex;
   flex-direction: column;

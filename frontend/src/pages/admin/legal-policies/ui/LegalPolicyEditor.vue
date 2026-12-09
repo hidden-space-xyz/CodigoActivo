@@ -182,7 +182,7 @@ const versionsTitleId = useId()
 
 .legal-policy-editor__status {
   margin-bottom: 8px;
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   color: var(--ca-text-dim);
 }

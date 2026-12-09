@@ -15,10 +15,7 @@ const { form, state, errorMessage, canRequestNewLink, submit, hasValidLink, isSu
 
 <template>
   <div>
-    <PageHead
-      :eyebrow="$t('pages.resetPassword.eyebrow')"
-      :title="$t('pages.resetPassword.title')"
-    />
+    <PageHead form :title="$t('pages.resetPassword.title')" />
 
     <section class="reset-body">
       <div class="reset-card">
@@ -124,14 +121,14 @@ const { form, state, errorMessage, canRequestNewLink, submit, hasValidLink, isSu
 }
 
 .reset-card {
-  max-width: 440px;
+  max-width: 460px;
   margin: 0 auto;
 }
 
 .reset-form {
   background: var(--ca-bg-elevated);
   border: 1px solid var(--ca-border-strong);
-  border-radius: 18px;
+  border-radius: var(--ca-radius-lg);
   padding: 30px;
   display: flex;
   flex-direction: column;

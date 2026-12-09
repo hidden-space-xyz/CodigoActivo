@@ -262,7 +262,7 @@ useSeo(seo)
 .detail-state {
   padding: 40px var(--ca-gutter);
   color: var(--ca-text-dim);
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .detail-head {
@@ -350,7 +350,7 @@ useSeo(seo)
 .detail-body__poster {
   width: 100%;
   height: auto;
-  border-radius: 18px;
+  border-radius: var(--ca-radius-lg);
   border: 1px solid var(--ca-border);
   margin-bottom: 28px;
   display: block;
@@ -381,7 +381,7 @@ useSeo(seo)
   top: 90px;
   background: var(--ca-bg-elevated);
   border: 1px solid var(--ca-border-strong);
-  border-radius: 18px;
+  border-radius: var(--ca-radius-lg);
   padding: 26px;
   box-shadow: 0 24px 60px var(--ca-shadow-lg);
 }

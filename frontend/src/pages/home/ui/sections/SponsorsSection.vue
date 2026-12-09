@@ -113,18 +113,18 @@ function distanceOf(offset: number): number {
 
 <style scoped>
 .sponsors {
-  padding: 24px var(--ca-gutter) 72px;
+  padding: 64px var(--ca-gutter) 88px;
 }
 
 .sponsors__heading {
   text-align: center;
-  font-family: var(--ca-font-mono);
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--ca-text);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  margin-bottom: 12px;
+  font-family: var(--ca-font-display);
+  font-variation-settings: var(--ca-casual);
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: var(--ca-text-bright);
+  margin-bottom: 8px;
 }
 
 .sponsors__carousel {
@@ -147,14 +147,12 @@ function distanceOf(offset: number): number {
   z-index: 4;
   transition:
     border-color 0.15s ease,
-    color 0.15s ease,
-    transform 0.15s ease;
+    color 0.15s ease;
 }
 
 .sponsors__arrow:hover {
-  border-color: var(--ca-orange);
-  color: var(--ca-orange-ink);
-  transform: translateY(-1px);
+  border-color: var(--ca-text-bright);
+  color: var(--ca-text-bright);
 }
 
 .sponsors__viewport {
@@ -193,24 +191,19 @@ function distanceOf(offset: number): number {
   justify-content: center;
   width: 124px;
   height: 124px;
-  border-radius: 24px;
+  border-radius: var(--ca-radius-lg);
   overflow: hidden;
   background: var(--ca-surface);
-  border: 1px solid var(--ca-border-soft);
+  border: 1px solid var(--ca-border);
   font-family: var(--ca-font-display);
   font-weight: 700;
   font-size: 40px;
   color: var(--ca-on-primary);
-  box-shadow: var(--ca-shadow-md);
 }
 
 .sponsor__logo--color {
   border: none;
-  background: linear-gradient(
-    140deg,
-    var(--logo-color),
-    color-mix(in srgb, var(--logo-color) 55%, var(--ca-surface))
-  );
+  background: var(--logo-color);
 }
 
 .sponsor__logo-img {

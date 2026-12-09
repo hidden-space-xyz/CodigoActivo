@@ -50,7 +50,7 @@ defineProps<{
   text-align: center;
   background: var(--ca-bg-elevated);
   border: 1px solid var(--ca-border-strong);
-  border-radius: 20px;
+  border-radius: var(--ca-radius-lg);
   padding: 44px 36px;
 }
 

@@ -434,11 +434,9 @@
       }
     },
     "cookiePolicy": {
-      "eyebrow": "// cookies",
       "title": "Política de cookies"
     },
     "privacyPolicy": {
-      "eyebrow": "// privacidad",
       "title": "Política de privacidad",
       "controller": {
         "title": "¿Quién es el responsable del tratamiento?",
@@ -652,7 +650,6 @@
       }
     },
     "notFound": {
-      "eyebrow": "// error 404",
       "title": "Página no encontrada",
       "text": "La página que buscas no existe o ha cambiado de dirección. Vuelve al inicio para seguir navegando."
     },
@@ -1832,7 +1829,6 @@
       "noAccount": "¿Aún no tienes cuenta?"
     },
     "loginTwoFactor": {
-      "eyebrow": "// verificación",
       "title": "Un paso más",
       "intro": "Por seguridad, además de la contraseña te pedimos un código cada vez que inicias sesión.",
       "loading": "Preparando la verificación…",
@@ -1905,7 +1901,6 @@
       }
     },
     "forgotPassword": {
-      "eyebrow": "// contraseña",
       "title": "¿Has olvidado tu contraseña?",
       "intro": "Escribe el correo con el que te registraste y te enviaremos un enlace para restablecerla.",
       "error": "No hemos podido enviar el correo. Inténtalo de nuevo en unos minutos.",
@@ -1916,7 +1911,6 @@
       "rememberedAlt": "¿La has recordado?"
     },
     "resetPassword": {
-      "eyebrow": "// contraseña",
       "title": "Elige una nueva contraseña",
       "invalidTitle": "El enlace no es válido",
       "invalidText": "El enlace para restablecer la contraseña no es válido o está incompleto. Solicita uno nuevo y te lo enviaremos por correo.",
@@ -1928,7 +1922,6 @@
       "submit": "Cambiar contraseña"
     },
     "unsubscribe": {
-      "eyebrow": "// novedades",
       "title": "Darte de baja de las novedades",
       "unsubscribing": "Estamos dándote de baja…",
       "successTitle": "Te has dado de baja",
@@ -1938,7 +1931,6 @@
       "hint": "También puedes dejar de recibir novedades desde «Mi cuenta» o escribiéndonos a {email}."
     },
     "verifyAccount": {
-      "eyebrow": "// verificación",
       "title": "Verifica tu cuenta",
       "verifying": "Estamos verificando tu cuenta…",
       "successTitle": "¡Cuenta verificada!",
@@ -1952,7 +1944,6 @@
       "staleLinkHint": "Si ya activaste tu cuenta, inicia sesión. Si no, escribe tu correo y te enviaremos un enlace nuevo. Las cuentas que no se activan en {hours} horas se eliminan: en ese caso, tendrás que registrarte de nuevo."
     },
     "confirmEmail": {
-      "eyebrow": "// correo",
       "title": "Confirma tu nuevo correo",
       "confirming": "Estamos confirmando tu nuevo correo…",
       "successTitle": "¡Correo actualizado!",
@@ -1965,25 +1956,21 @@
     },
     "home": {
       "hero": {
-        "badge": "Asociación sin ánimo de lucro · desde {year}",
+        "badge": "Asociación sin ánimo de lucro desde {year}",
         "titleLine1": "Programación",
         "titleLine2": "para",
         "titleHighlight": "tod{'@'}s",
         "subtitle": "Acercamos el código y el pensamiento computacional a niñas, niños y jóvenes de 8 a 18 años. Gratis, divertido y desde León.",
         "aboutCta": "Conócenos",
-        "eventsCta": "Ver eventos",
-        "stats": {
-          "years": "años",
-          "free": "gratuito"
-        }
+        "eventsCta": "Ver eventos"
       },
       "news": {
         "title": "Novedades",
-        "viewAll": "Ver todas las novedades →"
+        "viewAll": "Ver todas las novedades"
       },
       "events": {
         "title": "Eventos",
-        "viewAll": "Ver todos los eventos →"
+        "viewAll": "Ver todos los eventos"
       },
       "sponsors": {
         "heading": "Con el apoyo de",
@@ -2240,9 +2227,9 @@
         "dateLabel": "Fecha"
       },
       "featured": {
-        "badge": "★ Evento destacado",
+        "badge": "Evento destacado",
         "dateLabel": "Fecha",
-        "viewDetails": "Ver detalles →"
+        "viewDetails": "Ver detalles"
       },
       "ratingQuestions": {
         "mostLiked": "¿Qué fue lo que MÁS te gustó?",
@@ -2255,9 +2242,9 @@
         "dateLabel": "Publicada"
       },
       "featured": {
-        "badge": "★ Novedad destacada",
+        "badge": "Novedad destacada",
         "publishedLabel": "Publicada",
-        "readMore": "Leer más →"
+        "readMore": "Leer más"
       }
     },
     "resource": {

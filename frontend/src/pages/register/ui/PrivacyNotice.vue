@@ -43,7 +43,7 @@ const { data: legalEntity } = useQuery(legalEntityQueries.detail())
   margin-top: 20px;
   padding: 14px 16px;
   border: 1px solid var(--ca-border);
-  border-radius: 12px;
+  border-radius: var(--ca-radius-md);
   background: var(--ca-bg-deep);
 }
 

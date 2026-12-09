@@ -6,6 +6,7 @@ import { hasStaffAccess, useSession } from '@/entities/session'
 import { useLogout } from '@/features/logout'
 import { AppIcon } from '@/shared/ui/app-icon'
 import { BrandButton } from '@/shared/ui/brand-button'
+import { BrandLogo } from '@/shared/ui/brand-logo'
 import { ThemeToggle } from '@/shared/ui/theme-toggle'
 
 import { ADMIN_NAV } from '../config/navigation'
@@ -31,9 +32,9 @@ watch(
 <template>
   <div class="admin">
     <aside class="admin__sidebar">
-      <RouterLink :to="{ name: 'home' }" class="admin__brand">{{
-        $t('common.brand.name')
-      }}</RouterLink>
+      <RouterLink :to="{ name: 'home' }" class="admin__brand" :aria-label="$t('common.brand.name')">
+        <BrandLogo />
+      </RouterLink>
       <nav class="admin__nav" data-testid="admin-nav">
         <RouterLink
           v-for="item in navItems"
@@ -149,13 +150,9 @@ watch(
 }
 
 .admin__brand {
-  font-family: var(--ca-font-display);
-  font-weight: 700;
-  font-size: 18px;
-  letter-spacing: -0.01em;
-  color: var(--ca-text-bright);
+  padding: 2px 8px;
+  border-radius: var(--ca-radius-sm);
   text-decoration: none;
-  padding: 0 8px;
 }
 
 .admin__nav {
@@ -165,11 +162,12 @@ watch(
 }
 
 .admin__link {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--ca-radius-sm);
   color: var(--ca-text-muted);
   text-decoration: none;
   font-size: 14.5px;
@@ -194,10 +192,25 @@ watch(
 }
 
 .admin__link--active {
-  background: var(--ca-orange-soft);
-  color: var(--ca-orange-ink);
+  background: var(--ca-surface);
+  color: var(--ca-text-bright);
   font-weight: 600;
-  box-shadow: inset 2px 0 0 var(--ca-orange);
+  box-shadow: var(--ca-shadow-sm);
+}
+
+.admin__link--active::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: -16px;
+  width: 4px;
+  border-radius: 0 var(--ca-radius-pill) var(--ca-radius-pill) 0;
+  background: var(--ca-orange);
+}
+
+.admin__link--active .app-icon {
+  color: var(--ca-orange-ink);
 }
 
 .admin__body {
@@ -231,7 +244,7 @@ watch(
   margin-left: -10px;
   padding: 0;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--ca-radius-sm);
   background: transparent;
   color: var(--ca-text);
   font-size: 22px;
@@ -262,15 +275,17 @@ watch(
   background: transparent;
   border: 1px solid var(--ca-border-strong);
   color: var(--ca-text-muted);
-  padding: 7px 14px;
-  border-radius: 9px;
+  padding: 8px 16px;
+  border-radius: var(--ca-radius-pill);
   cursor: pointer;
+  font-family: var(--ca-font-body);
   font-size: 13.5px;
+  font-weight: 600;
 }
 
 .admin__logout:hover {
-  color: var(--ca-text);
-  border-color: var(--ca-orange);
+  color: var(--ca-text-bright);
+  border-color: var(--ca-border-strong-2);
 }
 
 .admin__main {

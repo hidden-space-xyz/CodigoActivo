@@ -19,10 +19,7 @@ onMounted(() => {
 
 <template>
   <div>
-    <PageHead
-      :eyebrow="$t('pages.verifyAccount.eyebrow')"
-      :title="$t('pages.verifyAccount.title')"
-    />
+    <PageHead :title="$t('pages.verifyAccount.title')" />
 
     <section class="verify-body">
       <div class="ca-container--narrow">

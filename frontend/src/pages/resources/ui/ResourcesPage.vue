@@ -91,7 +91,7 @@ const isEmpty = computed(() => !isLoading.value && resources.value.length === 0)
 
 .resources-loading {
   color: var(--ca-text-dim);
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .resources-more {

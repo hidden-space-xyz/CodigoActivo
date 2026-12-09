@@ -96,7 +96,7 @@ const rows = computed(() =>
 }
 
 .coverage__pct {
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   color: var(--ca-text-bright);
 }

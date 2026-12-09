@@ -2,8 +2,6 @@
 import { PageHead } from '@/shared/ui/page-head'
 
 defineProps<{
-  /** Small uppercase kicker shown above the title. */
-  eyebrow: string
   /** Page `<h1>`. */
   title: string
   /** Summary paragraph below the title; omitted when unset. */
@@ -15,7 +13,7 @@ defineProps<{
 
 <template>
   <div>
-    <PageHead :eyebrow="eyebrow" :title="title">
+    <PageHead :title="title">
       <p v-if="lead" class="legal-document__lead">{{ lead }}</p>
       <p v-if="updated" class="legal-document__updated">{{ updated }}</p>
     </PageHead>
@@ -41,8 +39,7 @@ defineProps<{
 
 .legal-document__updated {
   margin-top: 12px;
-  font-family: var(--ca-font-mono);
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--ca-text-dim);
 }
 

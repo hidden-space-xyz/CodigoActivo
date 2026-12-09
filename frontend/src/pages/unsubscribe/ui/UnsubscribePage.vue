@@ -20,7 +20,7 @@ onMounted(() => {
 
 <template>
   <div>
-    <PageHead :eyebrow="$t('pages.unsubscribe.eyebrow')" :title="$t('pages.unsubscribe.title')" />
+    <PageHead :title="$t('pages.unsubscribe.title')" />
 
     <section class="unsubscribe-body">
       <div class="ca-container--narrow">

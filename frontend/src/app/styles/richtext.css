@@ -75,7 +75,7 @@
 .rich-text :where(img) {
   max-width: 100%;
   height: auto;
-  border-radius: 12px;
+  border-radius: var(--ca-radius-md);
   margin: 10px 0;
 }
 
@@ -109,7 +109,7 @@
   margin: 0 0 12px;
   padding: 14px;
   background: var(--ca-surface);
-  border-radius: 10px;
+  border-radius: var(--ca-radius-sm);
   overflow: auto;
 }
 

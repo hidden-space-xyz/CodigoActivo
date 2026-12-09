@@ -197,11 +197,9 @@ const groups = computed(() => [
 }
 
 .acc-history__group-title {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ca-text-muted);
+  color: var(--ca-text-bright);
   margin-bottom: 10px;
 }
 
@@ -217,7 +215,7 @@ const groups = computed(() => [
 .acc-history__event {
   background: var(--ca-surface);
   border: 1px solid var(--ca-border-soft);
-  border-radius: 12px;
+  border-radius: var(--ca-radius-md);
   overflow: hidden;
 }
 

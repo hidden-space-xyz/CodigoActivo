@@ -38,7 +38,7 @@ const emit = defineEmits<{
   max-width: 100%;
   height: 28px;
   padding: 0 3px 0 10px;
-  border-radius: 999px;
+  border-radius: var(--ca-radius-pill);
   background: var(--ca-orange-soft);
   color: var(--ca-orange-ink);
   font: 600 12.5px/1 var(--ca-font-display);

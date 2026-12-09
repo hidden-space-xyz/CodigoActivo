@@ -253,7 +253,7 @@ function onSignup(): void {
   gap: 10px;
   background: var(--ca-surface);
   border: 1px solid var(--ca-border-soft);
-  border-radius: 14px;
+  border-radius: var(--ca-radius-md);
   padding: 16px 18px;
 }
 
@@ -281,7 +281,7 @@ function onSignup(): void {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12.5px;
   color: var(--ca-text-muted);
 }
@@ -308,7 +308,7 @@ function onSignup(): void {
   gap: 8px;
   margin: 0;
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: var(--ca-radius-sm);
   background: var(--ca-warning-soft);
   color: var(--ca-warning-ink);
   font-size: 13px;
@@ -336,7 +336,7 @@ function onSignup(): void {
   gap: 10px;
   background: var(--ca-bg-elevated);
   border: 1px solid var(--ca-border-soft);
-  border-radius: 10px;
+  border-radius: var(--ca-radius-sm);
   padding: 7px 10px;
   font-size: 13px;
   color: var(--ca-text);

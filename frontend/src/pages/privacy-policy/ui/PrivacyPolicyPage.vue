@@ -27,7 +27,6 @@ const controller = computed(() => {
 
 <template>
   <LegalPolicyDocument
-    :eyebrow="$t('pages.privacyPolicy.eyebrow')"
     :title="$t('pages.privacyPolicy.title')"
     :policy="policy"
     :loading="isLoading"

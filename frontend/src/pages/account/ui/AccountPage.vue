@@ -118,7 +118,7 @@ const tab = useRouteQuery<string, AccountTab>('tab', DEFAULT_TAB, {
 .account-panel {
   background: var(--ca-bg-elevated);
   border: 1px solid var(--ca-border-strong);
-  border-radius: 18px;
+  border-radius: var(--ca-radius-lg);
   padding: 8px 28px 26px;
 }
 
@@ -171,7 +171,7 @@ const tab = useRouteQuery<string, AccountTab>('tab', DEFAULT_TAB, {
 <style>
 .acc-pane__state {
   color: var(--ca-text-dim);
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .acc-pane__actions {
@@ -196,7 +196,7 @@ const tab = useRouteQuery<string, AccountTab>('tab', DEFAULT_TAB, {
   gap: 16px;
   background: var(--ca-surface);
   border: 1px solid var(--ca-border-soft);
-  border-radius: 12px;
+  border-radius: var(--ca-radius-md);
   padding: 14px 16px;
 }
 

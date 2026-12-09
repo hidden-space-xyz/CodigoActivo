@@ -1,50 +1,40 @@
 :root {
   color-scheme: light;
 
-  --ca-bg: #f5f5f5;
-  --ca-bg-deep: #f5f5f5;
-  --ca-surface-2: #ededed;
+  --ca-bg: #f4f5f9;
+  --ca-bg-deep: #eaecf3;
+  --ca-surface-2: #eef0f6;
   --ca-bg-elevated: #ffffff;
   --ca-surface: #ffffff;
   --ca-input-bg: #ffffff;
 
-  --ca-border: rgba(0, 0, 0, 0.09);
-  --ca-border-soft: rgba(0, 0, 0, 0.06);
-  --ca-border-strong: rgba(0, 0, 0, 0.14);
-  --ca-border-strong-2: rgba(0, 0, 0, 0.2);
+  --ca-border: rgba(24, 33, 90, 0.11);
+  --ca-border-soft: rgba(24, 33, 90, 0.07);
+  --ca-border-strong: rgba(24, 33, 90, 0.17);
+  --ca-border-strong-2: rgba(24, 33, 90, 0.26);
 
-  --ca-text-bright: #171717;
-  --ca-text: #262626;
-  --ca-text-muted: #616161;
-  --ca-text-dim: #737373;
-  --ca-text-faint-2: #858585;
-  --ca-text-faint: #979797;
-  --ca-text-ghost: #ababab;
+  --ca-text-bright: #141c4f;
+  --ca-text: #262d58;
+  --ca-text-muted: #555b7e;
+  --ca-text-dim: #666c8e;
+  --ca-text-faint-2: #777d9c;
+  --ca-text-faint: #8b90ab;
+  --ca-text-ghost: #a6aac0;
 
-  --ca-orange: #f9a320;
-  --ca-orange-strong: #ee9410;
-  --ca-orange-ink: #8f5900;
-  --ca-orange-soft: rgba(249, 163, 32, 0.13);
+  --ca-navy: #18215a;
 
-  --ca-lime: #7cb518;
-  --ca-lime-ink: #567f10;
-  --ca-lime-soft: rgba(124, 181, 24, 0.15);
+  --ca-orange: #f7a21b;
+  --ca-orange-strong: #eb8f06;
+  --ca-orange-ink: #9a5200;
+  --ca-orange-soft: rgba(247, 162, 27, 0.15);
 
-  --ca-azure: #159fde;
-  --ca-azure-ink: #0b6fa0;
-  --ca-azure-soft: rgba(21, 159, 222, 0.13);
+  --ca-lime: #76b11c;
+  --ca-lime-ink: #4a7a0b;
+  --ca-lime-soft: rgba(118, 177, 28, 0.15);
 
-  --ca-mint-ink: #1a7a44;
-  --ca-mint-soft: rgba(46, 170, 96, 0.14);
-
-  --ca-teal-ink: #0a7377;
-  --ca-teal-soft: rgba(20, 160, 166, 0.13);
-
-  --ca-violet-ink: #6644d1;
-  --ca-violet-soft: rgba(124, 92, 230, 0.13);
-
-  --ca-coral-ink: #bf3a2c;
-  --ca-coral-soft: rgba(226, 84, 68, 0.13);
+  --ca-azure: #1c8ad6;
+  --ca-azure-ink: #0b65a8;
+  --ca-azure-soft: rgba(28, 138, 214, 0.12);
 
   --ca-success: #2e9e57;
   --ca-success-ink: #1f7340;
@@ -56,7 +46,7 @@
 
   --ca-danger: #d84a3b;
   --ca-danger-ink: #b5352a;
-  --ca-danger-soft: rgba(216, 74, 59, 0.13);
+  --ca-danger-soft: rgba(216, 74, 59, 0.12);
 
   --ca-action-yellow: #ca8a04;
 
@@ -64,7 +54,11 @@
   --ca-info-ink: var(--ca-azure-ink);
   --ca-info-soft: var(--ca-azure-soft);
 
-  --ca-on-primary: #2a1400;
+  --ca-on-primary: #141c4f;
+
+  --ca-band: #18215a;
+  --ca-band-text: #eef0fa;
+  --ca-band-muted: #b3b9dc;
 
   --ca-signature-paper: #ffffff;
   --ca-signature-ink: #1b2a4a;
@@ -91,24 +85,24 @@
   --ca-certificate-ink-soft: rgba(143, 89, 0, 0.28);
   --ca-certificate-ink-border: rgba(143, 89, 0, 0.45);
 
-  --ca-glass-bg: rgba(245, 245, 245, 0.82);
-  --ca-grid-line: rgba(249, 163, 32, 0.11);
-  --ca-vignette: rgba(0, 0, 0, 0.04);
-  --ca-glyph-op: 0.24;
-  --ca-mask: rgba(0, 0, 0, 0.32);
+  --ca-glass-bg: rgba(244, 245, 249, 0.9);
+  --ca-grid-line: rgba(24, 33, 90, 0.08);
+  --ca-mask: rgba(20, 28, 79, 0.36);
 
-  --ca-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.05);
-  --ca-shadow-md: 0 4px 18px rgba(0, 0, 0, 0.09);
-  --ca-shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.14);
-  --ca-shadow-edge: rgba(0, 0, 0, 0.12);
+  --ca-shadow-sm: 0 1px 2px rgba(20, 28, 79, 0.06);
+  --ca-shadow-md: 0 6px 20px rgba(20, 28, 79, 0.08);
+  --ca-shadow-lg: 0 24px 60px rgba(20, 28, 79, 0.18);
+  --ca-shadow-edge: rgba(20, 28, 79, 0.12);
 
   --ca-radius-sm: 8px;
   --ca-radius-md: 12px;
-  --ca-radius-lg: 14px;
+  --ca-radius-lg: 16px;
+  --ca-radius-pill: 999px;
 
-  --ca-font-display: 'Space Grotesk Variable', system-ui, sans-serif;
-  --ca-font-body: 'Hanken Grotesk Variable', system-ui, sans-serif;
-  --ca-font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --ca-font-display: 'Recursive Variable', system-ui, sans-serif;
+  --ca-font-body: 'Recursive Variable', system-ui, sans-serif;
+  --ca-font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
+  --ca-casual: 'CASL' 0.55;
 
   --ca-container: 1200px;
   --ca-container-narrow: 1100px;
@@ -119,78 +113,71 @@
 .ca-dark {
   color-scheme: dark;
 
-  --ca-bg: #101014;
-  --ca-bg-deep: #0a0a0d;
-  --ca-surface-2: #161619;
-  --ca-bg-elevated: #202026;
-  --ca-surface: #1a1a1f;
-  --ca-input-bg: #131317;
+  --ca-bg: #0c1130;
+  --ca-bg-deep: #080c25;
+  --ca-surface-2: #121839;
+  --ca-bg-elevated: #1a2150;
+  --ca-surface: #131a40;
+  --ca-input-bg: #0e1434;
 
-  --ca-border: rgba(255, 255, 255, 0.08);
-  --ca-border-soft: rgba(255, 255, 255, 0.07);
-  --ca-border-strong: rgba(255, 255, 255, 0.13);
-  --ca-border-strong-2: rgba(255, 255, 255, 0.16);
+  --ca-border: rgba(176, 188, 255, 0.11);
+  --ca-border-soft: rgba(176, 188, 255, 0.08);
+  --ca-border-strong: rgba(176, 188, 255, 0.17);
+  --ca-border-strong-2: rgba(176, 188, 255, 0.24);
 
-  --ca-text-bright: #f3f4f6;
-  --ca-text: #e6e7ea;
-  --ca-text-muted: #9a9ba1;
-  --ca-text-dim: #8a8b91;
-  --ca-text-faint-2: #7a7b81;
-  --ca-text-faint: #6b6c72;
-  --ca-text-ghost: #5c5d63;
+  --ca-text-bright: #f2f4fc;
+  --ca-text: #dde1f3;
+  --ca-text-muted: #a3a9ca;
+  --ca-text-dim: #9097bb;
+  --ca-text-faint-2: #7e85ab;
+  --ca-text-faint: #6d749b;
+  --ca-text-ghost: #59608a;
 
-  --ca-orange: #22d3ee;
-  --ca-orange-strong: #06b6d4;
-  --ca-orange-ink: #5ce1f2;
-  --ca-orange-soft: rgba(34, 211, 238, 0.18);
-  --ca-on-primary: #04252b;
+  --ca-navy: #6f84ea;
 
-  --ca-lime: #86c31c;
-  --ca-lime-ink: #a6e22e;
-  --ca-lime-soft: rgba(134, 195, 28, 0.18);
+  --ca-orange: #f9a826;
+  --ca-orange-strong: #ffb944;
+  --ca-orange-ink: #ffc36b;
+  --ca-orange-soft: rgba(249, 168, 38, 0.16);
 
-  --ca-azure: #22a6e4;
-  --ca-azure-ink: #5cc5f2;
-  --ca-azure-soft: rgba(34, 166, 228, 0.18);
+  --ca-lime: #8cc63f;
+  --ca-lime-ink: #b0de6c;
+  --ca-lime-soft: rgba(140, 198, 63, 0.16);
 
-  --ca-mint-ink: #5be584;
-  --ca-mint-soft: rgba(91, 229, 132, 0.13);
-
-  --ca-teal-ink: #2dd4d9;
-  --ca-teal-soft: rgba(45, 212, 217, 0.13);
-
-  --ca-violet-ink: #a78bfa;
-  --ca-violet-soft: rgba(167, 139, 250, 0.13);
-
-  --ca-coral-ink: #ff6b5e;
-  --ca-coral-soft: rgba(255, 107, 94, 0.13);
+  --ca-azure: #3aa0ec;
+  --ca-azure-ink: #7fc4f7;
+  --ca-azure-soft: rgba(58, 160, 236, 0.16);
 
   --ca-success: #4ed07e;
-  --ca-success-ink: #4ed07e;
-  --ca-success-soft: rgba(78, 208, 126, 0.16);
+  --ca-success-ink: #63d78d;
+  --ca-success-soft: rgba(78, 208, 126, 0.15);
 
   --ca-warning: #f5c24b;
   --ca-warning-ink: #f5c24b;
-  --ca-warning-soft: rgba(245, 194, 75, 0.16);
+  --ca-warning-soft: rgba(245, 194, 75, 0.15);
 
   --ca-danger: #ff6f62;
   --ca-danger-ink: #ff8a80;
-  --ca-danger-soft: rgba(255, 111, 98, 0.16);
+  --ca-danger-soft: rgba(255, 111, 98, 0.15);
 
-  --ca-glass-bg: rgba(16, 16, 20, 0.82);
-  --ca-grid-line: rgba(34, 211, 238, 0.055);
-  --ca-vignette: rgba(0, 0, 0, 0.55);
-  --ca-glyph-op: 0.2;
-  --ca-mask: rgba(0, 0, 0, 0.66);
+  --ca-on-primary: #141c4f;
 
-  --ca-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --ca-shadow-md: 0 8px 28px rgba(0, 0, 0, 0.42);
+  --ca-band: #080c25;
+  --ca-band-text: #e6e9f7;
+  --ca-band-muted: #9aa1c6;
+
+  --ca-glass-bg: rgba(12, 17, 48, 0.9);
+  --ca-grid-line: rgba(176, 188, 255, 0.09);
+  --ca-mask: rgba(4, 6, 22, 0.68);
+
+  --ca-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --ca-shadow-md: 0 8px 28px rgba(0, 0, 0, 0.38);
   --ca-shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.5);
-  --ca-shadow-edge: rgba(0, 0, 0, 0.55);
+  --ca-shadow-edge: rgba(0, 0, 0, 0.5);
 }
 
 @media (max-width: 640px) {
   :root {
-    --ca-gutter: 16px;
+    --ca-gutter: 18px;
   }
 }

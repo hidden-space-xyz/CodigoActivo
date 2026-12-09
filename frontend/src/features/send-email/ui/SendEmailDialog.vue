@@ -368,7 +368,7 @@ function send(): void {
   font-size: 13px;
   padding: 4px 6px 4px 10px;
   border: 1px solid var(--ca-border-soft);
-  border-radius: 8px;
+  border-radius: var(--ca-radius-sm);
   background: var(--ca-surface);
 }
 

@@ -21,18 +21,28 @@ defineProps<{
   display: flex;
   align-items: center;
   margin-top: auto;
-  padding-top: 14px;
+  padding-top: 12px;
   border-top: 1px solid var(--ca-border);
 }
 
 .event-card-footer__status {
-  font-family: var(--ca-font-mono);
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
   font-weight: 600;
 }
 
+.event-card-footer__status::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
 .event-card-footer__status--earlySignupOpen {
-  color: var(--ca-orange);
+  color: var(--ca-orange-ink);
 }
 
 .event-card-footer__status--signupOpen {

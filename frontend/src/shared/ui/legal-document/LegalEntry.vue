@@ -22,7 +22,7 @@ defineProps<{
 .legal-entry {
   background: var(--ca-bg-elevated);
   border: 1px solid var(--ca-border-strong);
-  border-radius: 16px;
+  border-radius: var(--ca-radius-lg);
   padding: 18px 20px;
 }
 

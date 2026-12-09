@@ -47,12 +47,10 @@ const declined = ref(false)
 <style scoped>
 .age-gate {
   max-width: 560px;
-  margin: 0 auto;
   background: var(--ca-bg-elevated);
   border: 1px solid var(--ca-border-strong);
-  border-radius: 20px;
+  border-radius: var(--ca-radius-lg);
   padding: 40px 36px;
-  text-align: center;
 }
 
 .age-gate__heading {
@@ -81,7 +79,6 @@ const declined = ref(false)
 .age-gate__actions {
   display: flex;
   gap: 14px;
-  justify-content: center;
   flex-wrap: wrap;
   margin-top: 20px;
 }

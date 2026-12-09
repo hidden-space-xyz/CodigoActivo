@@ -122,7 +122,7 @@ defineProps<{
   background: var(--ca-input-bg);
   color: var(--ca-text);
   border: 1px solid var(--ca-border-strong);
-  border-radius: 10px;
+  border-radius: var(--ca-radius-sm);
   padding: 12px 14px;
   font-family: inherit;
   font-size: 15px;

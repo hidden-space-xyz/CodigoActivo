@@ -115,7 +115,7 @@ useSeo(seo)
 .detail-state {
   padding: 40px var(--ca-gutter);
   color: var(--ca-text-dim);
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .detail {
@@ -123,7 +123,7 @@ useSeo(seo)
 }
 
 .detail__date {
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   color: var(--ca-text-faint-2);
 }
@@ -148,7 +148,7 @@ useSeo(seo)
 .detail__poster {
   width: 100%;
   height: auto;
-  border-radius: 18px;
+  border-radius: var(--ca-radius-lg);
   border: 1px solid var(--ca-border);
   margin: 28px 0;
   display: block;

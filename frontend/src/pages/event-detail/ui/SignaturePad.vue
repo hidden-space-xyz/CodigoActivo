@@ -109,7 +109,7 @@ onBeforeUnmount(() => {
   height: 160px;
   background: var(--ca-signature-paper);
   border: 1px dashed var(--ca-border-strong);
-  border-radius: 10px;
+  border-radius: var(--ca-radius-sm);
   touch-action: none;
   cursor: crosshair;
 }

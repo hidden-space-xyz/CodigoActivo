@@ -2,54 +2,35 @@
 import type { OrganizationActivity } from '../config/organization'
 
 defineProps<{
-  /** Activity rendered as a numbered, color-coded step. */
+  /** Activity rendered with its title and description. */
   activity: OrganizationActivity
 }>()
 </script>
 
 <template>
   <div class="activity">
-    <div class="activity__badge" :style="{ background: activity.soft, color: activity.color }">
-      {{ activity.number }}
-    </div>
-    <div class="activity__body">
-      <div class="activity__title">{{ $t(activity.titleKey) }}</div>
-      <div class="activity__desc">{{ $t(activity.descriptionKey) }}</div>
-    </div>
+    <h3 class="activity__title">{{ $t(activity.titleKey) }}</h3>
+    <p class="activity__desc">{{ $t(activity.descriptionKey) }}</p>
   </div>
 </template>
 
 <style scoped>
 .activity {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-}
-
-.activity__badge {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--ca-font-mono);
-  font-weight: 600;
-  font-size: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ca-border-strong);
 }
 
 .activity__title {
   font-family: var(--ca-font-display);
-  font-weight: 600;
-  font-size: 17px;
-  color: var(--ca-text);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--ca-text-bright);
 }
 
 .activity__desc {
-  font-size: 14.5px;
-  line-height: 1.55;
-  color: var(--ca-text-dim);
-  margin-top: 3px;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ca-text-muted);
 }
 </style>

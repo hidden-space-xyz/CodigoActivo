@@ -134,7 +134,7 @@ async function onDownload(
   display: flex;
   flex-direction: column;
   border: 1px solid var(--ca-border-soft);
-  border-radius: 14px;
+  border-radius: var(--ca-radius-md);
   background: var(--ca-surface);
   overflow: hidden;
   transition:

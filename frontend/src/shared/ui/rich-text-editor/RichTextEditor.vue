@@ -406,7 +406,7 @@ onBeforeUnmount(() => editor.value?.destroy())
 <style scoped>
 .rt {
   border: 1px solid var(--ca-border-strong);
-  border-radius: 10px;
+  border-radius: var(--ca-radius-sm);
   background: var(--ca-input-bg);
   overflow: hidden;
 }

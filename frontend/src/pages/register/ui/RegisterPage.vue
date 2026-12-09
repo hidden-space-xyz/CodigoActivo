@@ -25,7 +25,7 @@ const {
 <template>
   <div>
     <section class="register-head">
-      <div class="ca-container">
+      <div class="ca-container--narrow">
         <PageHeading
           :title="$t('pages.register.title')"
           :description="$t('pages.register.intro')"

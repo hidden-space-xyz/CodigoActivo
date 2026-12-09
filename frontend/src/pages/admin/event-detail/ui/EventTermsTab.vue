@@ -239,7 +239,7 @@ function decisionActions(decision: EventTermsDecision): RowAction[] {
   object-fit: contain;
   background: var(--ca-signature-paper);
   border: 1px solid var(--ca-border);
-  border-radius: 12px;
+  border-radius: var(--ca-radius-md);
 }
 
 .signature__caption {

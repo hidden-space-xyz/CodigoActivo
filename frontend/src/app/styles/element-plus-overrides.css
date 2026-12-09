@@ -4,9 +4,9 @@
   --el-font-size-small: 13px;
   --el-font-size-large: 17px;
 
-  --el-border-radius-base: 10px;
+  --el-border-radius-base: var(--ca-radius-sm);
   --el-border-radius-small: 6px;
-  --el-border-radius-round: 999px;
+  --el-border-radius-round: var(--ca-radius-pill);
 
   --el-component-size: 44px;
   --el-component-size-large: 48px;
@@ -101,7 +101,7 @@
   --el-overlay-color-light: var(--ca-mask);
   --el-overlay-color-lighter: var(--ca-mask);
 
-  --el-popover-border-radius: 14px;
+  --el-popover-border-radius: var(--ca-radius-md);
 }
 
 :root:root.ca-dark {
@@ -148,7 +148,7 @@
   --el-input-placeholder-color: var(--ca-text-faint);
   --el-input-icon-color: var(--ca-text-muted);
   --el-input-clear-hover-color: var(--ca-text);
-  --el-input-border-radius: 10px;
+  --el-input-border-radius: var(--ca-radius-sm);
 }
 
 .el-textarea__inner {
@@ -189,7 +189,7 @@
   min-height: 44px;
   padding: 8px 14px;
   font-size: 15px;
-  border-radius: 10px;
+  border-radius: var(--ca-radius-sm);
   background-color: var(--ca-input-bg);
   box-shadow: 0 0 0 1px var(--ca-border-strong) inset;
 }
@@ -235,7 +235,7 @@
 }
 
 .el-popover {
-  --el-popover-border-radius: 14px;
+  --el-popover-border-radius: var(--ca-radius-md);
   --el-popover-bg-color: var(--ca-bg-elevated);
   --el-popover-border-color: var(--ca-border-strong);
   --el-popover-title-text-color: var(--ca-text-bright);
@@ -302,13 +302,13 @@
 
 .el-color-picker__trigger {
   border-color: var(--ca-border-strong);
-  border-radius: 10px;
+  border-radius: var(--ca-radius-sm);
 }
 
 .el-button {
   height: 40px;
   padding: 9px 18px;
-  border-radius: 11px;
+  border-radius: var(--ca-radius-pill);
   font-family: var(--ca-font-display);
   font-weight: 600;
   letter-spacing: 0.005em;
@@ -327,7 +327,7 @@
   --el-button-size: 32px;
   height: var(--el-button-size);
   padding: 6px 13px;
-  border-radius: 9px;
+  border-radius: var(--ca-radius-pill);
   font-size: 13px;
 }
 
@@ -340,7 +340,7 @@
   --el-button-size: 48px;
   height: var(--el-button-size);
   padding: 13px 22px;
-  border-radius: 12px;
+  border-radius: var(--ca-radius-pill);
   font-size: 16px;
 }
 
@@ -481,7 +481,7 @@
   --el-pagination-button-disabled-bg-color: transparent;
   --el-pagination-button-disabled-color: var(--ca-text-ghost);
   --el-pagination-hover-color: var(--ca-text-bright);
-  --el-pagination-border-radius: 9px;
+  --el-pagination-border-radius: var(--ca-radius-sm);
 }
 
 .el-pager li.is-active,
@@ -500,7 +500,7 @@
   min-height: 32px;
   padding: 2px 10px;
   font-size: 14px;
-  border-radius: 9px;
+  border-radius: var(--ca-radius-sm);
 }
 
 .el-pagination .el-input {
@@ -510,12 +510,12 @@
 
 .el-pagination .el-input__wrapper {
   padding: 1px 8px;
-  border-radius: 9px;
+  border-radius: var(--ca-radius-sm);
 }
 
 .el-dialog {
   --el-dialog-bg-color: var(--ca-bg-elevated);
-  --el-dialog-border-radius: 16px;
+  --el-dialog-border-radius: var(--ca-radius-lg);
   --el-dialog-box-shadow: var(--ca-shadow-lg);
   --el-dialog-padding-primary: 20px;
   --el-dialog-title-font-size: 1.15rem;
@@ -543,7 +543,7 @@
 }
 
 .el-message-box {
-  --el-messagebox-border-radius: 16px;
+  --el-messagebox-border-radius: var(--ca-radius-lg);
   --el-messagebox-padding-primary: 20px;
   --el-messagebox-title-color: var(--ca-text-bright);
   --el-messagebox-content-color: var(--ca-text);
@@ -570,7 +570,7 @@
 .el-notification {
   --el-notification-width: min(25rem, calc(100vw - 2.5rem));
   --el-notification-padding: 14px 26px 14px 16px;
-  --el-notification-radius: 14px;
+  --el-notification-radius: var(--ca-radius-md);
   --el-notification-shadow: var(--ca-shadow-lg);
   --el-notification-border-color: var(--ca-border-strong);
   --el-notification-title-font-size: 1rem;
@@ -615,8 +615,8 @@
 
 .el-tag {
   --el-tag-font-size: 13px;
-  --el-tag-border-radius: 8px;
-  --el-tag-border-radius-rounded: 999px;
+  --el-tag-border-radius: var(--ca-radius-pill);
+  --el-tag-border-radius-rounded: var(--ca-radius-pill);
   font-family: var(--ca-font-display);
   font-weight: 600;
 }
@@ -738,7 +738,7 @@
 
 .el-tabs__active-bar {
   height: 3px;
-  border-radius: 999px;
+  border-radius: var(--ca-radius-pill);
   background-color: var(--ca-orange);
 }
 
@@ -750,7 +750,7 @@
 .el-card {
   --el-card-bg-color: var(--ca-surface);
   --el-card-border-color: var(--ca-border);
-  --el-card-border-radius: 14px;
+  --el-card-border-radius: var(--ca-radius-lg);
 }
 
 .el-menu {

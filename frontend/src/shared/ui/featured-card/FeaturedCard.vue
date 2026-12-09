@@ -42,6 +42,16 @@ const posterUrl = computed(() => fileContentUrl(props.thumbnailId))
 <template>
   <div class="featured" data-testid="featured-card">
     <div class="featured__grid">
+      <div class="featured__poster">
+        <img
+          v-if="posterUrl"
+          :src="posterUrl"
+          :alt="title"
+          class="featured__poster-img"
+          data-testid="featured-card-poster"
+        />
+      </div>
+
       <div class="featured__body">
         <span class="featured__badge">{{ badge }}</span>
 
@@ -67,16 +77,6 @@ const posterUrl = computed(() => fileContentUrl(props.thumbnailId))
           >{{ ctaLabel }}</BrandButton
         >
       </div>
-
-      <div class="featured__poster">
-        <img
-          v-if="posterUrl"
-          :src="posterUrl"
-          :alt="title"
-          class="featured__poster-img"
-          data-testid="featured-card-poster"
-        />
-      </div>
     </div>
   </div>
 </template>
@@ -84,49 +84,50 @@ const posterUrl = computed(() => fileContentUrl(props.thumbnailId))
 <style scoped>
 .featured {
   position: relative;
-  overflow: hidden;
-  border-radius: 20px;
-  border: 1px solid var(--ca-orange);
-  background: var(--ca-orange-soft);
 }
 
 .featured__grid {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
 }
 
 .featured__body {
-  padding: 40px 44px;
+  padding-block: 8px;
 }
 
 .featured__badge {
-  display: inline-block;
-  font-family: var(--ca-font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 650;
   color: var(--ca-orange-ink);
-  background: var(--ca-surface-2);
-  padding: 5px 11px;
-  border-radius: 999px;
-  margin-bottom: 18px;
+}
+
+.featured__badge::before {
+  content: '';
+  width: 22px;
+  height: 4px;
+  border-radius: var(--ca-radius-pill);
+  background: var(--ca-orange);
 }
 
 .featured__title {
   font-family: var(--ca-font-display);
-  font-weight: 700;
-  font-size: clamp(24px, 5.2vw, 40px);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  font-weight: 800;
+  font-size: clamp(26px, 3.4vw, 40px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
   color: var(--ca-text-bright);
 }
 
 .featured__slogan {
-  font-family: var(--ca-font-display);
-  font-size: 21px;
-  margin-top: 8px;
+  margin-top: 12px;
+  font-size: 18px;
+  line-height: 1.55;
   color: var(--ca-text-muted);
 }
 
@@ -134,12 +135,12 @@ const posterUrl = computed(() => fileContentUrl(props.thumbnailId))
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 16px;
+  margin-top: 18px;
 }
 
 .featured__meta {
   display: flex;
-  gap: 22px;
+  gap: 32px;
   margin-top: 24px;
   flex-wrap: wrap;
 }
@@ -147,30 +148,29 @@ const posterUrl = computed(() => fileContentUrl(props.thumbnailId))
 .featured__meta-item {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
 .featured__meta-label {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ca-text-dim);
 }
 
 .featured__meta-value {
   font-weight: 600;
-  color: var(--ca-text);
+  color: var(--ca-text-bright);
 }
 
 .featured__cta {
   margin-top: 28px;
-  font-size: 16px;
-  padding: 13px 24px;
-  border-radius: 11px;
 }
 
 .featured__poster {
   position: relative;
-  min-height: 340px;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--ca-radius-lg);
   background: var(--ca-bg-deep);
-  border-left: 1px solid var(--ca-border);
 }
 
 .featured__poster-img {
@@ -185,14 +185,7 @@ const posterUrl = computed(() => fileContentUrl(props.thumbnailId))
 @media (max-width: 1024px) {
   .featured__grid {
     grid-template-columns: 1fr;
-  }
-  .featured__body {
-    padding: 32px 28px;
-  }
-  .featured__poster {
-    min-height: 220px;
-    border-left: none;
-    border-top: 1px solid var(--ca-border);
+    gap: 24px;
   }
 }
 </style>

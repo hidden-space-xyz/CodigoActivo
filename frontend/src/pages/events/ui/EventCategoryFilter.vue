@@ -58,7 +58,7 @@ function onChange(value: unknown): void {
   flex: none;
   width: 10px;
   height: 10px;
-  border-radius: 999px;
+  border-radius: var(--ca-radius-pill);
   background-color: var(--ca-text-faint);
   box-shadow: 0 0 0 1px var(--ca-border-strong);
 }

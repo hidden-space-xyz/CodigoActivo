@@ -50,7 +50,7 @@ const label = computed(() => (isDark.value ? t('theme.toLight') : t('theme.toDar
   width: 54px;
   height: 28px;
   padding: 0 7px;
-  border-radius: 999px;
+  border-radius: var(--ca-radius-pill);
   border: 1px solid var(--ca-border-strong);
   background: var(--ca-surface-2);
   transition:

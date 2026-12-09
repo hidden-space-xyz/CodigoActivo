@@ -47,12 +47,12 @@ defineProps<{
 .event-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   cursor: pointer;
 }
 
 .event-card__slogan {
-  margin-top: -6px;
+  margin-top: -4px;
 }
 
 .event-card__cats {

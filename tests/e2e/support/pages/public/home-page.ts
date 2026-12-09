@@ -5,7 +5,7 @@ class HomeSection {
   /** The section that holds the heading, the link to the whole list and the cards. */
   readonly root: Locator
 
-  /** The link to the whole list, such as «Ver todos los eventos →». */
+  /** The link to the whole list, such as «Ver todos los eventos». */
   readonly viewAll: Locator
 
   /** The large card of the featured item, when there is one. */

@@ -41,6 +41,6 @@ withDefaults(
   color: var(--ca-text-dim);
   font-size: 13.5px;
   border: 1px dashed var(--ca-border-strong);
-  border-radius: 12px;
+  border-radius: var(--ca-radius-md);
 }
 </style>

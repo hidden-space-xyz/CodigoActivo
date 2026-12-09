@@ -320,7 +320,7 @@ function confirm(): void {
   gap: 12px;
   background: var(--ca-surface);
   border: 1px solid var(--ca-border-soft);
-  border-radius: 12px;
+  border-radius: var(--ca-radius-md);
   padding: 12px 14px;
 }
 
@@ -353,7 +353,7 @@ function confirm(): void {
   font-size: 12px;
   font-weight: 600;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--ca-radius-pill);
   white-space: nowrap;
 }
 
@@ -378,7 +378,7 @@ function confirm(): void {
   overflow-y: auto;
   background: var(--ca-surface);
   border: 1px solid var(--ca-border-soft);
-  border-radius: 12px;
+  border-radius: var(--ca-radius-md);
   padding: 14px 16px;
 }
 </style>

@@ -29,12 +29,6 @@ const TREND_ICONS: Record<string, string> = {
   flat: 'minus',
 }
 
-const TREND_COLORS: Record<string, string> = {
-  up: 'var(--ca-success-ink)',
-  down: 'var(--ca-danger-ink)',
-  flat: 'var(--ca-action-yellow)',
-}
-
 const TILES: readonly TileMeta[] = [
   {
     key: 'users',
@@ -92,7 +86,6 @@ const tiles = computed(() => {
       total,
       inRange,
       trend,
-      trendColor: TREND_COLORS[trend] ?? TREND_COLORS.flat,
       trendIcon: TREND_ICONS[trend] ?? 'minus',
       percent,
     }
@@ -102,13 +95,7 @@ const tiles = computed(() => {
 
 <template>
   <div class="kpi-grid">
-    <article
-      v-for="tile in tiles"
-      :key="tile.key"
-      class="kpi-card"
-      data-testid="kpi-card"
-      :style="{ '--accent': tile.trendColor }"
-    >
+    <article v-for="tile in tiles" :key="tile.key" class="kpi-card" data-testid="kpi-card">
       <div class="kpi-card__top">
         <span class="kpi-card__icon"><AppIcon :name="tile.icon" /></span>
         <span
@@ -137,7 +124,11 @@ const tiles = computed(() => {
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--ca-border);
+  border-radius: var(--ca-radius-lg);
+  background: var(--ca-border);
 }
 
 @media (max-width: 1024px) {
@@ -154,10 +145,7 @@ const tiles = computed(() => {
 
 .kpi-card {
   background: var(--ca-surface);
-  border: 1px solid var(--ca-border-soft);
-  border-left: 3px solid var(--accent);
-  border-radius: 16px;
-  padding: 18px 20px;
+  padding: 20px 22px;
 }
 
 .kpi-card__top {
@@ -169,8 +157,8 @@ const tiles = computed(() => {
 .kpi-card__icon {
   display: inline-flex;
   align-items: center;
-  color: var(--accent);
-  font-size: 20px;
+  color: var(--ca-text-dim);
+  font-size: 18px;
 }
 
 .kpi-card__delta {
@@ -179,9 +167,9 @@ const tiles = computed(() => {
   gap: 3px;
   font-size: 12px;
   font-weight: 600;
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--ca-radius-pill);
 }
 
 .kpi-card__delta--up {
@@ -200,17 +188,21 @@ const tiles = computed(() => {
 }
 
 .kpi-card__value {
-  margin-top: 12px;
+  margin-top: 14px;
   font-family: var(--ca-font-display);
-  font-weight: 700;
+  font-weight: 750;
   font-size: 32px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
   color: var(--ca-text-bright);
 }
 
 .kpi-card__label {
-  margin-top: 2px;
+  margin-top: 6px;
   font-size: 14px;
-  color: var(--ca-text-muted);
+  font-weight: 600;
+  color: var(--ca-text);
 }
 
 .kpi-card__foot {

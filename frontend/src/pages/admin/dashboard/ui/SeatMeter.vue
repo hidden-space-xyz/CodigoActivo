@@ -20,7 +20,7 @@ withDefaults(
 .seat-meter {
   display: block;
   height: 8px;
-  border-radius: 999px;
+  border-radius: var(--ca-radius-pill);
   background: var(--ca-surface-2);
   overflow: hidden;
 }
@@ -32,7 +32,7 @@ withDefaults(
 .seat-meter__fill {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--ca-radius-pill);
   background: var(--ca-lime);
   transition: width 0.3s ease;
 }

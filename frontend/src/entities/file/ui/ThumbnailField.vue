@@ -159,7 +159,7 @@ onBeforeUnmount(revokeObjectUrl)
   width: 100%;
   height: 150px;
   border: 1px dashed var(--ca-border-strong);
-  border-radius: 12px;
+  border-radius: var(--ca-radius-md);
   display: flex;
   align-items: center;
   justify-content: center;

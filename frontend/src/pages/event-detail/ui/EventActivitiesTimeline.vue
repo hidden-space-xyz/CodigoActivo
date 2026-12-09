@@ -267,7 +267,7 @@ const clusters = computed(() => toTimeline(items.value))
 .activities__state {
   padding: 12px 0 24px;
   color: var(--ca-text-dim);
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .signup-closed {
@@ -278,7 +278,7 @@ const clusters = computed(() => toTimeline(items.value))
   padding: 12px 16px;
   border: 1px solid var(--ca-warning);
   background: var(--ca-warning-soft);
-  border-radius: 12px;
+  border-radius: var(--ca-radius-md);
   color: var(--ca-text);
   font-size: 14.5px;
 }
@@ -340,7 +340,7 @@ const clusters = computed(() => toTimeline(items.value))
 }
 
 .tl-time {
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   color: var(--ca-text);
   margin-bottom: 10px;
@@ -381,7 +381,7 @@ const clusters = computed(() => toTimeline(items.value))
   gap: 14px;
   background: var(--ca-surface);
   border: 1px solid var(--ca-border-soft);
-  border-radius: 12px;
+  border-radius: var(--ca-radius-md);
   padding: 12px 14px;
 }
 
@@ -421,7 +421,7 @@ const clusters = computed(() => toTimeline(items.value))
   gap: 8px;
   margin: 14px 0 0;
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: var(--ca-radius-sm);
   background: var(--ca-warning-soft);
   color: var(--ca-warning-ink);
   font-size: 13px;
@@ -453,12 +453,12 @@ const clusters = computed(() => toTimeline(items.value))
   gap: 2px;
   background: var(--ca-surface);
   border: 1px solid var(--ca-border-soft);
-  border-radius: 10px;
+  border-radius: var(--ca-radius-sm);
   padding: 10px 12px;
 }
 
 .overlap__when {
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12.5px;
   color: var(--ca-text-muted);
 }

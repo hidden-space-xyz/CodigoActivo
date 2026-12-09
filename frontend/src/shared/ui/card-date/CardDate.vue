@@ -23,25 +23,19 @@ defineProps<{
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 4px;
   color: var(--ca-text-muted);
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.35;
 }
 
 .card-date__icon {
   flex: 0 0 auto;
-  color: var(--ca-orange-ink);
+  color: var(--ca-text-dim);
   font-size: 14px;
 }
 
 .card-date__label {
   color: var(--ca-text-dim);
-  font-family: var(--ca-font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .card-date__value {

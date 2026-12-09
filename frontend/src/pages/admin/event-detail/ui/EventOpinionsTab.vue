@@ -96,7 +96,7 @@ const table = useEventRatings(
 .opinion {
   background: var(--ca-surface);
   border: 1px solid var(--ca-border-soft);
-  border-radius: 12px;
+  border-radius: var(--ca-radius-md);
   padding: 16px 18px;
 }
 

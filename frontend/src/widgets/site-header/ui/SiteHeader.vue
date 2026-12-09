@@ -206,29 +206,25 @@ function isActive(section: NavSection): boolean {
   top: 0;
   z-index: 50;
   background: var(--ca-glass-bg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--ca-border);
-  animation: ca-header-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .header__inner {
   max-width: var(--ca-container);
   margin: 0 auto;
-  padding: 14px var(--ca-gutter);
+  min-height: 72px;
+  padding: 12px var(--ca-gutter);
   display: flex;
   align-items: center;
   gap: 24px;
 }
 
 .header__brand {
-  min-width: 0;
+  flex: none;
+  border-radius: var(--ca-radius-sm);
   text-decoration: none;
-  transition: transform 0.2s ease;
-}
-
-.header__brand:hover {
-  transform: translateY(-1px);
 }
 
 .header__spacer {
@@ -238,7 +234,7 @@ function isActive(section: NavSection): boolean {
 .header__nav {
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 16px;
 }
 
 .header__burger {
@@ -251,7 +247,7 @@ function isActive(section: NavSection): boolean {
   margin-right: -10px;
   padding: 0;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--ca-radius-sm);
   background: transparent;
   color: var(--ca-text);
   font-size: 22px;
@@ -264,64 +260,54 @@ function isActive(section: NavSection): boolean {
 
 .header__link {
   position: relative;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14.5px;
+  font-weight: 550;
   color: var(--ca-text-muted);
   text-decoration: none;
   white-space: nowrap;
-  animation: ca-navitem-in 0.5s ease both;
-  transition: color 0.18s ease;
+  transition: color 0.15s ease;
 }
 
 .header__link::after {
   content: '';
   position: absolute;
   left: 0;
-  right: 0;
-  bottom: -7px;
-  height: 2px;
-  border-radius: 2px;
+  bottom: -8px;
+  width: 100%;
+  height: 4px;
+  border-radius: var(--ca-radius-pill);
   background: var(--ca-orange);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 0;
 }
 
-.header__link:hover,
-.header__link--active {
+.header__link:hover {
   color: var(--ca-text-bright);
 }
 
-.header__link:hover::after,
-.header__link--active::after {
-  transform: scaleX(1);
+.header__link--active {
+  color: var(--ca-text-bright);
+  font-weight: 650;
 }
 
-.header__link:nth-child(1) {
-  animation-delay: 0.08s;
-}
-.header__link:nth-child(2) {
-  animation-delay: 0.16s;
-}
-.header__link:nth-child(3) {
-  animation-delay: 0.24s;
-}
-.header__link:nth-child(4) {
-  animation-delay: 0.32s;
+.header__link--active::after {
+  opacity: 1;
 }
 
 .header__cta {
-  font-size: 14px;
-  padding: 10px 18px;
-  border-radius: 10px;
+  min-height: 40px;
+  font-size: 14.5px;
+  padding: 10px 20px;
   white-space: nowrap;
 }
 
 .header__greeting {
+  max-width: 18ch;
+  overflow: hidden;
   font-size: 14px;
-  font-weight: 600;
-  color: var(--ca-text);
+  font-weight: 500;
+  color: var(--ca-text-muted);
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .menu {
@@ -341,18 +327,27 @@ function isActive(section: NavSection): boolean {
 .menu__link {
   display: flex;
   align-items: center;
+  gap: 12px;
   min-height: var(--ca-tap);
   padding: 10px 4px;
-  border-radius: 10px;
+  border-radius: var(--ca-radius-sm);
   color: var(--ca-text);
   text-decoration: none;
   font-family: var(--ca-font-display);
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
 }
 
 .menu__link--active {
-  color: var(--ca-orange-ink);
+  color: var(--ca-text-bright);
+}
+
+.menu__link--active::before {
+  content: '';
+  width: 18px;
+  height: 4px;
+  border-radius: var(--ca-radius-pill);
+  background: var(--ca-orange);
 }
 
 .menu__actions {
@@ -364,29 +359,13 @@ function isActive(section: NavSection): boolean {
   border-top: 1px solid var(--ca-border);
 }
 
-@keyframes ca-header-in {
-  from {
-    opacity: 0;
-    transform: translateY(-100%);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+@media (max-width: 1279px) {
+  .header__greeting {
+    display: none;
   }
 }
 
-@keyframes ca-navitem-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (max-width: 1024px) {
+@media (max-width: 1180px) {
   .header__inner {
     gap: 12px;
   }

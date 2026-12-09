@@ -27,10 +27,11 @@ import { logoMark } from '@/shared/branding'
 
 .brand__word {
   font-family: var(--ca-font-display);
-  font-weight: 700;
+  font-variation-settings: var(--ca-casual);
+  font-weight: 800;
   font-size: 19px;
-  letter-spacing: -0.01em;
-  color: var(--ca-text);
+  letter-spacing: -0.02em;
+  color: var(--ca-text-bright);
 }
 
 .brand__accent {

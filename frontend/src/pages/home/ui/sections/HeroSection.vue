@@ -1,31 +1,25 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
-
 import { useSession } from '@/entities/session'
-import { logoMarkLarge } from '@/shared/branding'
 import { ORGANIZATION } from '@/shared/config'
 import { BrandButton } from '@/shared/ui/brand-button'
 
-const { t } = useI18n()
 const session = useSession()
-
-const stats = [
-  { value: '8–18', label: t('pages.home.hero.stats.years'), color: 'var(--ca-orange-ink)' },
-  { value: '100%', label: t('pages.home.hero.stats.free'), color: 'var(--ca-success-ink)' },
-] as const
 </script>
 
 <template>
   <section class="hero">
-    <div class="ca-container hero__grid">
-      <div>
-        <div class="hero__badge">
-          ● {{ $t('pages.home.hero.badge', { year: ORGANIZATION.foundingYear }) }}
-        </div>
-        <h1 class="hero__title" data-testid="home-hero-title">
-          {{ $t('pages.home.hero.titleLine1') }}<br />{{ $t('pages.home.hero.titleLine2') }}
-          <span style="color: var(--ca-orange)">{{ $t('pages.home.hero.titleHighlight') }}</span>.
-        </h1>
+    <div class="ca-container">
+      <p class="hero__kicker">
+        {{ $t('pages.home.hero.badge', { year: ORGANIZATION.foundingYear }) }}
+      </p>
+      <h1 class="hero__title" data-testid="home-hero-title">
+        <span class="hero__line hero__line--first">{{ $t('pages.home.hero.titleLine1') }}</span>
+        <span class="hero__line hero__line--second"
+          >{{ $t('pages.home.hero.titleLine2') }} {{ $t('pages.home.hero.titleHighlight') }}.</span
+        >
+      </h1>
+
+      <div class="hero__body">
         <p class="hero__subtitle">{{ $t('pages.home.hero.subtitle') }}</p>
 
         <div class="hero__actions">
@@ -49,17 +43,6 @@ const stats = [
             {{ $t('pages.home.hero.aboutCta') }}
           </BrandButton>
         </div>
-
-        <div class="hero__stats">
-          <div v-for="stat in stats" :key="stat.label" class="hero__stat">
-            <div class="hero__stat-value" :style="{ color: stat.color }">{{ stat.value }}</div>
-            <div class="hero__stat-label">{{ stat.label }}</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="hero__brand" aria-hidden="true">
-        <img class="hero__brand-logo" :src="logoMarkLarge" alt="" width="640" height="640" />
       </div>
     </div>
   </section>
@@ -67,107 +50,80 @@ const stats = [
 
 <style scoped>
 .hero {
-  position: relative;
   overflow: hidden;
-  padding: 84px var(--ca-gutter) 64px;
+  padding: clamp(48px, 9vw, 104px) var(--ca-gutter) clamp(40px, 6vw, 72px);
 }
 
-.hero__grid {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 56px;
-  align-items: center;
-}
-
-.hero__brand {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 340px;
-}
-
-.hero__brand::before {
-  content: '';
-  position: absolute;
-  width: 82%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--ca-orange-soft), transparent 68%);
-}
-
-.hero__brand-logo {
-  position: relative;
-  width: min(100%, 380px);
-  height: auto;
-}
-
-.hero__badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--ca-font-mono);
-  font-size: 12px;
+.hero__kicker {
+  margin-bottom: 20px;
+  font-size: 15px;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  color: var(--ca-lime-ink);
-  background: var(--ca-lime-soft);
-  padding: 6px 12px;
-  border-radius: 999px;
-  margin-bottom: 22px;
+  color: var(--ca-text-muted);
 }
 
 .hero__title {
+  display: flex;
+  flex-direction: column;
   font-family: var(--ca-font-display);
-  font-weight: 700;
-  font-size: clamp(30px, 7.2vw, 60px);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
+  font-weight: 800;
+  font-size: clamp(40px, 10.4vw, 116px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
   color: var(--ca-text-bright);
+  text-wrap: nowrap;
+}
+
+.hero__line {
+  display: flex;
+  align-items: center;
+  gap: 0.28em;
+}
+
+.hero__line::after {
+  content: '';
+  flex: 1 0 0.6em;
+  height: 0.2em;
+  margin-top: 0.06em;
+  margin-right: -50vw;
+  border-radius: var(--ca-radius-pill) 0 0 var(--ca-radius-pill);
+  transform-origin: left center;
+  animation: hero-stripe 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.hero__line--first::after {
+  background: var(--ca-orange);
+  animation-delay: 0.1s;
+}
+
+.hero__line--second::after {
+  background: var(--ca-lime);
+  animation-delay: 0.22s;
+}
+
+.hero__body {
+  max-width: 34rem;
+  margin-top: clamp(28px, 4vw, 44px);
 }
 
 .hero__subtitle {
-  margin-top: 22px;
-  font-size: 19px;
+  font-size: clamp(17px, 1.6vw, 20px);
   line-height: 1.6;
   color: var(--ca-text-muted);
-  max-width: 480px;
 }
 
 .hero__actions {
   display: flex;
-  gap: 14px;
-  margin-top: 32px;
+  gap: 12px;
   flex-wrap: wrap;
+  margin-top: 32px;
 }
 
-.hero__stats {
-  display: flex;
-  gap: 30px;
-  margin-top: 40px;
-}
-
-.hero__stat-value {
-  font-family: var(--ca-font-display);
-  font-weight: 700;
-  font-size: 26px;
-}
-
-.hero__stat-label {
-  font-size: 13px;
-  color: var(--ca-text-faint);
-}
-
-@media (max-width: 1024px) {
-  .hero__grid {
-    grid-template-columns: 1fr;
-    gap: 36px;
+@keyframes hero-stripe {
+  from {
+    transform: scaleX(0);
   }
-  .hero__brand {
-    min-height: 0;
-  }
-  .hero__brand-logo {
-    width: min(72%, 260px);
+  to {
+    transform: scaleX(1);
   }
 }
 </style>

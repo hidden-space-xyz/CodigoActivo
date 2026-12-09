@@ -19,7 +19,7 @@ onMounted(() => {
 
 <template>
   <div>
-    <PageHead :eyebrow="$t('pages.confirmEmail.eyebrow')" :title="$t('pages.confirmEmail.title')" />
+    <PageHead :title="$t('pages.confirmEmail.title')" />
 
     <section class="confirm-body">
       <div class="ca-container--narrow">

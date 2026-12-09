@@ -18,11 +18,10 @@ const { data: legalEntity } = useQuery(legalEntityQueries.detail())
 <template>
   <div>
     <section class="about-hero">
-      <div class="about-hero__glow" aria-hidden="true" />
-      <div class="about-hero__inner">
+      <div class="ca-container--narrow">
         <h1 class="about-hero__title" data-testid="about-hero-title">
           {{ $t('pages.about.hero.titleLine1') }}<br />{{ $t('pages.about.hero.titleLine2') }}
-          <span style="color: var(--ca-orange)">{{ $t('pages.about.hero.titleHighlight') }}</span>
+          {{ $t('pages.about.hero.titleHighlight') }}
         </h1>
         <p class="about-hero__lead">
           {{ $t('pages.about.hero.lead') }}
@@ -56,10 +55,12 @@ const { data: legalEntity } = useQuery(legalEntityQueries.detail())
 
     <section class="about-cta">
       <div class="ca-container--narrow about-cta__card">
-        <h2 class="about-cta__title">{{ $t('pages.about.cta.title') }}</h2>
-        <p class="about-cta__text">
-          {{ $t('pages.about.cta.text') }}
-        </p>
+        <div>
+          <h2 class="about-cta__title">{{ $t('pages.about.cta.title') }}</h2>
+          <p class="about-cta__text">
+            {{ $t('pages.about.cta.text') }}
+          </p>
+        </div>
         <div class="about-cta__actions">
           <BrandButton variant="primary" data-testid="about-join" @click="joinVisible = true">
             {{ $t('pages.about.cta.join') }}
@@ -108,125 +109,110 @@ const { data: legalEntity } = useQuery(legalEntityQueries.detail())
 
 <style scoped>
 .about-hero {
-  padding: 48px var(--ca-gutter) 32px;
-  position: relative;
-  overflow: hidden;
-}
-
-.about-hero__glow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(700px 400px at 80% -20%, var(--ca-azure-soft), transparent 60%);
-}
-
-.about-hero__inner {
-  position: relative;
-  max-width: 900px;
-  margin: 0 auto;
-  text-align: center;
+  padding: clamp(40px, 7vw, 80px) var(--ca-gutter) 24px;
 }
 
 .about-hero__title {
+  max-width: 14em;
   font-family: var(--ca-font-display);
-  font-weight: 700;
-  font-size: clamp(30px, 6.4vw, 48px);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-weight: 800;
+  font-size: clamp(34px, 6vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
   color: var(--ca-text-bright);
 }
 
 .about-hero__lead {
-  margin: 22px auto 0;
-  font-size: 18px;
+  max-width: 40rem;
+  margin-top: 24px;
+  font-size: clamp(17px, 1.6vw, 19px);
   line-height: 1.65;
   color: var(--ca-text-muted);
-  max-width: 660px;
 }
 
 .about-values {
-  padding: 32px var(--ca-gutter);
+  padding: 48px var(--ca-gutter);
 }
 
 .about-values__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 40px 32px;
 }
 
 .about-what {
-  padding: 36px var(--ca-gutter);
+  padding: 48px var(--ca-gutter);
 }
 
 .about-what__grid {
   display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  gap: 48px;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 64px;
   align-items: center;
 }
 
 .about-what__brand {
-  min-height: 340px;
-  padding: 32px;
-  border-radius: 18px;
-  border: 1px solid var(--ca-border);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .about-what__logo {
-  width: min(100%, 280px);
+  width: min(100%, 320px);
   height: auto;
 }
 
 .about-what__title {
   font-family: var(--ca-font-display);
-  font-weight: 700;
-  font-size: 32px;
+  font-weight: 800;
+  font-size: clamp(28px, 3.6vw, 40px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   color: var(--ca-text-bright);
-  letter-spacing: -0.02em;
 }
 
 .about-what__list {
-  margin-top: 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 32px;
+  margin-top: 32px;
 }
 
 .about-cta {
-  padding: 32px var(--ca-gutter) 72px;
+  padding: 48px var(--ca-gutter) 88px;
 }
 
 .about-cta__card {
-  background: linear-gradient(120deg, var(--ca-orange-soft), var(--ca-azure-soft));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 48px;
+  padding: 40px 44px;
   border: 1px solid var(--ca-border-strong);
-  border-radius: 20px;
-  padding: 44px;
-  text-align: center;
+  border-radius: var(--ca-radius-lg);
+  background: var(--ca-surface);
 }
 
 .about-cta__title {
   font-family: var(--ca-font-display);
-  font-weight: 700;
-  font-size: 30px;
+  font-weight: 800;
+  font-size: clamp(24px, 3vw, 32px);
+  letter-spacing: -0.025em;
   color: var(--ca-text-bright);
-  letter-spacing: -0.02em;
 }
 
 .about-cta__text {
-  margin: 14px auto 0;
+  max-width: 36rem;
+  margin-top: 10px;
   font-size: 16px;
   line-height: 1.6;
   color: var(--ca-text-muted);
-  max-width: 540px;
 }
 
 .about-cta__actions {
   display: flex;
+  flex: none;
   gap: 14px;
-  justify-content: center;
-  margin-top: 26px;
   flex-wrap: wrap;
 }
 
@@ -252,7 +238,7 @@ const { data: legalEntity } = useQuery(legalEntityQueries.detail())
   gap: 12px;
   padding: 12px 14px;
   border: 1px solid var(--ca-border-strong);
-  border-radius: 12px;
+  border-radius: var(--ca-radius-md);
   background: var(--ca-surface-2);
 }
 
@@ -262,10 +248,7 @@ const { data: legalEntity } = useQuery(legalEntityQueries.detail())
 }
 
 .join__label {
-  font-family: var(--ca-font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 13.5px;
   color: var(--ca-text-muted);
 }
 
@@ -300,13 +283,27 @@ const { data: legalEntity } = useQuery(legalEntityQueries.detail())
 @media (max-width: 1024px) {
   .about-what__grid {
     grid-template-columns: 1fr;
-    gap: 28px;
+    gap: 32px;
   }
+
   .about-what__brand {
-    min-height: 0;
+    justify-content: flex-start;
   }
-  .about-hero__title {
-    font-size: 36px;
+
+  .about-what__logo {
+    width: min(60%, 220px);
+  }
+}
+
+@media (max-width: 720px) {
+  .about-what__list {
+    grid-template-columns: 1fr;
+  }
+
+  .about-cta__card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 28px 24px;
   }
 }
 </style>

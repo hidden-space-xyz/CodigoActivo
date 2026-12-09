@@ -5,7 +5,7 @@ import { PageHead } from '@/shared/ui/page-head'
 
 <template>
   <div class="not-found">
-    <PageHead :eyebrow="$t('pages.notFound.eyebrow')" :title="$t('pages.notFound.title')">
+    <PageHead :title="$t('pages.notFound.title')">
       <p class="not-found__text">
         {{ $t('pages.notFound.text') }}
       </p>

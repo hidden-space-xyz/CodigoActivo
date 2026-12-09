@@ -166,7 +166,7 @@ const {
 <style scoped>
 .acc-danger {
   border: 1px solid var(--ca-danger);
-  border-radius: 14px;
+  border-radius: var(--ca-radius-md);
   background: var(--ca-danger-soft);
   padding: 20px 22px;
 }

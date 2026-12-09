@@ -83,7 +83,7 @@ const emit = defineEmits<{
   text-align: center;
   background: var(--ca-bg-elevated);
   border: 1px solid var(--ca-border-strong);
-  border-radius: 20px;
+  border-radius: var(--ca-radius-lg);
   padding: 44px 36px;
 }
 
@@ -149,7 +149,7 @@ const emit = defineEmits<{
   text-align: left;
   background: var(--ca-orange-soft);
   border: 1px solid var(--ca-border-strong);
-  border-radius: 12px;
+  border-radius: var(--ca-radius-md);
   padding: 18px;
 }
 

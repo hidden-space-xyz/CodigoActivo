@@ -69,7 +69,7 @@ function print(): void {
   margin-bottom: 14px;
   padding: 0 16px;
   border: 1px solid var(--ca-border-strong);
-  border-radius: 10px;
+  border-radius: var(--ca-radius-sm);
   background: var(--ca-surface);
   color: var(--ca-text);
   font-family: var(--ca-font-display);

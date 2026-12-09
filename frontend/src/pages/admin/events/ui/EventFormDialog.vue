@@ -361,7 +361,7 @@ async function save(): Promise<void> {
   gap: 12px;
   background: var(--ca-surface);
   border: 1px solid var(--ca-border-soft);
-  border-radius: 10px;
+  border-radius: var(--ca-radius-sm);
   padding: 8px 12px;
 }
 

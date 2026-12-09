@@ -366,7 +366,7 @@ const {
 .tf-enroll__qr {
   width: 200px;
   height: 200px;
-  border-radius: 12px;
+  border-radius: var(--ca-radius-md);
   background: var(--ca-paper);
   padding: 6px;
   border: 1px solid var(--ca-border-strong);

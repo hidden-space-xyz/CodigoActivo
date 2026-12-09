@@ -43,14 +43,14 @@ const emit = defineEmits<{
 }
 
 .year-filter__pill {
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   font-weight: 600;
   color: var(--ca-text-muted);
   background: transparent;
   border: 1px solid var(--ca-border-strong-2);
   padding: 8px 16px;
-  border-radius: 999px;
+  border-radius: var(--ca-radius-pill);
   cursor: pointer;
   transition:
     color 0.15s ease,

@@ -131,13 +131,13 @@ defineProps<{
 
 .pending__count {
   flex-shrink: 0;
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 600;
   color: var(--ca-warning-ink);
   background: var(--ca-warning-soft);
   padding: 2px 10px;
-  border-radius: 999px;
+  border-radius: var(--ca-radius-pill);
 }
 
 @media (max-width: 640px) {

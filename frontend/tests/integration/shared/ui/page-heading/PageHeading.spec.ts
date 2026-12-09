@@ -4,13 +4,12 @@ import { renderWithProviders } from '../../../../support/render'
 import { PageHeading } from '@/shared/ui/page-heading'
 
 describe('PageHeading', () => {
-  it('renders the title and the comment-styled description', async () => {
+  it('renders the title and the intro paragraph under it', async () => {
     const { wrapper } = await renderWithProviders(PageHeading, {
       props: { title: 'Resources', description: 'Learning material' },
     })
 
     expect(wrapper.find('h1').text()).toBe('Resources')
-    expect(wrapper.find('.page-heading__comment-mark').attributes('aria-hidden')).toBe('true')
-    expect(wrapper.find('.page-heading__comment').text()).toContain('Learning material')
+    expect(wrapper.find('h1 + p').text()).toBe('Learning material')
   })
 })

@@ -56,9 +56,9 @@ watch(
   aspect-ratio: 16 / 9;
   width: 100%;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--ca-radius-md);
   background: var(--ca-bg-deep);
-  border: 1px solid var(--ca-border);
+  border: 1px solid var(--ca-border-soft);
 }
 
 .list-thumb__img {

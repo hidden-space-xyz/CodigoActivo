@@ -11,10 +11,7 @@ const { form, sent, submit, isSubmitting, isError } = useForgotPassword()
 
 <template>
   <div>
-    <PageHead
-      :eyebrow="$t('pages.forgotPassword.eyebrow')"
-      :title="$t('pages.forgotPassword.title')"
-    >
+    <PageHead form :title="$t('pages.forgotPassword.title')">
       <p class="forgot-head__intro">
         {{ $t('pages.forgotPassword.intro') }}
       </p>
@@ -89,14 +86,14 @@ const { form, sent, submit, isSubmitting, isError } = useForgotPassword()
 }
 
 .forgot-card {
-  max-width: 440px;
+  max-width: 460px;
   margin: 0 auto;
 }
 
 .forgot-form {
   background: var(--ca-bg-elevated);
   border: 1px solid var(--ca-border-strong);
-  border-radius: 18px;
+  border-radius: var(--ca-radius-lg);
   padding: 30px;
   display: flex;
   flex-direction: column;

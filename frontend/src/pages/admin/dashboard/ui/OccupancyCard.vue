@@ -163,7 +163,7 @@ function toggle(id: string): void {
 }
 
 .occupancy__pct {
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   font-weight: 600;
   color: var(--ca-text-bright);
@@ -203,7 +203,7 @@ function toggle(id: string): void {
 }
 
 .occupancy__activity-pct {
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12.5px;
   color: var(--ca-text);
   text-align: right;

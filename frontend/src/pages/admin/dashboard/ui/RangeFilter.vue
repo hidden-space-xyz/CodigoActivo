@@ -131,14 +131,14 @@ function onSelect(value: unknown): void {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--ca-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12.5px;
   font-weight: 600;
   color: var(--ca-text-muted);
   background: transparent;
   border: 1px solid var(--ca-border-strong-2);
   padding: 7px 14px;
-  border-radius: 999px;
+  border-radius: var(--ca-radius-pill);
   cursor: pointer;
   transition:
     color 0.15s ease,

@@ -73,21 +73,25 @@ const bindings = computed(() => {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: 48px;
   font-family: var(--ca-font-display);
-  font-weight: 600;
+  font-weight: 650;
   font-size: 16px;
   line-height: 1;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  padding: 14px 24px;
+  border: 1.5px solid transparent;
+  border-radius: var(--ca-radius-pill);
+  padding: 14px 26px;
   cursor: pointer;
   text-decoration: none;
   transition:
-    transform 0.15s ease,
     background 0.15s ease,
     border-color 0.15s ease,
-    box-shadow 0.15s ease,
     color 0.15s ease;
+}
+
+.base-button:focus-visible {
+  outline: 2px solid var(--ca-orange-ink);
+  outline-offset: 3px;
 }
 
 .base-button--block {
@@ -100,7 +104,6 @@ const bindings = computed(() => {
 }
 .base-button--primary:hover {
   background: var(--ca-orange-strong);
-  transform: translateY(-2px);
 }
 
 .base-button--light {
@@ -112,16 +115,17 @@ const bindings = computed(() => {
 }
 
 .base-button--ghost {
-  color: var(--ca-text);
+  color: var(--ca-text-bright);
   background: transparent;
-  border-color: var(--ca-border-strong);
+  border-color: var(--ca-border-strong-2);
 }
 .base-button--ghost:hover {
-  border-color: var(--ca-border-strong-2);
+  border-color: var(--ca-text-bright);
 }
 
 .base-button--link {
   min-height: var(--ca-tap);
+  border-radius: var(--ca-radius-sm);
   padding: 12px 6px;
   margin: -12px -6px;
   border: none;
@@ -136,21 +140,15 @@ const bindings = computed(() => {
 
 .base-button--back {
   min-height: var(--ca-tap);
-  padding: 0 15px 0 12px;
-  border-color: var(--ca-border);
+  padding: 0 16px 0 12px;
+  border-color: var(--ca-border-strong);
   background: var(--ca-surface);
   color: var(--ca-text-muted);
   font-size: 14px;
-  box-shadow: var(--ca-shadow-sm);
 }
 .base-button--back:hover {
-  border-color: var(--ca-orange);
-  background: var(--ca-orange-soft);
-  color: var(--ca-orange-ink);
-  transform: translateY(-1px);
-}
-.base-button--back:active {
-  transform: translateY(0);
+  border-color: var(--ca-border-strong-2);
+  color: var(--ca-text-bright);
 }
 
 .base-button__back-icon {
@@ -166,10 +164,6 @@ const bindings = computed(() => {
 .base-button--loading {
   opacity: 0.6;
   cursor: not-allowed;
-}
-.base-button--disabled:hover,
-.base-button--loading:hover {
-  transform: none;
 }
 
 .base-button__spinner {

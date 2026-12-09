@@ -56,11 +56,9 @@ describe('KpiCards', () => {
 
     const users = tile(t('pages.admin.dashboard.kpi.users'))
     expect(users.find('.kpi-card__delta--up').text()).toBe('+50%')
-    expect(users.attributes('style')).toContain('--accent: var(--ca-success-ink)')
 
     const members = tile(t('pages.admin.dashboard.kpi.members'))
     expect(members.find('.kpi-card__delta--down').text()).toBe('-50%')
-    expect(members.attributes('style')).toContain('--accent: var(--ca-danger-ink)')
 
     const inscriptions = tile(t('pages.admin.dashboard.kpi.inscriptions'))
     expect(inscriptions.find('.kpi-card__delta--flat').text()).toBe('0%')

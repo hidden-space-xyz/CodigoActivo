@@ -26,7 +26,7 @@ defineProps<{
   height: 100%;
   background: var(--ca-surface);
   border: 1px solid var(--ca-border-soft);
-  border-radius: 16px;
+  border-radius: var(--ca-radius-lg);
   padding: 20px 22px;
 }
 

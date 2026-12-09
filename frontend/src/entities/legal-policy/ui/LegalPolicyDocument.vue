@@ -10,8 +10,6 @@ import { RichTextContent } from '@/shared/ui/rich-text-content'
 import type { LegalPolicy } from '../model/types'
 
 const props = defineProps<{
-  /** Small uppercase kicker shown above the title. */
-  eyebrow: string
   /** Page `<h1>`. */
   title: string
   /** Version in force; `null` while none was published, `undefined` until it loads. */
@@ -40,7 +38,7 @@ const updated = computed(() =>
 </script>
 
 <template>
-  <LegalDocument :eyebrow="eyebrow" :title="title" :updated="updated">
+  <LegalDocument :title="title" :updated="updated">
     <slot />
     <DataState
       :loading="loading"
