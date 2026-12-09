@@ -87,6 +87,30 @@ public sealed class QueryExecutorTests(PostgresDatabaseFixture postgres)
     }
 
     [Fact]
+    public async Task ToPagedAsyncFullLastPageReturnsTotalAndPageSlice()
+    {
+        await SeedUsersAsync("A", "B", "C", "D");
+        await using var db = postgres.CreateContext();
+
+        var result = await sut.ToPagedAsync(OrderedUsers(db), page: 2, pageSize: 2, Ct);
+
+        result.Total.Should().Be(4);
+        result.Items.Select(u => u.FirstName).Should().Equal("C", "D");
+    }
+
+    [Fact]
+    public async Task ToPagedAsyncSinglePartialPageReturnsItsCountAsTotal()
+    {
+        await SeedUsersAsync("A", "B", "C");
+        await using var db = postgres.CreateContext();
+
+        var result = await sut.ToPagedAsync(OrderedUsers(db), page: 1, pageSize: 10, Ct);
+
+        result.Total.Should().Be(3);
+        result.Items.Select(u => u.FirstName).Should().Equal("A", "B", "C");
+    }
+
+    [Fact]
     public async Task ToPagedAsyncPageBeyondLastReturnsEmptySliceWithTotal()
     {
         await SeedUsersAsync("A", "B");

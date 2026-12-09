@@ -13,7 +13,9 @@ namespace CodigoActivo.Composition.Persistence;
 
 /// <summary>
 /// Registers the database: the write and read contexts, the unit of work, the recorder of the data
-/// history and the seeders.
+/// history and the seeders. The read context, which holds no state between requests, is leased
+/// from a pool of instances; the write context is not, because it takes the data history recorder
+/// of its scope.
 /// </summary>
 internal static class PersistenceRegistration
 {
@@ -36,7 +38,7 @@ internal static class PersistenceRegistration
         services.AddDbContext<CodigoActivoDbContext>(options =>
             options.UseWriteDatabase(connectionString)
         );
-        services.AddDbContext<CodigoActivoReadDbContext>(options =>
+        services.AddDbContextPool<CodigoActivoReadDbContext>(options =>
             options.UseReadDatabase(connectionString)
         );
 

@@ -294,13 +294,13 @@ public sealed class CodigoActivoWebAppFactory : WebApplicationFactory<Program>, 
 
     private void UseTestDatabase(IServiceCollection services)
     {
+        string[] contextServices = ["DbContextOptions", "DbContextPool", "DbContextLease"];
         var toRemove = services
             .Where(d =>
                 d.ServiceType == typeof(CodigoActivoDbContext)
                 || d.ServiceType == typeof(CodigoActivoReadDbContext)
-                || (
-                    d.ServiceType.FullName?.Contains("DbContextOptions", StringComparison.Ordinal)
-                    ?? false
+                || contextServices.Any(name =>
+                    d.ServiceType.FullName?.Contains(name, StringComparison.Ordinal) ?? false
                 )
             )
             .ToList();
@@ -312,7 +312,7 @@ public sealed class CodigoActivoWebAppFactory : WebApplicationFactory<Program>, 
         services.AddDbContext<CodigoActivoDbContext>(options =>
             options.UseWriteDatabase(Database.ConnectionString)
         );
-        services.AddDbContext<CodigoActivoReadDbContext>(options =>
+        services.AddDbContextPool<CodigoActivoReadDbContext>(options =>
             options.UseReadDatabase(Database.ConnectionString)
         );
     }

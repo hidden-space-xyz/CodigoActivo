@@ -8,6 +8,12 @@ namespace CodigoActivo.Infrastructure.Database;
 /// </summary>
 public sealed class QueryExecutor : IQueryExecutor
 {
+    /// <summary>
+    /// Loads the page first and counts the query only when the page cannot tell the total: a
+    /// page that holds some items but fewer than <paramref name="pageSize"/> is the last one,
+    /// and an empty first page means there is nothing, so most lists, which fit in one page,
+    /// take one round trip instead of two.
+    /// </summary>
     /// <inheritdoc />
     public async Task<PagedResult<T>> ToPagedAsync<T>(
         IQueryable<T> source,
@@ -16,12 +22,17 @@ public sealed class QueryExecutor : IQueryExecutor
         CancellationToken ct = default
     )
     {
-        var total = await source.CountAsync(ct);
         var skip = (page - 1L) * pageSize;
-        var items =
-            skip >= total
-                ? []
-                : await source.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
+        if (skip > int.MaxValue)
+        {
+            return new PagedResult<T>([], await source.CountAsync(ct), page, pageSize);
+        }
+
+        var items = await source.Skip((int)skip).Take(pageSize).ToListAsync(ct);
+        var total =
+            items.Count < pageSize && (items.Count > 0 || skip is 0)
+                ? (int)skip + items.Count
+                : await source.CountAsync(ct);
         return new PagedResult<T>(items, total, page, pageSize);
     }
 
