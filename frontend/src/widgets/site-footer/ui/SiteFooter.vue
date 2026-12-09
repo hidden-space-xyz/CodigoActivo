@@ -118,8 +118,9 @@ const { data: legalEntity } = useQuery(legalEntityQueries.detail())
 
 <style scoped>
 .footer {
-  background: var(--ca-band);
-  color: var(--ca-band-text);
+  background: var(--ca-bg);
+  border-top: 1px solid var(--ca-border);
+  color: var(--ca-text);
   padding: 56px var(--ca-gutter) 48px;
 }
 
@@ -146,7 +147,6 @@ const { data: legalEntity } = useQuery(legalEntityQueries.detail())
 
 .footer__brand :deep(.brand__word) {
   font-size: 24px;
-  color: var(--ca-band-text);
 }
 
 .footer__tagline {
@@ -154,7 +154,7 @@ const { data: legalEntity } = useQuery(legalEntityQueries.detail())
   margin-top: 16px;
   font-size: 15px;
   line-height: 1.6;
-  color: var(--ca-band-muted);
+  color: var(--ca-text-muted);
 }
 
 .footer__groups {
@@ -167,7 +167,7 @@ const { data: legalEntity } = useQuery(legalEntityQueries.detail())
   margin-bottom: 14px;
   font-size: 14px;
   font-weight: 650;
-  color: var(--ca-band-text);
+  color: var(--ca-text-bright);
 }
 
 .footer__links,
@@ -187,7 +187,7 @@ const { data: legalEntity } = useQuery(legalEntityQueries.detail())
   gap: 10px;
   min-height: 32px;
   border-radius: var(--ca-radius-sm);
-  color: var(--ca-band-muted);
+  color: var(--ca-text-muted);
   text-decoration: none;
   overflow-wrap: anywhere;
   transition: color 0.15s ease;

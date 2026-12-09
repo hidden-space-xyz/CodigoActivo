@@ -8,18 +8,18 @@
   --ca-surface: #ffffff;
   --ca-input-bg: #ffffff;
 
-  --ca-border: rgba(24, 33, 90, 0.11);
-  --ca-border-soft: rgba(24, 33, 90, 0.07);
-  --ca-border-strong: rgba(24, 33, 90, 0.17);
-  --ca-border-strong-2: rgba(24, 33, 90, 0.26);
+  --ca-border: rgba(0, 0, 0, 0.1);
+  --ca-border-soft: rgba(0, 0, 0, 0.065);
+  --ca-border-strong: rgba(0, 0, 0, 0.155);
+  --ca-border-strong-2: rgba(0, 0, 0, 0.23);
 
-  --ca-text-bright: #141c4f;
-  --ca-text: #262d58;
-  --ca-text-muted: #555b7e;
-  --ca-text-dim: #666c8e;
-  --ca-text-faint-2: #777d9c;
-  --ca-text-faint: #8b90ab;
-  --ca-text-ghost: #a6aac0;
+  --ca-text-bright: #171717;
+  --ca-text: #262626;
+  --ca-text-muted: #5d5d5d;
+  --ca-text-dim: #6e6e6e;
+  --ca-text-faint-2: #7e7e7e;
+  --ca-text-faint: #919191;
+  --ca-text-ghost: #ababab;
 
   --ca-navy: #18215a;
 
@@ -58,11 +58,7 @@
   --ca-primary-strong: var(--ca-orange-strong);
   --ca-primary-ink: var(--ca-orange-ink);
   --ca-primary-soft: var(--ca-orange-soft);
-  --ca-on-primary: #141c4f;
-
-  --ca-band: #18215a;
-  --ca-band-text: #eef0fa;
-  --ca-band-muted: #b3b9dc;
+  --ca-on-primary: #171717;
 
   --ca-signature-paper: #ffffff;
   --ca-signature-ink: #1b2a4a;
@@ -90,14 +86,14 @@
   --ca-certificate-ink-border: rgba(143, 89, 0, 0.45);
 
   --ca-glass-bg: rgba(244, 245, 249, 0.9);
-  --ca-grid-line: rgba(24, 33, 90, 0.08);
-  --ca-backdrop-dot: rgba(24, 33, 90, 0.16);
-  --ca-mask: rgba(20, 28, 79, 0.36);
+  --ca-grid-line: rgba(0, 0, 0, 0.07);
+  --ca-backdrop-dot: rgba(0, 0, 0, 0.14);
+  --ca-mask: rgba(0, 0, 0, 0.36);
 
-  --ca-shadow-sm: 0 1px 2px rgba(20, 28, 79, 0.06);
-  --ca-shadow-md: 0 6px 20px rgba(20, 28, 79, 0.08);
-  --ca-shadow-lg: 0 24px 60px rgba(20, 28, 79, 0.18);
-  --ca-shadow-edge: rgba(20, 28, 79, 0.12);
+  --ca-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --ca-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.08);
+  --ca-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.18);
+  --ca-shadow-edge: rgba(0, 0, 0, 0.12);
 
   --ca-radius-sm: 8px;
   --ca-radius-md: 12px;
@@ -171,10 +167,6 @@
   --ca-primary-ink: var(--ca-lime-ink);
   --ca-primary-soft: var(--ca-lime-soft);
   --ca-on-primary: #121110;
-
-  --ca-band: #0b0a09;
-  --ca-band-text: #ecebe7;
-  --ca-band-muted: #a7a39b;
 
   --ca-glass-bg: rgba(18, 17, 16, 0.9);
   --ca-grid-line: rgba(255, 246, 232, 0.08);

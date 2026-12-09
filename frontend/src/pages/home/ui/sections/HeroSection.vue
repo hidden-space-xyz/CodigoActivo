@@ -28,7 +28,10 @@ const session = useSession()
             </g></svg
         ></span>
         <span class="hero__line hero__line--second"
-          >{{ $t('pages.home.hero.titleLine2') }} {{ $t('pages.home.hero.titleHighlight') }}.
+          ><span
+            >{{ $t('pages.home.hero.titleLine2') }}
+            <span class="hero__highlight">{{ $t('pages.home.hero.titleHighlight') }}</span>.</span
+          >
           <svg class="hero__trail" viewBox="0 0 2400 50" aria-hidden="true" focusable="false">
             <g class="hero__streak">
               <line class="hero__dash--navy" x1="5" y1="7" x2="12" y2="7" />
@@ -102,6 +105,10 @@ const session = useSession()
   display: flex;
   align-items: center;
   gap: 0.22em;
+}
+
+.hero__highlight {
+  color: var(--ca-primary);
 }
 
 .hero__trail {
