@@ -232,9 +232,10 @@ then need the same administrator reset.
 
 ### Passwords and credential endpoints
 
-Passwords require 12–128 characters and are hashed with Argon2id, never stored or logged in plaintext. Login
-performs fallback Argon2 work for unknown identifiers to reduce timing differences. A wrong password for an
-existing account also writes its failure count, so it is not timed exactly like an unknown address.
+Passwords require 12–128 characters and are hashed with Argon2id at libsodium's interactive cost (2 passes
+over 64 MiB, through NSec), never stored or logged in plaintext. Login performs fallback Argon2 work for unknown
+identifiers to reduce timing differences. A wrong password for an existing account also writes its failure
+count, so it is not timed exactly like an unknown address.
 
 `PATCH /api/users/{id}/password` changes only the caller's own password and asks for the current one;
 guardians and administrators get `AccessDenied` (403) for any other account, so nobody else can spend that
@@ -277,10 +278,10 @@ two steps that open a blocked data consultation and both unsubscribe endpoints) 
   it never holds a place in that queue.
 - The credential routes that run Argon2 (`[PasswordHashing]`: the login password step, registration, password
   reset and change, and every route that asks for the password again) share a process-wide concurrency limit of
-  4 executing requests and a FIFO queue of 64, which bounds the memory-hard Argon2 work; a queued request holds
-  no Argon2 memory. These routes stay out of the process-wide pool below, so a request holding one of those 4
-  permits never also waits behind the rest of the traffic. The other credential routes never wait behind them
-  (`ApiConventionTests` checks the split).
+  4 executing requests and a FIFO queue of 64, which bounds the memory-hard Argon2 work to 256 MiB; a queued
+  request holds no Argon2 memory. These routes stay out of the process-wide pool below, so a request holding one
+  of those 4 permits never also waits behind the rest of the traffic. The other credential routes never wait
+  behind them (`ApiConventionTests` checks the split).
 
 Normal API traffic uses different limits, sized for about 100 people browsing at once behind one address (a
 classroom, a venue's Wi-Fi, a carrier's CGNAT address), since an active person's SPA sends about 100

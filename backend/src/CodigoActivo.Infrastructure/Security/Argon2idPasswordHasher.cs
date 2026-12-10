@@ -2,13 +2,15 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using CodigoActivo.Application.Abstractions.Security;
-using Konscious.Security.Cryptography;
+using NSec.Cryptography;
 
 namespace CodigoActivo.Infrastructure.Security;
 
 /// <summary>
-/// Hashes and verifies passwords with Argon2id through Konscious, at the fixed cost parameters of
-/// this class. A stored hash with other cost parameters never verifies.
+/// Hashes and verifies passwords with Argon2id through NSec (libsodium), at the fixed cost of
+/// libsodium's interactive limits (<c>crypto_pwhash_argon2id_OPSLIMIT_INTERACTIVE</c> and
+/// <c>crypto_pwhash_argon2id_MEMLIMIT_INTERACTIVE</c>), which NSec does not expose, and the single
+/// lane libsodium supports. A stored hash with other cost parameters never verifies.
 /// </summary>
 public sealed class Argon2idPasswordHasher : IPasswordHasher
 {
@@ -17,9 +19,18 @@ public sealed class Argon2idPasswordHasher : IPasswordHasher
 
     private const int SaltSize = 16;
     private const int HashSize = 32;
-    private const int Iterations = 3;
-    private const int MemoryKiB = 64 * 1024;
-    private const int Parallelism = 4;
+    private const int OpsLimitInteractive = 2;
+    private const int MemLimitInteractiveKiB = 64 * 1024;
+    private const int Parallelism = 1;
+
+    private static readonly Argon2id Algorithm = PasswordBasedKeyDerivationAlgorithm.Argon2id(
+        new Argon2Parameters
+        {
+            DegreeOfParallelism = Parallelism,
+            MemorySize = MemLimitInteractiveKiB,
+            NumberOfPasses = OpsLimitInteractive,
+        }
+    );
 
     private static readonly int EncodedSaltLength = Convert
         .ToBase64String(new byte[SaltSize])
@@ -43,8 +54,8 @@ public sealed class Argon2idPasswordHasher : IPasswordHasher
         return string.Join(
             '$',
             Prefix,
-            Iterations,
-            MemoryKiB,
+            OpsLimitInteractive,
+            MemLimitInteractiveKiB,
             Parallelism,
             Convert.ToBase64String(salt),
             Convert.ToBase64String(hash)
@@ -75,11 +86,11 @@ public sealed class Argon2idPasswordHasher : IPasswordHasher
         }
 
         if (
-            !int.TryParse(parts[1], CultureInfo.InvariantCulture, out var iterations)
+            !int.TryParse(parts[1], CultureInfo.InvariantCulture, out var passes)
             || !int.TryParse(parts[2], CultureInfo.InvariantCulture, out var memoryKiB)
             || !int.TryParse(parts[3], CultureInfo.InvariantCulture, out var parallelism)
-            || iterations != Iterations
-            || memoryKiB != MemoryKiB
+            || passes != OpsLimitInteractive
+            || memoryKiB != MemLimitInteractiveKiB
             || parallelism != Parallelism
             || parts[4].Length != EncodedSaltLength
             || parts[5].Length != EncodedHashLength
@@ -121,14 +132,7 @@ public sealed class Argon2idPasswordHasher : IPasswordHasher
         var passwordBytes = Encoding.UTF8.GetBytes(password);
         try
         {
-            using var argon2 = new Argon2id(passwordBytes)
-            {
-                Salt = salt,
-                DegreeOfParallelism = Parallelism,
-                Iterations = Iterations,
-                MemorySize = MemoryKiB,
-            };
-            return argon2.GetBytes(HashSize);
+            return Algorithm.DeriveBytes(passwordBytes, salt, HashSize);
         }
         finally
         {
