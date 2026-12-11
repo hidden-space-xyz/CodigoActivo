@@ -1,10 +1,10 @@
-<p align="center">
-  <img
-    width="100%"
-    alt="Código Activo"
-    src="https://capsule-render.vercel.app/api?type=waving&height=220&color=0:f9a320,50:ff6b5e,100:2dd4d9&text=C%C3%B3digo%20Activo&fontColor=ffffff&fontSize=52&fontAlign=50&fontAlignY=40&descAlignY=62&animation=fadeIn"
-  />
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hidden-space-xyz/hidden-space-xyz/main/assets/dark/hero-codigoactivo.svg" />
+    <img src="https://raw.githubusercontent.com/hidden-space-xyz/hidden-space-xyz/main/assets/light/hero-codigoactivo.svg" width="100%" alt="Código Activo. Website and platform of a coding nonprofit in León." />
+  </picture>
 </p>
+
 <p align="center">
   <img alt=".NET" src="https://img.shields.io/badge/.NET_10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" />
   <img alt="Vue" src="https://img.shields.io/badge/Vue_3-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white" />
@@ -119,10 +119,9 @@ repository clone. Follow [DEPLOYMENT.md](DEPLOYMENT.md#first-production-start) t
 
 Released under the [GNU General Public License v3.0](LICENSE).
 
-<p align="center">
-  <img
-    width="100%"
-    alt=""
-    src="https://capsule-render.vercel.app/api?type=waving&section=footer&height=140&color=0:2dd4d9,50:ff6b5e,100:f9a320&animation=twinkling"
-  />
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hidden-space-xyz/hidden-space-xyz/main/assets/dark/tide-codigoactivo.svg" />
+    <img src="https://raw.githubusercontent.com/hidden-space-xyz/hidden-space-xyz/main/assets/light/tide-codigoactivo.svg" width="100%" alt="" />
+  </picture>
 </p>
