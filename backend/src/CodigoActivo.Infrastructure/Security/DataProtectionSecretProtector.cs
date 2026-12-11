@@ -8,8 +8,8 @@ using Microsoft.Extensions.Logging;
 namespace CodigoActivo.Infrastructure.Security;
 
 /// <summary>
-/// Protects authenticator secrets with the ASP.NET Core Data Protection key ring, so a copy of the
-/// database alone is not enough to generate valid codes.
+/// Protects authenticator secrets with Data Protection, so a copy of the database alone is not
+/// enough to generate valid codes.
 /// </summary>
 public sealed class DataProtectionSecretProtector : ISecretProtector
 {

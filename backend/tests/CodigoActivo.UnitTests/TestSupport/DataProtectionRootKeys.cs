@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using CodigoActivo.Infrastructure.Security;
+using Microsoft.AspNetCore.DataProtection;
 
 namespace CodigoActivo.UnitTests.TestSupport;
 
@@ -20,5 +21,10 @@ public static class DataProtectionRootKeys
         return DataProtectionRootKey.TryParse(encoded, out var rootKey)
             ? rootKey
             : throw new ArgumentException("The text is not a usable root key.", nameof(encoded));
+    }
+
+    public static IDataProtectionProvider RandomProvider()
+    {
+        return new RootKeyDataProtectionProvider(Random());
     }
 }

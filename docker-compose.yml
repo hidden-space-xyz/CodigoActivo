@@ -86,7 +86,6 @@ services:
     secrets: [postgres_password, data_protection_key, smtp_password]
     volumes:
       - api-files:/app/files
-      - api-dataprotection:/home/app/.aspnet/DataProtection-Keys
       - api-state:/app/state
     networks: [backend, frontend]
     read_only: true
@@ -130,7 +129,6 @@ networks:
 volumes:
   db-data:
   api-files:
-  api-dataprotection:
   api-state:
   logs-db:
 

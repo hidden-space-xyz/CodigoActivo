@@ -84,7 +84,6 @@ services:
     volumes:
       - secrets:/run/secrets:ro
       - api-files:/app/files
-      - api-dataprotection:/home/app/.aspnet/DataProtection-Keys
       - api-state:/app/state
     read_only: true
     tmpfs: [/tmp]
@@ -136,5 +135,4 @@ volumes:
   secrets:
   db-data:
   api-files:
-  api-dataprotection:
   api-state:

@@ -1,14 +1,15 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text;
+using NSec.Cryptography;
 
 namespace CodigoActivo.Infrastructure.Security;
 
 /// <summary>
-/// The <c>DATA_PROTECTION_KEY</c> deployment secret: 32 random bytes from which HKDF-SHA256 derives
-/// every server-side key that must outlive a restart, one independent key per purpose. It is random
-/// at full length, so it needs no stretching; bytes that are all printable, such as an encoded
-/// password, or all equal, such as a placeholder, are refused.
+/// The <c>DATA_PROTECTION_KEY</c> deployment secret: 32 random bytes from which HKDF-SHA256, through
+/// NSec (libsodium), derives every server-side key, one independent key per purpose. It is random at
+/// full length, so it needs no stretching; bytes that are all printable, such as an encoded password,
+/// or all equal, such as a placeholder, are refused.
 /// </summary>
 public sealed class DataProtectionRootKey
 {
@@ -57,21 +58,23 @@ public sealed class DataProtectionRootKey
     }
 
     /// <summary>
-    /// Derives the key of <paramref name="purpose"/> with HKDF-SHA256. Each purpose gets an
-    /// independent key that reveals nothing about the root key or about the other purposes.
+    /// Derives the key of <paramref name="purpose"/> for <paramref name="algorithm"/> with
+    /// HKDF-SHA256. Each purpose gets an independent key that reveals nothing about the root key or
+    /// about the other purposes, and that cannot be exported.
     /// </summary>
     /// <param name="purpose">Label that tells the derived keys apart.</param>
-    /// <param name="length">Length in bytes of the key.</param>
-    /// <returns>The derived key.</returns>
-    public byte[] DeriveKey(string purpose, int length)
+    /// <param name="algorithm">Algorithm the key is for, which sets its length.</param>
+    /// <returns>The derived key, owned by the caller.</returns>
+    public Key DeriveKey(string purpose, Algorithm algorithm)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(purpose);
+        ArgumentNullException.ThrowIfNull(algorithm);
 
-        return HKDF.DeriveKey(
-            HashAlgorithmName.SHA256,
+        return KeyDerivationAlgorithm.HkdfSha256.DeriveKey(
             value,
-            length,
-            info: Encoding.UTF8.GetBytes(purpose)
+            [],
+            Encoding.UTF8.GetBytes(purpose),
+            algorithm
         );
     }
 }

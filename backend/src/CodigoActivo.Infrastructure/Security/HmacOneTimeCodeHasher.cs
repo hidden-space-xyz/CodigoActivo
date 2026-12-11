@@ -1,46 +1,34 @@
-using System.Security.Cryptography;
 using System.Text;
 using CodigoActivo.Application.Abstractions.Security;
+using NSec.Cryptography;
 
 namespace CodigoActivo.Infrastructure.Security;
 
 /// <summary>
-/// Hashes one-time codes with HMAC-SHA256 under a server-side key that is never stored in the
-/// database, and encodes the result in Base64. The key is derived from
-/// <see cref="DataProtectionRootKey"/> with <see cref="KeyPurpose"/>; changing the key only
+/// Hashes one-time codes with HMAC-SHA256 through NSec (libsodium) under a server-side key that is
+/// never stored in the database, and encodes the result in Base64. The key is derived from
+/// <see cref="DataProtectionRootKey"/> with <see cref="KeyPurpose"/>; changing the root key only
 /// invalidates the codes still pending.
 /// </summary>
-public sealed class HmacOneTimeCodeHasher : IOneTimeCodeHasher
+public sealed class HmacOneTimeCodeHasher : IOneTimeCodeHasher, IDisposable
 {
     /// <summary>
-    /// Length in bytes of the key.
-    /// </summary>
-    public const int KeySize = 32;
-
-    /// <summary>
-    /// Label that separates this key from any other key derived from the same secret.
+    /// Label that separates this key from any other key derived from the root key.
     /// </summary>
     public const string KeyPurpose = "CodigoActivo.OneTimeCodes.v1";
 
-    private readonly byte[] key;
+    private static readonly MacAlgorithm Algorithm = MacAlgorithm.HmacSha256;
+
+    private readonly Key key;
 
     /// <summary>
-    /// Initializes the hasher with its key.
+    /// Initializes the hasher with the key derived from <paramref name="rootKey"/>.
     /// </summary>
-    /// <param name="key">Secret key of exactly <see cref="KeySize"/> bytes.</param>
-    /// <exception cref="ArgumentException">The key length is not <see cref="KeySize"/>.</exception>
-    public HmacOneTimeCodeHasher(byte[] key)
+    /// <param name="rootKey">Root key of the deployment.</param>
+    public HmacOneTimeCodeHasher(DataProtectionRootKey rootKey)
     {
-        ArgumentNullException.ThrowIfNull(key);
-        if (key.Length != KeySize)
-        {
-            throw new ArgumentException(
-                $"The one-time code key must be {KeySize} bytes long.",
-                nameof(key)
-            );
-        }
-
-        this.key = key;
+        ArgumentNullException.ThrowIfNull(rootKey);
+        key = rootKey.DeriveKey(KeyPurpose, Algorithm);
     }
 
     /// <summary>
@@ -50,9 +38,7 @@ public sealed class HmacOneTimeCodeHasher : IOneTimeCodeHasher
     /// <returns>The Base64 HMAC-SHA256 of the code.</returns>
     public string Hash(string code)
     {
-        Span<byte> mac = stackalloc byte[HMACSHA256.HashSizeInBytes];
-        Compute(code, mac);
-        return Convert.ToBase64String(mac);
+        return Convert.ToBase64String(Algorithm.Mac(key, Encoding.UTF8.GetBytes(code)));
     }
 
     /// <summary>
@@ -65,22 +51,17 @@ public sealed class HmacOneTimeCodeHasher : IOneTimeCodeHasher
     /// </returns>
     public bool Verify(string code, string hash)
     {
-        Span<byte> expected = stackalloc byte[HMACSHA256.HashSizeInBytes];
-        if (
-            !Convert.TryFromBase64String(hash, expected, out var written)
-            || written != expected.Length
-        )
-        {
-            return false;
-        }
-
-        Span<byte> actual = stackalloc byte[HMACSHA256.HashSizeInBytes];
-        Compute(code, actual);
-        return CryptographicOperations.FixedTimeEquals(actual, expected);
+        Span<byte> mac = stackalloc byte[Algorithm.MacSize];
+        return Convert.TryFromBase64String(hash, mac, out var written)
+            && written == mac.Length
+            && Algorithm.Verify(key, Encoding.UTF8.GetBytes(code), mac);
     }
 
-    private void Compute(string code, Span<byte> destination)
+    /// <summary>
+    /// Releases the derived key.
+    /// </summary>
+    public void Dispose()
     {
-        HMACSHA256.HashData(key, Encoding.UTF8.GetBytes(code), destination);
+        key.Dispose();
     }
 }

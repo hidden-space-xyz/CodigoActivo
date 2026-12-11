@@ -2,7 +2,6 @@ using AwesomeAssertions;
 using CodigoActivo.Application.Abstractions.Email;
 using CodigoActivo.Infrastructure.Communication;
 using CodigoActivo.UnitTests.TestSupport;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Logging.Testing;
@@ -14,7 +13,7 @@ public sealed class EmailOutboxDeliveryWorkerTests
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
-    private readonly EmailOutboxProtector protector = new(new EphemeralDataProtectionProvider());
+    private readonly EmailOutboxProtector protector = new(DataProtectionRootKeys.RandomProvider());
     private readonly EmailOutboxSignal signal = new();
     private readonly RecordingEmailSender transport = new();
     private readonly EmailGuardOptions guard = new();

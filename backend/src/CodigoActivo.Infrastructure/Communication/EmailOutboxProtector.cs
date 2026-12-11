@@ -29,9 +29,9 @@ public sealed record EmailOutboxPayload(
 );
 
 /// <summary>
-/// Protects the text and binary content of stored email with the ASP.NET Core Data Protection key
-/// ring, so a copy of the database alone does not expose the one-time codes, reset links and
-/// attachments of email that has not left yet.
+/// Protects the text and binary content of stored email with Data Protection, so a copy of the
+/// database alone does not expose the one-time codes, reset links and attachments of email that has
+/// not left yet.
 /// </summary>
 public sealed class EmailOutboxProtector
 {
@@ -113,7 +113,7 @@ public sealed class EmailOutboxProtector
     /// <param name="content">Stored content that is read, with its parts loaded.</param>
     /// <returns>The readable subject, bodies, attachments and inline images.</returns>
     /// <exception cref="System.Security.Cryptography.CryptographicException">
-    /// The stored payload cannot be read with the current key ring.
+    /// The stored payload cannot be read with the current <c>DATA_PROTECTION_KEY</c>.
     /// </exception>
     public EmailOutboxPayload Unprotect(EmailOutboxContent content)
     {

@@ -21,9 +21,9 @@ changed, remove what it replaces, and add sections only for new operational fact
 
 ## Non-negotiable rules
 
-- Never implement cryptographic or one-time-password algorithms by hand. Delegate to .NET primitives
-  (`System.Security.Cryptography`, ASP.NET Data Protection) or established packages (NSec for Argon2id and
-  any primitive .NET lacks, TOTP via Otp.NET).
+- Never implement cryptographic or one-time-password algorithms by hand. Delegate to NSec (libsodium) first, to
+  .NET primitives (`System.Security.Cryptography`) only where NSec lacks the primitive or the project does not
+  reference NSec, and TOTP to Otp.NET.
 - Never make a security, abuse or retention value configurable: keep it in code, in its `*Options` class
   registered with `AddFixedOptions`.
 

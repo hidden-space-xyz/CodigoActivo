@@ -2,6 +2,7 @@ using System.Buffers.Text;
 using AwesomeAssertions;
 using CodigoActivo.Domain.Users;
 using CodigoActivo.Infrastructure.Communication;
+using CodigoActivo.UnitTests.TestSupport;
 using Microsoft.AspNetCore.DataProtection;
 using Xunit;
 
@@ -9,7 +10,7 @@ namespace CodigoActivo.UnitTests.Infrastructure.Communication;
 
 public sealed class DataProtectionUnsubscribeTokensTests
 {
-    private readonly EphemeralDataProtectionProvider provider = new();
+    private readonly IDataProtectionProvider provider = DataProtectionRootKeys.RandomProvider();
 
     [Fact]
     public void TryReadIssuedTokenReturnsTheAccountItWasIssuedFor()

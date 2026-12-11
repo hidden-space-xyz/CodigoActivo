@@ -4,7 +4,7 @@ using AwesomeAssertions;
 using CodigoActivo.Application.Abstractions.Email;
 using CodigoActivo.Infrastructure.Communication;
 using CodigoActivo.Infrastructure.Communication.Templates;
-using Microsoft.AspNetCore.DataProtection;
+using CodigoActivo.UnitTests.TestSupport;
 using Xunit;
 
 namespace CodigoActivo.UnitTests.Infrastructure.Communication;
@@ -13,7 +13,7 @@ public sealed class EmailOutboxProtectorTests
 {
     private static readonly DateTimeOffset Now = new(2026, 7, 4, 12, 0, 0, TimeSpan.Zero);
 
-    private readonly EmailOutboxProtector sut = new(new EphemeralDataProtectionProvider());
+    private readonly EmailOutboxProtector sut = new(DataProtectionRootKeys.RandomProvider());
 
     private static EmailBatch Batch()
     {
@@ -91,9 +91,9 @@ public sealed class EmailOutboxProtectorTests
     }
 
     [Fact]
-    public void UnprotectContentOfAnotherKeyRingThrowsCryptographicException()
+    public void UnprotectContentUnderAnotherRootKeyThrowsCryptographicException()
     {
-        var content = new EmailOutboxProtector(new EphemeralDataProtectionProvider()).ToContent(
+        var content = new EmailOutboxProtector(DataProtectionRootKeys.RandomProvider()).ToContent(
             Batch(),
             Now
         );

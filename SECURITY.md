@@ -207,7 +207,7 @@ Each user chooses one second factor from their account:
 - **Authenticator application**: RFC 6238 TOTP (HMAC-SHA1, 6 digits, 30-second steps, one step of clock
   drift) via Otp.NET; the project implements no cryptographic algorithm itself. Enrollment starts with the
   user's password and a current emailed code (`POST /api/me/confirmation-code`), stores the shared secret
-  encrypted with ASP.NET Data Protection, and only activates once the first code is confirmed; an unconfirmed
+  encrypted with Data Protection, and only activates once the first code is confirmed; an unconfirmed
   enrollment expires after 15 minutes. Each accepted time step is remembered so a code cannot be replayed.
   Enrollment URIs and shared keys are only returned to the authenticated owner over HTTPS and never logged.
   Returning to email requires the password and a current code. An account that already uses an authenticator
@@ -227,7 +227,7 @@ An administrator can reset a user's second factor to email (`POST /api/users/{id
 re-entering their own password, which also lifts a second-factor lockout; the user is only notified when the
 reset removed an authenticator. Nobody resets their own: on the caller's id it returns
 `UserSelfTwoFactorResetRequiresVerification` before any password is checked, and the SPA offers no reset on
-the caller's row. Losing the Data Protection keys makes stored authenticator secrets unreadable; affected users
+the caller's row. Changing `DATA_PROTECTION_KEY` makes stored authenticator secrets unreadable; affected users
 then need the same administrator reset.
 
 ### Passwords and credential endpoints
@@ -500,8 +500,8 @@ neither disabled nor configured (`EmailGuardOptions`); they are in-memory and re
 Both automatic and manual email wait in a PostgreSQL outbox until they are
 [delivered](DEPLOYMENT.md#email-delivery). The stored subject, bodies and attachments are protected with
 Data Protection (purpose `CodigoActivo.EmailOutbox.v1`); the recipient's address and name, the unsubscribe
-link, the one-click unsubscribe address, the kind and the attachment names are stored in clear. Recreating the
-Data Protection key ring makes pending rows unreadable: each one is removed and logged on its first delivery
+link, the one-click unsubscribe address, the kind and the attachment names are stored in clear. Changing
+`DATA_PROTECTION_KEY` makes pending rows unreadable: each one is removed and logged on its first delivery
 attempt.
 
 #### Manual email
@@ -573,22 +573,23 @@ sends `Server: nginx` without a version (`server_tokens off`).
 
 ### Data Protection
 
-The API persists ASP.NET Data Protection keys in `api-dataprotection` and protects them the same way in every
-environment. The secret of every key in the ring is stored as an
-`urn:codigoactivo:data-protection:aes-gcm:v1` XML element carrying a random nonce, the authentication tag and
-the ciphertext of `System.Security.Cryptography.AesGcm`. The AES-256-GCM key that encrypts it is derived with
-HKDF-SHA256 from `DATA_PROTECTION_KEY` (`DataProtectionRootKey`), 32 random bytes that never reach the volume
-and need no stretching; the one-time code key comes from the same root key under another purpose label.
+Every server-side key comes from `DATA_PROTECTION_KEY` (`DataProtectionRootKey`), 32 random bytes that need no
+stretching: HKDF-SHA256 through NSec derives one independent, non-exportable key per purpose label, and no key
+is stored anywhere, so the API keeps no key ring, key volume or key file. The one-time code key uses the label
+`CodigoActivo.OneTimeCodes.v1`.
 
-Reading the ring ignores, and logs as `DataProtectionKeysIgnored`, any key whose secret is stored in clear or
-names another decryptor, so whoever can write to the volume without `DATA_PROTECTION_KEY` cannot plant a usable
-key. A start fails when the ring holds an element that `DATA_PROTECTION_KEY` does not decrypt, so a wrong key
-never replaces the ring. There is no rotation procedure: changing `DATA_PROTECTION_KEY` means recreating the
-volume, which invalidates every session, every stored authenticator secret and every pending one-time code or
-link, and leaves the data history unreadable.
+`RootKeyDataProtectionProvider` is the `IDataProtectionProvider` of the whole API and protects with
+XChaCha20-Poly1305 through NSec under the key of `CodigoActivo.DataProtection.v1`. A payload is a random 24-byte
+nonce, long enough to draw at random under a single key, followed by the ciphertext and its 16-byte tag. The
+purposes of the protector, each prefixed with its length, are authenticated as associated data, so a payload
+opens only with the purposes it was protected for. Everything Data Protection protects (session and two-factor
+cookies, antiforgery tokens, authenticator secrets, unsubscribe tokens, the email outbox content and the data
+history) is encrypted this way. The ASP.NET Data Protection key ring is never used: the API replaces its
+provider and removes the hosted service that would load it on start.
 
-Everything Data Protection protects (session and two-factor cookies, antiforgery tokens, authenticator
-secrets, unsubscribe tokens, the email outbox content and the data history) is encrypted with AES-256-GCM.
+A start fails when `DATA_PROTECTION_KEY` is missing or unusable. There is no rotation procedure: changing it
+invalidates every session, every stored authenticator secret, every unsubscribe link already sent and every
+pending one-time code, link or outbox email, and leaves the data history unreadable.
 
 ### Privacy and third parties
 
@@ -746,9 +747,9 @@ itself is the record, and neither does a change of excluded properties alone.
   whoever decided, authored or last updated it; never the signed-in account that changed it nor the one that
   recorded a decision (`NotHistorySubject()`), so an extract about an administrator does not carry every row
   they changed about others. `payload` holds the operation, the actor, the command (`ICommandScope`, set by the
-  audit decorator) and the previous values, encrypted with the Data Protection key ring under
-  `CodigoActivo.DataHistory.v1` and the entry id, so a payload moved to another row does not decrypt. A copy of
-  the database without `DATA_PROTECTION_KEY` and the key ring reveals nothing.
+  audit decorator) and the previous values, encrypted with Data Protection under `CodigoActivo.DataHistory.v1`
+  and the entry id, so a payload moved to another row does not decrypt. A copy of the database without
+  `DATA_PROTECTION_KEY` reveals nothing.
 - **Retention** (`DataHistoryRetentionOptions`): 5 years, the term of the personal actions on the event
   conditions (Civil Code article 1964.2), which also outlasts image and honor claims (LO 1/1982 article 9.5);
   3 years for news consent changes and ratings, when the very serious infringements prescribe (LOPDGDD article

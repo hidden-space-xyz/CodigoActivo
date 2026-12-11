@@ -8,9 +8,9 @@ namespace CodigoActivo.Infrastructure.Diagnostics;
 /// <summary>
 /// Declares the operational events of the infrastructure layer: outbound email trouble, failed
 /// background runs and log table maintenance, failed effects of committed changes, unreadable
-/// authenticator keys and data history entries, data protection keys left out of the key ring and
-/// disposable email domain list refreshes. Templates carry counts, enum values, handler type names
-/// and exceptions, never identifiers, addresses, names or values typed by the client.
+/// authenticator keys and data history entries and disposable email domain list refreshes.
+/// Templates carry counts, enum values, handler type names and exceptions, never identifiers,
+/// addresses, names or values typed by the client.
 /// </summary>
 public static partial class InfrastructureLog
 {
@@ -232,8 +232,8 @@ public static partial class InfrastructureLog
 
     /// <summary>
     /// Records that an entry of the data history could not be read: it could not be decrypted,
-    /// because it was altered or its key is no longer in the Data Protection key ring, or its
-    /// decrypted record is not valid JSON. The entry is still listed, without its content.
+    /// because it was altered or <c>DATA_PROTECTION_KEY</c> changed, or its decrypted record is not
+    /// valid JSON. The entry is still listed, without its content.
     /// </summary>
     /// <param name="logger">Logger used to record operational diagnostics.</param>
     /// <param name="exception">Failure that prevented reading it.</param>
@@ -313,18 +313,6 @@ public static partial class InfrastructureLog
     );
 
     /// <summary>
-    /// Records that keys not encrypted with the data protection root key were left out of the
-    /// Data Protection key ring, which means someone wrote to the key volume.
-    /// </summary>
-    /// <param name="logger">Logger used to record operational diagnostics.</param>
-    /// <param name="count">Keys left out.</param>
-    [LoggerMessage(
-        Level = LogLevel.Warning,
-        Message = "Ignored {Count} data protection keys not encrypted with DATA_PROTECTION_KEY"
-    )]
-    public static partial void DataProtectionKeysIgnored(this ILogger logger, int count);
-
-    /// <summary>
     /// Records that an effect of a committed change failed, so that effect is lost while the
     /// change and the other effects stand.
     /// </summary>
@@ -352,7 +340,7 @@ public static partial class InfrastructureLog
     /// <param name="exception">Failure raised while decrypting the key.</param>
     [LoggerMessage(
         Level = LogLevel.Error,
-        Message = "A stored authenticator key could not be decrypted; the data protection keys may have changed"
+        Message = "A stored authenticator key could not be decrypted; DATA_PROTECTION_KEY may have changed"
     )]
     public static partial void AuthenticatorKeyUnreadable(this ILogger logger, Exception exception);
 }

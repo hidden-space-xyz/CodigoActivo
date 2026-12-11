@@ -11,11 +11,6 @@ namespace CodigoActivo.UnitTests.Composition;
 
 public sealed class TwoFactorWiringTests : IDisposable
 {
-    private readonly string keysDirectory = Path.Join(
-        Path.GetTempPath(),
-        "codigoactivo-keyring-tests",
-        Guid.NewGuid().ToString("N")
-    );
     private readonly string dataProtectionKey = DataProtectionRootKeys.RandomBase64();
     private readonly ServiceProvider provider;
 
@@ -27,10 +22,6 @@ public sealed class TwoFactorWiringTests : IDisposable
     public void Dispose()
     {
         provider.Dispose();
-        if (Directory.Exists(keysDirectory))
-        {
-            Directory.Delete(keysDirectory, recursive: true);
-        }
     }
 
     [Fact]
@@ -73,7 +64,7 @@ public sealed class TwoFactorWiringTests : IDisposable
         act.Should().Throw<InvalidOperationException>().WithMessage("*DATA_PROTECTION_KEY*");
     }
 
-    private ServiceProvider BuildProvider(string key)
+    private static ServiceProvider BuildProvider(string key)
     {
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(
@@ -88,7 +79,6 @@ public sealed class TwoFactorWiringTests : IDisposable
         return new ServiceCollection()
             .AddLogging()
             .AddCodigoActivo(configuration)
-            .AddSingleton(new KeyRingOptions { DirectoryPath = keysDirectory })
             .BuildServiceProvider();
     }
 }

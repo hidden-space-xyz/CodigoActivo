@@ -7,10 +7,9 @@ using Microsoft.AspNetCore.DataProtection;
 namespace CodigoActivo.Infrastructure.Communication;
 
 /// <summary>
-/// Protects the account identifier of an unsubscribe link with the ASP.NET Core Data Protection key
-/// ring, which encrypts and authenticates it, so a link names an account only when the API issued
-/// it. A token never expires while the key that issued it stays in the ring; recreating the ring
-/// invalidates the links already sent.
+/// Protects the account identifier of an unsubscribe link with Data Protection, which encrypts and
+/// authenticates it, so a link names an account only when the API issued it. A token never expires
+/// while <c>DATA_PROTECTION_KEY</c> stays the same; changing it invalidates the links already sent.
 /// </summary>
 public sealed class DataProtectionUnsubscribeTokens : IUnsubscribeTokens
 {

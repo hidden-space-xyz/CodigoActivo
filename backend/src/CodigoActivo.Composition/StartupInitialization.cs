@@ -14,32 +14,21 @@ using Microsoft.Extensions.Options;
 namespace CodigoActivo.Composition;
 
 /// <summary>
-/// Runs the start-up steps from a service scope: the configuration, key ring and deployment mode
-/// checks, schema migrations, log table maintenance, catalog seeding, the initial administrator,
+/// Runs the start-up steps from a service scope: the configuration and deployment mode checks,
+/// schema migrations, log table maintenance, catalog seeding, the initial administrator,
 /// the deployment mode lock and the optional demo data, data history and log history.
 /// </summary>
 public static class StartupInitialization
 {
     /// <summary>
-    /// Checks every setting validated at start, so an unusable value stops the start before any
-    /// other step changes state.
+    /// Checks every setting validated at start, <c>DATA_PROTECTION_KEY</c> included, so an unusable
+    /// value stops the start before any other step changes state.
     /// </summary>
     /// <param name="services">Service provider.</param>
     public static void ValidateConfiguration(this IServiceProvider services)
     {
         services.GetRequiredService<IStartupValidator>().Validate();
-    }
-
-    /// <summary>
-    /// Checks that <c>DATA_PROTECTION_KEY</c> is usable and decrypts every key already in the key
-    /// ring, so a wrong key stops the start before Data Protection replaces the ring with new keys.
-    /// </summary>
-    /// <param name="services">Service provider.</param>
-    public static void VerifyKeyRing(this IServiceProvider services)
-    {
-        services
-            .GetRequiredService<AesGcmKeyRingProtection>()
-            .VerifyKeyRing(services.GetRequiredService<KeyRingOptions>().DirectoryPath);
+        services.GetRequiredService<DataProtectionRootKey>();
     }
 
     /// <summary>

@@ -11,8 +11,8 @@ namespace CodigoActivo.Infrastructure.DataHistory;
 
 /// <summary>
 /// Reads and decrypts the data history for the consultations of the blocked data. An entry that
-/// no longer decrypts, because it was altered or its key left the key ring, is returned without
-/// content and logged, so an extract still tells it existed.
+/// no longer decrypts, because it was altered or <c>DATA_PROTECTION_KEY</c> changed, is returned
+/// without content and logged, so an extract still tells it existed.
 /// </summary>
 /// <param name="context">Database context used for persistence.</param>
 /// <param name="protector">Protector that decrypts the records.</param>

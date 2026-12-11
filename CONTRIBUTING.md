@@ -46,10 +46,6 @@ Development it serves Swagger at `/swagger` and logs to the console as well as t
 database. Mailpit catches every email at <http://localhost:8025>: login codes, verification links and the
 password reset that sets the initial administrator's first password.
 
-As in the container, the API keeps its Data Protection key ring in `/home/app/.aspnet/DataProtection-Keys`
-(`\home\app\.aspnet\DataProtection-Keys` on the current drive on Windows); delete that folder after changing
-`DATA_PROTECTION_KEY`.
-
 ### Frontend
 
 ```bash

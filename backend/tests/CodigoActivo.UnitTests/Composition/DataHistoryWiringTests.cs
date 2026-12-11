@@ -3,7 +3,6 @@ using CodigoActivo.Application.Abstractions.Security;
 using CodigoActivo.Composition;
 using CodigoActivo.Infrastructure.Database.Context;
 using CodigoActivo.Infrastructure.DataHistory;
-using CodigoActivo.Infrastructure.Security;
 using CodigoActivo.UnitTests.TestSupport;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -14,22 +13,8 @@ using Xunit;
 
 namespace CodigoActivo.UnitTests.Composition;
 
-public sealed class DataHistoryWiringTests : IDisposable
+public sealed class DataHistoryWiringTests
 {
-    private readonly string keysDirectory = Path.Join(
-        Path.GetTempPath(),
-        "codigoactivo-keyring-tests",
-        Guid.NewGuid().ToString("N")
-    );
-
-    public void Dispose()
-    {
-        if (Directory.Exists(keysDirectory))
-        {
-            Directory.Delete(keysDirectory, recursive: true);
-        }
-    }
-
     [Fact]
     public async Task AddCodigoActivoAttachesTheScopeRecorderToTheWriteContext()
     {
@@ -46,7 +31,6 @@ public sealed class DataHistoryWiringTests : IDisposable
         await using var provider = new ServiceCollection()
             .AddLogging()
             .AddCodigoActivo(configuration)
-            .AddSingleton(new KeyRingOptions { DirectoryPath = keysDirectory })
             .AddScoped(_ => Substitute.For<ICurrentUser>())
             .BuildServiceProvider();
         await using var scope = provider.CreateAsyncScope();

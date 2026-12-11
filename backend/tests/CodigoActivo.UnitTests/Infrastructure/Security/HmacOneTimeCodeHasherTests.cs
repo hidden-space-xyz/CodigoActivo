@@ -2,18 +2,22 @@ using System.Security.Cryptography;
 using System.Text;
 using AwesomeAssertions;
 using CodigoActivo.Infrastructure.Security;
+using CodigoActivo.UnitTests.TestSupport;
 using Xunit;
 
 namespace CodigoActivo.UnitTests.Infrastructure.Security;
 
-public sealed class HmacOneTimeCodeHasherTests
+public sealed class HmacOneTimeCodeHasherTests : IDisposable
 {
-    private readonly byte[] key = RandomNumberGenerator.GetBytes(HmacOneTimeCodeHasher.KeySize);
-    private readonly HmacOneTimeCodeHasher sut;
+    private const string SequentialRootKey = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=";
 
-    public HmacOneTimeCodeHasherTests()
+    private readonly HmacOneTimeCodeHasher sut = new(
+        DataProtectionRootKeys.FromBase64(SequentialRootKey)
+    );
+
+    public void Dispose()
     {
-        sut = new HmacOneTimeCodeHasher(key);
+        sut.Dispose();
     }
 
     [Fact]
@@ -33,19 +37,23 @@ public sealed class HmacOneTimeCodeHasherTests
     }
 
     [Fact]
-    public void HashAnyCodeProducesTheBase64HmacSha256UnderTheKey()
+    public void HashAnyCodeProducesTheBase64HmacSha256UnderTheKeyDerivedForOneTimeCodes()
     {
+        var key = HKDF.DeriveKey(
+            HashAlgorithmName.SHA256,
+            Convert.FromBase64String(SequentialRootKey),
+            32,
+            info: Encoding.UTF8.GetBytes(HmacOneTimeCodeHasher.KeyPurpose)
+        );
         var expected = HMACSHA256.HashData(key, Encoding.UTF8.GetBytes("a-link-token"));
 
         sut.Hash("a-link-token").Should().Be(Convert.ToBase64String(expected));
     }
 
     [Fact]
-    public void VerifyHashFromAnotherKeyReturnsFalse()
+    public void VerifyHashUnderAnotherRootKeyReturnsFalse()
     {
-        var other = new HmacOneTimeCodeHasher(
-            RandomNumberGenerator.GetBytes(HmacOneTimeCodeHasher.KeySize)
-        );
+        using var other = new HmacOneTimeCodeHasher(DataProtectionRootKeys.Random());
 
         sut.Verify("123456", other.Hash("123456")).Should().BeFalse();
     }
@@ -59,17 +67,5 @@ public sealed class HmacOneTimeCodeHasherTests
     public void VerifyMalformedHashReturnsFalse(string malformed)
     {
         sut.Verify("123456", malformed).Should().BeFalse();
-    }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(16)]
-    [InlineData(31)]
-    [InlineData(33)]
-    public void ConstructorKeyOfWrongLengthThrows(int length)
-    {
-        var act = () => new HmacOneTimeCodeHasher(new byte[length]);
-
-        act.Should().Throw<ArgumentException>();
     }
 }

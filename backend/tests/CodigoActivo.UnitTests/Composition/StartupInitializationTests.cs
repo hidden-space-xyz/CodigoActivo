@@ -2,7 +2,6 @@ using AwesomeAssertions;
 using CodigoActivo.Composition;
 using CodigoActivo.Composition.Accounts;
 using CodigoActivo.Infrastructure.Communication;
-using CodigoActivo.Infrastructure.Security;
 using CodigoActivo.UnitTests.TestSupport;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -62,26 +61,16 @@ public sealed class StartupInitializationTests
         provider.GetRequiredService<SmtpOptions>().Port.Should().Be(65_535);
     }
 
-    [Fact]
-    public void VerifyKeyRingMissingDataProtectionKeyStopsTheStart()
+    [Theory]
+    [InlineData(null)]
+    [InlineData("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")]
+    public void ValidateConfigurationUnusableDataProtectionKeyStopsTheStart(string? key)
     {
-        using var provider = BuildProvider(("DATA_PROTECTION_KEY", null));
+        using var provider = BuildProvider(("DATA_PROTECTION_KEY", key));
 
-        var act = () => provider.VerifyKeyRing();
+        var act = () => provider.ValidateConfiguration();
 
         act.Should().Throw<InvalidOperationException>().WithMessage("*DATA_PROTECTION_KEY*");
-    }
-
-    [Fact]
-    public void VerifyKeyRingUsableKeyAndNoKeyRingIsAccepted()
-    {
-        using var provider = BuildProvider(
-            ("DATA_PROTECTION_KEY", DataProtectionRootKeys.RandomBase64())
-        );
-
-        var act = () => provider.VerifyKeyRing();
-
-        act.Should().NotThrow();
     }
 
     [Theory]
@@ -119,6 +108,7 @@ public sealed class StartupInitializationTests
                     ["SMTP_HOST"] = "smtp.app.test",
                     ["SMTP_FROM_ADDRESS"] = "sender@app.test",
                     ["DEMO_MODE"] = "false",
+                    ["DATA_PROTECTION_KEY"] = DataProtectionRootKeys.RandomBase64(),
                     [setting.Key] = setting.Value,
                 }
             )
@@ -131,16 +121,6 @@ public sealed class StartupInitializationTests
             .AddSingleton<IConfiguration>(configuration)
             .AddSingleton(environment)
             .AddCodigoActivo(configuration)
-            .AddSingleton(
-                new KeyRingOptions
-                {
-                    DirectoryPath = Path.Join(
-                        Path.GetTempPath(),
-                        "codigoactivo-keyring-tests",
-                        Guid.NewGuid().ToString("N")
-                    ),
-                }
-            )
             .BuildServiceProvider();
     }
 }

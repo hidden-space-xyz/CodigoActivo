@@ -7,7 +7,6 @@ using CodigoActivo.Domain.Common;
 using CodigoActivo.Domain.Users;
 using CodigoActivo.Infrastructure.Communication;
 using CodigoActivo.UnitTests.TestSupport;
-using Microsoft.AspNetCore.DataProtection;
 using NSubstitute;
 using Xunit;
 
@@ -16,7 +15,7 @@ namespace CodigoActivo.UnitTests.Application.Emails.Commands;
 public sealed class UnsubscribeCommandHandlerTests
 {
     private readonly DataProtectionUnsubscribeTokens tokens = new(
-        new EphemeralDataProtectionProvider()
+        DataProtectionRootKeys.RandomProvider()
     );
 
     private readonly IUserRepository users = Substitute.For<IUserRepository>();

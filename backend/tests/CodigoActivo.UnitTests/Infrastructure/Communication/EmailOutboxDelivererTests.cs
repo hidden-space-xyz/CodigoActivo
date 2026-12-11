@@ -14,7 +14,7 @@ public sealed class EmailOutboxDelivererTests
 {
     private static readonly DateTimeOffset Now = new(2026, 7, 4, 12, 0, 0, TimeSpan.Zero);
 
-    private readonly EmailOutboxProtector protector = new(new EphemeralDataProtectionProvider());
+    private readonly EmailOutboxProtector protector = new(DataProtectionRootKeys.RandomProvider());
     private readonly RecordingEmailSender transport = new();
     private readonly TestClock clock = new() { UtcNow = Now };
     private readonly EmailQueueOptions options = new();
@@ -338,7 +338,7 @@ public sealed class EmailOutboxDelivererTests
     public async Task DeliverDueAsyncUnreadableSharedContentDropsEveryRecipientWithoutSending()
     {
         var store = new FakeEmailOutboxStore(
-            new EmailOutboxProtector(new EphemeralDataProtectionProvider())
+            new EmailOutboxProtector(DataProtectionRootKeys.RandomProvider())
         )
         {
             EnqueuedAt = Now,
@@ -799,7 +799,7 @@ public sealed class EmailOutboxDelivererTests
 
     private sealed class CountingDataProtectionProvider : IDataProtectionProvider
     {
-        private readonly EphemeralDataProtectionProvider inner = new();
+        private readonly IDataProtectionProvider inner = DataProtectionRootKeys.RandomProvider();
         private int unprotections;
 
         public int Unprotections => Volatile.Read(ref unprotections);

@@ -9,7 +9,7 @@ using CodigoActivo.Application.Legal;
 using CodigoActivo.Domain.Users;
 using CodigoActivo.Infrastructure.Communication;
 using CodigoActivo.Infrastructure.Communication.Templates;
-using Microsoft.AspNetCore.DataProtection;
+using CodigoActivo.UnitTests.TestSupport;
 using Xunit;
 
 namespace CodigoActivo.UnitTests.Infrastructure.Communication.Templates;
@@ -29,7 +29,7 @@ public sealed class ManualEmailComposerTests
     private const string Contact = "contacto@asociacion.test";
 
     private readonly DataProtectionUnsubscribeTokens tokens = new(
-        new EphemeralDataProtectionProvider()
+        DataProtectionRootKeys.RandomProvider()
     );
 
     private readonly ManualEmailComposer sut;

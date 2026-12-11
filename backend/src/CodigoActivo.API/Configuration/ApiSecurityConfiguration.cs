@@ -7,6 +7,7 @@ using CodigoActivo.Application.Accounts.Sessions;
 using CodigoActivo.Application.Common.Messaging;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 
 namespace CodigoActivo.API.Configuration;
 
@@ -17,6 +18,21 @@ internal static class ApiSecurityConfiguration
         AddAntiforgery(builder);
         AddAuthentication(builder);
         AddAuthorization(builder.Services);
+        RemoveKeyRingLoader(builder.Services);
+    }
+
+    private static void RemoveKeyRingLoader(IServiceCollection services)
+    {
+        foreach (var loader in services.Where(IsKeyRingLoader).ToList())
+        {
+            services.Remove(loader);
+        }
+    }
+
+    private static bool IsKeyRingLoader(ServiceDescriptor descriptor)
+    {
+        return descriptor.ServiceType == typeof(IHostedService)
+            && descriptor.ImplementationType?.Assembly == typeof(DataProtectionOptions).Assembly;
     }
 
     private static void AddAntiforgery(WebApplicationBuilder builder)

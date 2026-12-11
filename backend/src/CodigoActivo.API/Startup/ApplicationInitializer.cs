@@ -12,7 +12,6 @@ internal static class ApplicationInitializer
         await using var scope = app.Services.CreateAsyncScope();
         var services = scope.ServiceProvider;
         services.ValidateConfiguration();
-        services.VerifyKeyRing();
         services.CheckDeploymentMode();
 
         await services.MigrateDatabaseAsync(cancellationToken);

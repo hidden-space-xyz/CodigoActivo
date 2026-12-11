@@ -1,7 +1,6 @@
 using AwesomeAssertions;
 using CodigoActivo.Infrastructure.Security;
 using CodigoActivo.UnitTests.TestSupport;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Logging.Testing;
@@ -16,7 +15,7 @@ public sealed class DataProtectionSecretProtectorTests
     )
     {
         return new DataProtectionSecretProtector(
-            new EphemeralDataProtectionProvider(),
+            DataProtectionRootKeys.RandomProvider(),
             logger ?? NullLogger<DataProtectionSecretProtector>.Instance
         );
     }
@@ -34,7 +33,7 @@ public sealed class DataProtectionSecretProtectorTests
     }
 
     [Fact]
-    public void TryUnprotectValueFromAnotherKeyRingReportsItUnreadableAndLogsIt()
+    public void TryUnprotectValueUnderAnotherRootKeyReportsItUnreadableAndLogsIt()
     {
         var logger = new FakeLogger<DataProtectionSecretProtector>();
         var protectedValue = NewProtector().Protect("JBSWY3DPEHPK3PXP");

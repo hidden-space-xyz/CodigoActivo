@@ -2,9 +2,9 @@ namespace CodigoActivo.Infrastructure.DataHistory;
 
 /// <summary>
 /// Previous state of a row of a historized entity that a save changed or deleted, encrypted with
-/// the Data Protection key ring. Only what the retention purge and the search need stays readable:
-/// when it happened, which entity it was and the accounts it concerns. Entries are only ever
-/// added; the retention purge is the only thing that removes them.
+/// Data Protection. Only what the retention purge and the search need stays readable: when it
+/// happened, which entity it was and the accounts it concerns. Entries are only ever added; the
+/// retention purge is the only thing that removes them.
 /// </summary>
 public sealed class DataHistoryEntry
 {

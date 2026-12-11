@@ -22,13 +22,12 @@ expects the [external proxy](#tls-and-proxy-boundary) that terminates TLS in fro
 (shared by `web` and `api`) and internal-only `backend` (shared by `api` and `db`), both with IPv6 disabled.
 The application accepts IPv4 clients only.
 
-| Volume               | Contents                                                                        |
-| -------------------- | ------------------------------------------------------------------------------- |
-| `db-data`            | PostgreSQL data, including the API's diagnostic and audit logs and queued email |
-| `api-files`          | Uploaded images, re-encoded as two WebP variants each                           |
-| `api-dataprotection` | ASP.NET Data Protection keys, encrypted with `DATA_PROTECTION_KEY`              |
-| `api-state`          | The immutable demo/normal deployment-mode choice                                |
-| `logs-db`            | PostgreSQL log files, one per weekday                                           |
+| Volume      | Contents                                                                        |
+| ----------- | ------------------------------------------------------------------------------- |
+| `db-data`   | PostgreSQL data, including the API's diagnostic and audit logs and queued email |
+| `api-files` | Uploaded images, re-encoded as two WebP variants each                           |
+| `api-state` | The immutable demo/normal deployment-mode choice                                |
+| `logs-db`   | PostgreSQL log files, one per weekday                                           |
 
 Neither `.env.example` nor Compose defines `PGDATA`; PostgreSQL uses the default data directory inside the
 volume mounted at `/var/lib/postgresql`.
@@ -96,8 +95,8 @@ everything else the API logs is on the «Diagnóstico» page. The last command s
 Every login is completed with a one-time code, emailed unless the user enrolled an authenticator app, so
 startup fails in every environment when `SMTP_HOST` or `SMTP_FROM_ADDRESS` is missing or `SMTP_PORT` is outside
 1–65535. It also fails in every environment when `DATA_PROTECTION_KEY` is not 32 random bytes in Base64 (it is
-refused when every byte is printable, as in an encoded password, or when all bytes are equal) or does not
-decrypt a key already in the key ring. Production startup (`ProductionConfiguration`) also fails when:
+refused when every byte is printable, as in an encoded password, or when all bytes are equal). Production
+startup (`ProductionConfiguration`) also fails when:
 
 - `POSTGRES_PASSWORD` has fewer than 16 characters;
 - `APP_BASE_URL` is not a clean HTTPS origin on a public DNS name (IP addresses, localhost and reserved
@@ -186,7 +185,7 @@ name.
 | File                          | Meaning                                                                                                        |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `secrets/postgres_password`   | Database password, read by PostgreSQL on its first initialization and by the API; 16+ characters in Production |
-| `secrets/data_protection_key` | 32 random bytes in Base64; encrypts the key ring and derives the one-time code key; not rotatable              |
+| `secrets/data_protection_key` | 32 random bytes in Base64; every encryption key and the one-time code key derive from it; not rotatable        |
 | `secrets/smtp_password`       | SMTP password; empty when the server needs no login                                                            |
 
 All three files must exist. A single trailing newline is ignored, but a carriage return is not: PostgreSQL
@@ -279,8 +278,8 @@ docker compose up -d
 ```
 
 > [!CAUTION]
-> `docker compose down -v` permanently deletes the database, uploads, Data Protection keys and mode lock. Use
-> it only for a deliberately disposable environment.
+> `docker compose down -v` permanently deletes the database, uploads and mode lock. Use it only for a
+> deliberately disposable environment.
 
 ## Email delivery
 
@@ -307,9 +306,9 @@ messages and manual email are also paced per recipient with the per-address budg
 an attempt.
 
 A recipient whose address or mailbox is refused for good (5xx with enhanced status 5.1 or 5.2), a message too
-large or content the key ring cannot read is removed and logged. A failure that may pass is retried after 1, 5
-and 30 minutes and then every hour: a recipient the server defers (4xx) or refuses for another reason (a
-relay's policy or quota), or any other reply to the message.
+large or content that `DATA_PROTECTION_KEY` cannot decrypt is removed and logged. A failure that may pass is
+retried after 1, 5 and 30 minutes and then every hour: a recipient the server defers (4xx) or refuses for
+another reason (a relay's policy or quota), or any other reply to the message.
 
 An unreachable server, a refused login or sender, a `421`, or three different messages in a row failing for an
 unknown cause (copies of one mailing count once) pause the whole delivery for 1, 2, 5, 10 and then 30 minutes,
@@ -370,8 +369,7 @@ Inside the repository, `docker compose up --build` merges `docker-compose.overri
 - fixes `APP_BASE_URL`, `APP_TIMEZONE`, `DEMO_MODE=true` and every `LEGAL_*` value, so `.env` only needs
   `BOOTSTRAP_ADMIN_EMAIL`;
 - exposes PostgreSQL on port `5432` and makes the backend network non-internal;
-- disables the API read-only root filesystem in favor of debugger-oriented privileges, including
-  `DAC_OVERRIDE` so the root SDK container of Visual Studio's fast mode can reach the key ring in `/home/app`.
+- disables the API read-only root filesystem in favor of debugger-oriented privileges.
 
 The overlay publishes those ports on `127.0.0.1` only, since the Mailpit inbox shows every login code and
 reset link; `web` keeps the base mapping on all IPv4 interfaces. Visual Studio uses the same Compose project

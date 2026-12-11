@@ -60,18 +60,8 @@ internal static class PlatformRegistration
                 $"{DataProtectionRootKey.Size} random bytes encoded in Base64"
             )
         );
-        services.AddFixedOptions<KeyRingOptions>();
-        services
-            .AddDataProtection()
-            .SetApplicationName("CodigoActivo")
-            .ProtectPayloadsWithAesGcm()
-            .ProtectKeysWithRootKey();
-
+        services.AddSingleton<IDataProtectionProvider, RootKeyDataProtectionProvider>();
         services.AddSingleton<ISecretProtector, DataProtectionSecretProtector>();
-        services.AddSingleton<IOneTimeCodeHasher>(provider => new HmacOneTimeCodeHasher(
-            provider
-                .GetRequiredService<DataProtectionRootKey>()
-                .DeriveKey(HmacOneTimeCodeHasher.KeyPurpose, HmacOneTimeCodeHasher.KeySize)
-        ));
+        services.AddSingleton<IOneTimeCodeHasher, HmacOneTimeCodeHasher>();
     }
 }

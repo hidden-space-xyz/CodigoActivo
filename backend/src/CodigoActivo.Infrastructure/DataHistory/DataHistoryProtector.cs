@@ -5,9 +5,9 @@ using Microsoft.AspNetCore.DataProtection;
 namespace CodigoActivo.Infrastructure.DataHistory;
 
 /// <summary>
-/// Encrypts and decrypts the records of the data history with the ASP.NET Core Data Protection key
-/// ring, so a copy of the database alone reveals nothing of them. Each record is bound to the
-/// identifier of its entry: a payload moved to another entry no longer decrypts.
+/// Encrypts and decrypts the records of the data history with Data Protection, so a copy of the
+/// database alone reveals nothing of them. Each record is bound to the identifier of its entry: a
+/// payload moved to another entry no longer decrypts.
 /// </summary>
 public sealed class DataHistoryProtector
 {
@@ -51,7 +51,7 @@ public sealed class DataHistoryProtector
     /// <param name="payload">Stored payload.</param>
     /// <returns>The record; its values come back as JSON elements.</returns>
     /// <exception cref="System.Security.Cryptography.CryptographicException">
-    /// The payload was altered, belongs to another entry or its key is no longer in the key ring.
+    /// The payload was altered, belongs to another entry or <c>DATA_PROTECTION_KEY</c> changed.
     /// </exception>
     /// <exception cref="JsonException">
     /// The decrypted record is not valid JSON or is empty.

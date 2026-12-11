@@ -40,7 +40,6 @@ public sealed class CodigoActivoWebAppFactory : WebApplicationFactory<Program>, 
 
     private readonly string fileStorageRoot = CreateFileStorageRoot();
     private readonly string deploymentModeFile = CreateDeploymentModeFilePath();
-    private readonly string keyRingDirectory = CreateKeyRingDirectoryPath();
     private readonly string dataProtectionKey = Convert.ToBase64String(
         RandomNumberGenerator.GetBytes(DataProtectionRootKey.Size)
     );
@@ -194,9 +193,6 @@ public sealed class CodigoActivoWebAppFactory : WebApplicationFactory<Program>, 
 
             services.RemoveAll<FileStorageOptions>();
             services.AddSingleton(new FileStorageOptions { RootPath = fileStorageRoot });
-
-            services.RemoveAll<KeyRingOptions>();
-            services.AddSingleton(new KeyRingOptions { DirectoryPath = keyRingDirectory });
         });
     }
 
@@ -388,7 +384,6 @@ public sealed class CodigoActivoWebAppFactory : WebApplicationFactory<Program>, 
         await base.DisposeAsync();
         await Database.DisposeAsync();
         TryDeleteDirectory(fileStorageRoot);
-        TryDeleteDirectory(keyRingDirectory);
         var deploymentStateRoot = Path.GetDirectoryName(deploymentModeFile);
         if (deploymentStateRoot is not null)
         {
@@ -405,11 +400,6 @@ public sealed class CodigoActivoWebAppFactory : WebApplicationFactory<Program>, 
         );
         Directory.CreateDirectory(root);
         return root;
-    }
-
-    private static string CreateKeyRingDirectoryPath()
-    {
-        return Path.Join(Path.GetTempPath(), "codigoactivo-tests", Guid.NewGuid().ToString("N"));
     }
 
     private static string CreateDeploymentModeFilePath()

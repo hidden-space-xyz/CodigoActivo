@@ -38,7 +38,6 @@ COPY --from=publish --chown=1654:1654 /app/publish ./
 COPY --from=publish /app/healthcheck /healthcheck
 COPY --from=publish --chown=1654:1654 /app/writable /app/files
 COPY --from=publish --chown=1654:1654 /app/writable /app/state
-COPY --from=publish --chown=1654:1654 /app/writable /home/app/.aspnet/DataProtection-Keys
 USER 1654
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
     CMD ["dotnet", "/healthcheck/healthcheck.dll", "http://127.0.0.1:8080/api/auth/csrf", "X-Forwarded-Proto: https"]

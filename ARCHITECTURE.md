@@ -48,13 +48,13 @@ transactional outbox for events or event sourcing.
 
 ### Project dependencies
 
-| Project                       | Responsibility                                                                                                                                                                                                                                                                                                                                                          | Direct project dependencies         |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `CodigoActivo.Domain`         | Aggregates, typed identifiers, value objects, domain events and policies, repository ports, `Result`, `Error` and `DomainErrorCode`                                                                                                                                                                                                                                     | None                                |
-| `CodigoActivo.Application`    | Use cases with their validated messages, response contracts, the read model, the use case decorators and the ports they need                                                                                                                                                                                                                                            | Domain                              |
-| `CodigoActivo.Infrastructure` | EF Core write and read contexts, repositories, the unit of work and event publisher, the caching decorator, the encrypted data history, file storage and image re-encoding (NetVips), Argon2id, HMAC-SHA256 one-time code hashing, TOTP (Otp.NET), the encrypted Data Protection key ring, SMTP, email templates, the clock and the log tables with their Serilog sinks | Domain, Application                 |
-| `CodigoActivo.Composition`    | The composition root: registrations by feature, strict configuration-to-options mapping checked on start, Data Protection and database initialization                                                                                                                                                                                                                   | Domain, Application, Infrastructure |
-| `CodigoActivo.API`            | HTTP controllers and request contracts by feature, the wire `ErrorCode`, middleware, claims and cookies, rate and concurrency limits, output caching, OpenAPI, SEO documents and startup                                                                                                                                                                                | Composition                         |
+| Project                       | Responsibility                                                                                                                                                                                                                                                                                                                                                                | Direct project dependencies         |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `CodigoActivo.Domain`         | Aggregates, typed identifiers, value objects, domain events and policies, repository ports, `Result`, `Error` and `DomainErrorCode`                                                                                                                                                                                                                                           | None                                |
+| `CodigoActivo.Application`    | Use cases with their validated messages, response contracts, the read model, the use case decorators and the ports they need                                                                                                                                                                                                                                                  | Domain                              |
+| `CodigoActivo.Infrastructure` | EF Core write and read contexts, repositories, the unit of work and event publisher, the caching decorator, the encrypted data history, file storage and image re-encoding (NetVips), Argon2id, HMAC-SHA256 one-time code hashing and XChaCha20-Poly1305 Data Protection (NSec), TOTP (Otp.NET), SMTP, email templates, the clock and the log tables with their Serilog sinks | Domain, Application                 |
+| `CodigoActivo.Composition`    | The composition root: registrations by feature, strict configuration-to-options mapping checked on start, Data Protection and database initialization                                                                                                                                                                                                                         | Domain, Application, Infrastructure |
+| `CodigoActivo.API`            | HTTP controllers and request contracts by feature, the wire `ErrorCode`, middleware, claims and cookies, rate and concurrency limits, output caching, OpenAPI, SEO documents and startup                                                                                                                                                                                      | Composition                         |
 
 The `ProjectReference` graph is the source of truth for these boundaries.
 `backend/tests/CodigoActivo.ArchitectureTests` enforces the layer and feature dependencies (the API reaches
@@ -393,16 +393,16 @@ classes, registered with `AddFixedOptions` so no setting reaches them (tests rep
 association's public identity is `Organization` (Domain) and `shared/config/organization.ts` (frontend).
 User-facing text is in the frontend i18n resources and, for the backend, in
 `Application/Common/Localization/AppStrings.resx`; logs and seeded content are not localization resources.
-Data Protection is registered in the composition root once, with the keys protected at rest in every
-environment.
+Data Protection is registered in the composition root once, with every key derived from `DATA_PROTECTION_KEY`
+and none stored.
 
-Startup (`ApplicationInitializer`) validates the configuration, verifies that `DATA_PROTECTION_KEY` decrypts
-the key ring and refuses a demo mode other than the locked one before it writes anything. It then applies
-migrations, prepares the log partitions, seeds catalogs and, when the user table is empty, creates the initial
-administrator (`InitialAdministrator.Id`, the first privacy officer); it refuses a database that has users but
-not that account. Only then does it lock the selected demo mode and, when enabled, add demo data, a replayed
-data history and an invented log history. [DEPLOYMENT.md](DEPLOYMENT.md#first-production-start) describes the
-same sequence for operators.
+Startup (`ApplicationInitializer`) validates the configuration, `DATA_PROTECTION_KEY` included, and refuses a
+demo mode other than the locked one before it writes anything. It then applies migrations, prepares the log
+partitions, seeds catalogs and, when the user table is empty, creates the initial administrator
+(`InitialAdministrator.Id`, the first privacy officer); it refuses a database that has users but not that
+account. Only then does it lock the selected demo mode and, when enabled, add demo data, a replayed data history
+and an invented log history. [DEPLOYMENT.md](DEPLOYMENT.md#first-production-start) describes the same sequence
+for operators.
 
 ### Email boundaries
 
