@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM mcr.microsoft.com/playwright:v1.65.2-noble
+FROM mcr.microsoft.com/playwright:v1.66.0-noble
 WORKDIR /repo/tests/e2e
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund --ignore-scripts
