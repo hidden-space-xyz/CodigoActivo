@@ -34,6 +34,12 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
 };
 
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export type getApiPartnersResponse200 = {
   data: PartnerResponsePagedResult
   status: 200
@@ -98,9 +104,7 @@ export const postApiPartners = async (createPartnerRequest?: CreatePartnerReques
   return httpClient<postApiPartnersResponse>(getPostApiPartnersUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createPartnerRequest)
+    ...jsonRequestOptions('POST', createPartnerRequest, options?.headers)
   }
 );}
 
@@ -163,9 +167,7 @@ export const putApiPartnersPartnerId = async (partnerId: string,
   return httpClient<putApiPartnersPartnerIdResponse>(getPutApiPartnersPartnerIdUrl(partnerId),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updatePartnerRequest)
+    ...jsonRequestOptions('PUT', updatePartnerRequest, options?.headers)
   }
 );}
 

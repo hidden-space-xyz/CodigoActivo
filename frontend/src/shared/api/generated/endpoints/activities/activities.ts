@@ -45,6 +45,12 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
 };
 
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export type getApiActivitiesResponse200 = {
   data: ActivityResponsePagedResult
   status: 200
@@ -142,9 +148,7 @@ export const putApiActivitiesActivityId = async (activityId: string,
   return httpClient<putApiActivitiesActivityIdResponse>(getPutApiActivitiesActivityIdUrl(activityId),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateActivityRequest)
+    ...jsonRequestOptions('PUT', updateActivityRequest, options?.headers)
   }
 );}
 
@@ -401,9 +405,7 @@ export const postApiActivitiesEventId = async (eventId: string,
   return httpClient<postApiActivitiesEventIdResponse>(getPostApiActivitiesEventIdUrl(eventId),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createActivityRequest)
+    ...jsonRequestOptions('POST', createActivityRequest, options?.headers)
   }
 );}
 
@@ -436,9 +438,7 @@ export const patchApiActivitiesActivityIdUserIdAssign = async (activityId: strin
   return httpClient<patchApiActivitiesActivityIdUserIdAssignResponse>(getPatchApiActivitiesActivityIdUserIdAssignUrl(activityId,userId),
   {
     ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(assignRequest)
+    ...jsonRequestOptions('PATCH', assignRequest, options?.headers)
   }
 );}
 
@@ -469,9 +469,7 @@ export const postApiActivitiesActivityIdAssignHousehold = async (activityId: str
   return httpClient<postApiActivitiesActivityIdAssignHouseholdResponse>(getPostApiActivitiesActivityIdAssignHouseholdUrl(activityId),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(assignHouseholdRequest)
+    ...jsonRequestOptions('POST', assignHouseholdRequest, options?.headers)
   }
 );}
 
@@ -538,9 +536,7 @@ export const patchApiActivitiesActivityIdUserIdChangeStatus = async (activityId:
   return httpClient<patchApiActivitiesActivityIdUserIdChangeStatusResponse>(getPatchApiActivitiesActivityIdUserIdChangeStatusUrl(activityId,userId),
   {
     ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(changeAssignmentStatusRequest)
+    ...jsonRequestOptions('PATCH', changeAssignmentStatusRequest, options?.headers)
   }
 );}
 
@@ -573,9 +569,7 @@ export const patchApiActivitiesActivityIdUserIdChangeRole = async (activityId: s
   return httpClient<patchApiActivitiesActivityIdUserIdChangeRoleResponse>(getPatchApiActivitiesActivityIdUserIdChangeRoleUrl(activityId,userId),
   {
     ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(changeAssignmentRoleRequest)
+    ...jsonRequestOptions('PATCH', changeAssignmentRoleRequest, options?.headers)
   }
 );}
 

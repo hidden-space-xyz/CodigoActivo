@@ -37,6 +37,12 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
 };
 
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export type getApiMeEventHistoryResponse200 = {
   data: EventHistoryResponse[]
   status: 200
@@ -197,9 +203,7 @@ export const postApiMeDeletion = async (deleteAccountRequest?: DeleteAccountRequ
   return httpClient<postApiMeDeletionResponse>(getPostApiMeDeletionUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(deleteAccountRequest)
+    ...jsonRequestOptions('POST', deleteAccountRequest, options?.headers)
   }
 );}
 
@@ -261,9 +265,7 @@ export const postApiMeConfirmationCode = async (confirmationCodeRequest?: Confir
   return httpClient<postApiMeConfirmationCodeResponse>(getPostApiMeConfirmationCodeUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(confirmationCodeRequest)
+    ...jsonRequestOptions('POST', confirmationCodeRequest, options?.headers)
   }
 );}
 

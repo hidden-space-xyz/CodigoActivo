@@ -34,6 +34,12 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
 };
 
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export type getApiNewsResponse200 = {
   data: NewsListItemResponsePagedResult
   status: 200
@@ -98,9 +104,7 @@ export const postApiNews = async (createNewsItemRequest?: CreateNewsItemRequest,
   return httpClient<postApiNewsResponse>(getPostApiNewsUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createNewsItemRequest)
+    ...jsonRequestOptions('POST', createNewsItemRequest, options?.headers)
   }
 );}
 
@@ -195,9 +199,7 @@ export const putApiNewsNewsItemId = async (newsItemId: string,
   return httpClient<putApiNewsNewsItemIdResponse>(getPutApiNewsNewsItemIdUrl(newsItemId),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateNewsItemRequest)
+    ...jsonRequestOptions('PUT', updateNewsItemRequest, options?.headers)
   }
 );}
 

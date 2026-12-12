@@ -37,6 +37,12 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
 };
 
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export type getApiInventoryCategoriesResponse200 = {
   data: InventoryCategorySummaryResponsePagedResult
   status: 200
@@ -101,9 +107,7 @@ export const postApiInventoryCategories = async (createInventoryCategoryRequest?
   return httpClient<postApiInventoryCategoriesResponse>(getPostApiInventoryCategoriesUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createInventoryCategoryRequest)
+    ...jsonRequestOptions('POST', createInventoryCategoryRequest, options?.headers)
   }
 );}
 
@@ -166,9 +170,7 @@ export const putApiInventoryCategoriesCategoryId = async (categoryId: string,
   return httpClient<putApiInventoryCategoriesCategoryIdResponse>(getPutApiInventoryCategoriesCategoryIdUrl(categoryId),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateInventoryCategoryRequest)
+    ...jsonRequestOptions('PUT', updateInventoryCategoryRequest, options?.headers)
   }
 );}
 
@@ -263,9 +265,7 @@ export const postApiInventoryCategoriesCategoryIdEntries = async (categoryId: st
   return httpClient<postApiInventoryCategoriesCategoryIdEntriesResponse>(getPostApiInventoryCategoriesCategoryIdEntriesUrl(categoryId),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(addInventoryEntryRequest)
+    ...jsonRequestOptions('POST', addInventoryEntryRequest, options?.headers)
   }
 );}
 
@@ -298,9 +298,7 @@ export const putApiInventoryCategoriesCategoryIdEntriesEntryId = async (category
   return httpClient<putApiInventoryCategoriesCategoryIdEntriesEntryIdResponse>(getPutApiInventoryCategoriesCategoryIdEntriesEntryIdUrl(categoryId,entryId),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateInventoryEntryRequest)
+    ...jsonRequestOptions('PUT', updateInventoryEntryRequest, options?.headers)
   }
 );}
 

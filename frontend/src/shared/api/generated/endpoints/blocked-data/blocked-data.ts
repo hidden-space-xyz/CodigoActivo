@@ -43,6 +43,12 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
 };
 
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export type getApiBlockedDataAccessResponse200 = {
   data: BlockedDataAccessResponse
   status: 200
@@ -139,9 +145,7 @@ export const postApiBlockedDataConsultations = async (openBlockedDataConsultatio
   return httpClient<postApiBlockedDataConsultationsResponse>(getPostApiBlockedDataConsultationsUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(openBlockedDataConsultationRequest)
+    ...jsonRequestOptions('POST', openBlockedDataConsultationRequest, options?.headers)
   }
 );}
 
@@ -210,9 +214,7 @@ export const postApiBlockedDataConsultationsCode = async (blockedDataConsultatio
   return httpClient<postApiBlockedDataConsultationsCodeResponse>(getPostApiBlockedDataConsultationsCodeUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(blockedDataConsultationCodeRequest)
+    ...jsonRequestOptions('POST', blockedDataConsultationCodeRequest, options?.headers)
   }
 );}
 
@@ -243,9 +245,7 @@ export const postApiBlockedDataConsultationsConsultationIdSearches = async (cons
   return httpClient<postApiBlockedDataConsultationsConsultationIdSearchesResponse>(getPostApiBlockedDataConsultationsConsultationIdSearchesUrl(consultationId),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(searchBlockedDataRequest)
+    ...jsonRequestOptions('POST', searchBlockedDataRequest, options?.headers)
   }
 );}
 
@@ -276,9 +276,7 @@ export const postApiBlockedDataConsultationsConsultationIdExtracts = async (cons
   return httpClient<postApiBlockedDataConsultationsConsultationIdExtractsResponse>(getPostApiBlockedDataConsultationsConsultationIdExtractsUrl(consultationId),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(exportBlockedDataRequest)
+    ...jsonRequestOptions('POST', exportBlockedDataRequest, options?.headers)
   }
 );}
 
@@ -309,9 +307,7 @@ export const postApiBlockedDataConsultationsConsultationIdHolds = async (consult
   return httpClient<postApiBlockedDataConsultationsConsultationIdHoldsResponse>(getPostApiBlockedDataConsultationsConsultationIdHoldsUrl(consultationId),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(placeBlockedDataHoldRequest)
+    ...jsonRequestOptions('POST', placeBlockedDataHoldRequest, options?.headers)
   }
 );}
 

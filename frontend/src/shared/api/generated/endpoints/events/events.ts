@@ -51,6 +51,12 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
 };
 
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export type getApiEventsTermsDocumentResponse200 = {
   data: TermsDocumentResponsePagedResult
   status: 200
@@ -115,9 +121,7 @@ export const postApiEventsTermsDocument = async (createTermsDocumentRequest?: Cr
   return httpClient<postApiEventsTermsDocumentResponse>(getPostApiEventsTermsDocumentUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createTermsDocumentRequest)
+    ...jsonRequestOptions('POST', createTermsDocumentRequest, options?.headers)
   }
 );}
 
@@ -148,9 +152,7 @@ export const putApiEventsTermsDocumentTermsDocumentId = async (termsDocumentId: 
   return httpClient<putApiEventsTermsDocumentTermsDocumentIdResponse>(getPutApiEventsTermsDocumentTermsDocumentIdUrl(termsDocumentId),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateTermsDocumentRequest)
+    ...jsonRequestOptions('PUT', updateTermsDocumentRequest, options?.headers)
   }
 );}
 
@@ -254,9 +256,7 @@ export const putApiEventsEventIdRating = async (eventId: string,
   return httpClient<putApiEventsEventIdRatingResponse>(getPutApiEventsEventIdRatingUrl(eventId),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(saveEventRatingRequest)
+    ...jsonRequestOptions('PUT', saveEventRatingRequest, options?.headers)
   }
 );}
 
@@ -357,9 +357,7 @@ export const postApiEvents = async (createEventRequest?: CreateEventRequest, opt
   return httpClient<postApiEventsResponse>(getPostApiEventsUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createEventRequest)
+    ...jsonRequestOptions('POST', createEventRequest, options?.headers)
   }
 );}
 
@@ -486,9 +484,7 @@ export const putApiEventsEventId = async (eventId: string,
   return httpClient<putApiEventsEventIdResponse>(getPutApiEventsEventIdUrl(eventId),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateEventRequest)
+    ...jsonRequestOptions('PUT', updateEventRequest, options?.headers)
   }
 );}
 
@@ -798,9 +794,7 @@ export const postApiEventsCategoryType = async (createEventCategoryTypeRequest?:
   return httpClient<postApiEventsCategoryTypeResponse>(getPostApiEventsCategoryTypeUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createEventCategoryTypeRequest)
+    ...jsonRequestOptions('POST', createEventCategoryTypeRequest, options?.headers)
   }
 );}
 
@@ -831,9 +825,7 @@ export const putApiEventsCategoryTypeEventCategoryTypeId = async (eventCategoryT
   return httpClient<putApiEventsCategoryTypeEventCategoryTypeIdResponse>(getPutApiEventsCategoryTypeEventCategoryTypeIdUrl(eventCategoryTypeId),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateEventCategoryTypeRequest)
+    ...jsonRequestOptions('PUT', updateEventCategoryTypeRequest, options?.headers)
   }
 );}
 

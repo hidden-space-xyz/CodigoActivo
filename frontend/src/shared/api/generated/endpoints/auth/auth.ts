@@ -43,6 +43,12 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
 };
 
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export type getApiAuthCsrfResponse200 = {
   data: CsrfTokenResponse
   status: 200
@@ -100,9 +106,7 @@ export const postApiAuthRegister = async (registerRequest?: RegisterRequest, opt
   return httpClient<postApiAuthRegisterResponse>(getPostApiAuthRegisterUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(registerRequest)
+    ...jsonRequestOptions('POST', registerRequest, options?.headers)
   }
 );}
 
@@ -133,9 +137,7 @@ export const patchApiAuthUserIdVerify = async (userId: string,
   return httpClient<patchApiAuthUserIdVerifyResponse>(getPatchApiAuthUserIdVerifyUrl(userId),
   {
     ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(verifyRequest)
+    ...jsonRequestOptions('PATCH', verifyRequest, options?.headers)
   }
 );}
 
@@ -165,9 +167,7 @@ export const postApiAuthResendVerification = async (resendVerificationRequest?: 
   return httpClient<postApiAuthResendVerificationResponse>(getPostApiAuthResendVerificationUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(resendVerificationRequest)
+    ...jsonRequestOptions('POST', resendVerificationRequest, options?.headers)
   }
 );}
 
@@ -198,9 +198,7 @@ export const patchApiAuthUserIdConfirmEmail = async (userId: string,
   return httpClient<patchApiAuthUserIdConfirmEmailResponse>(getPatchApiAuthUserIdConfirmEmailUrl(userId),
   {
     ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(verifyRequest)
+    ...jsonRequestOptions('PATCH', verifyRequest, options?.headers)
   }
 );}
 
@@ -230,9 +228,7 @@ export const postApiAuthForgotPassword = async (forgotPasswordRequest?: ForgotPa
   return httpClient<postApiAuthForgotPasswordResponse>(getPostApiAuthForgotPasswordUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(forgotPasswordRequest)
+    ...jsonRequestOptions('POST', forgotPasswordRequest, options?.headers)
   }
 );}
 
@@ -263,9 +259,7 @@ export const patchApiAuthUserIdResetPassword = async (userId: string,
   return httpClient<patchApiAuthUserIdResetPasswordResponse>(getPatchApiAuthUserIdResetPasswordUrl(userId),
   {
     ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(resetPasswordRequest)
+    ...jsonRequestOptions('PATCH', resetPasswordRequest, options?.headers)
   }
 );}
 
@@ -295,9 +289,7 @@ export const postApiAuthLogin = async (loginRequest?: LoginRequest, options?: Pa
   return httpClient<postApiAuthLoginResponse>(getPostApiAuthLoginUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(loginRequest)
+    ...jsonRequestOptions('POST', loginRequest, options?.headers)
   }
 );}
 
@@ -359,9 +351,7 @@ export const postApiAuthLoginTwoFactor = async (twoFactorLoginRequest?: TwoFacto
   return httpClient<postApiAuthLoginTwoFactorResponse>(getPostApiAuthLoginTwoFactorUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(twoFactorLoginRequest)
+    ...jsonRequestOptions('POST', twoFactorLoginRequest, options?.headers)
   }
 );}
 
@@ -423,9 +413,7 @@ export const postApiAuthTwoFactorAuthenticatorSetup = async (authenticatorSetupR
   return httpClient<postApiAuthTwoFactorAuthenticatorSetupResponse>(getPostApiAuthTwoFactorAuthenticatorSetupUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(authenticatorSetupRequest)
+    ...jsonRequestOptions('POST', authenticatorSetupRequest, options?.headers)
   }
 );}
 
@@ -455,9 +443,7 @@ export const postApiAuthTwoFactorAuthenticatorConfirm = async (confirmAuthentica
   return httpClient<postApiAuthTwoFactorAuthenticatorConfirmResponse>(getPostApiAuthTwoFactorAuthenticatorConfirmUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(confirmAuthenticatorRequest)
+    ...jsonRequestOptions('POST', confirmAuthenticatorRequest, options?.headers)
   }
 );}
 
@@ -487,9 +473,7 @@ export const postApiAuthTwoFactorEmail = async (disableAuthenticatorRequest?: Di
   return httpClient<postApiAuthTwoFactorEmailResponse>(getPostApiAuthTwoFactorEmailUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(disableAuthenticatorRequest)
+    ...jsonRequestOptions('POST', disableAuthenticatorRequest, options?.headers)
   }
 );}
 

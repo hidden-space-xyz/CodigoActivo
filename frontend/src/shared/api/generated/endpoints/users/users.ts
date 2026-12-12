@@ -41,6 +41,12 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
 };
 
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export type getApiUsersResponse200 = {
   data: UserResponsePagedResult
   status: 200
@@ -202,9 +208,7 @@ export const putApiUsersUserId = async (userId: string,
   return httpClient<putApiUsersUserIdResponse>(getPutApiUsersUserIdUrl(userId),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateUserRequest)
+    ...jsonRequestOptions('PUT', updateUserRequest, options?.headers)
   }
 );}
 
@@ -267,9 +271,7 @@ export const patchApiUsersUserIdStaffRole = async (userId: string,
   return httpClient<patchApiUsersUserIdStaffRoleResponse>(getPatchApiUsersUserIdStaffRoleUrl(userId),
   {
     ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(setStaffRoleRequest)
+    ...jsonRequestOptions('PATCH', setStaffRoleRequest, options?.headers)
   }
 );}
 
@@ -300,9 +302,7 @@ export const postApiUsersUserIdPrivacyOfficer = async (userId: string,
   return httpClient<postApiUsersUserIdPrivacyOfficerResponse>(getPostApiUsersUserIdPrivacyOfficerUrl(userId),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(designatePrivacyOfficerRequest)
+    ...jsonRequestOptions('POST', designatePrivacyOfficerRequest, options?.headers)
   }
 );}
 
@@ -333,9 +333,7 @@ export const postApiUsersUserIdTwoFactorReset = async (userId: string,
   return httpClient<postApiUsersUserIdTwoFactorResetResponse>(getPostApiUsersUserIdTwoFactorResetUrl(userId),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(resetTwoFactorRequest)
+    ...jsonRequestOptions('POST', resetTwoFactorRequest, options?.headers)
   }
 );}
 
@@ -366,9 +364,7 @@ export const postApiUsersUserIdChildren = async (userId: string,
   return httpClient<postApiUsersUserIdChildrenResponse>(getPostApiUsersUserIdChildrenUrl(userId),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(registerMinorRequest)
+    ...jsonRequestOptions('POST', registerMinorRequest, options?.headers)
   }
 );}
 
@@ -399,9 +395,7 @@ export const patchApiUsersUserIdPassword = async (userId: string,
   return httpClient<patchApiUsersUserIdPasswordResponse>(getPatchApiUsersUserIdPasswordUrl(userId),
   {
     ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(changePasswordRequest)
+    ...jsonRequestOptions('PATCH', changePasswordRequest, options?.headers)
   }
 );}
 
