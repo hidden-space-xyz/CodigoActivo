@@ -105,8 +105,8 @@ services:
     build:
       context: .
       additional_contexts:
-        contract: ../../frontend/src/shared/api/generated/models
-        locales: ../../frontend/src/shared/i18n/locales
+        contract: ../../frontend/src/shared/api/generated
+        locales: ../../frontend/src/shared/i18n
     depends_on:
       web:
         condition: service_healthy
