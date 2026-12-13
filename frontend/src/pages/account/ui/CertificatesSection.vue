@@ -58,9 +58,12 @@ async function onDownload(
           @click="open(certificate)"
         >
           <span class="cert-tile__paper" aria-hidden="true">
-            <span class="cert-tile__band" />
-            <span class="cert-tile__seal">&lt;/&gt;</span>
-            <span class="cert-tile__rule" />
+            <svg class="cert-tile__trail" viewBox="0 0 2400 50" focusable="false">
+              <line class="cert-tile__streak--lime" x1="90" y1="7" x2="2400" y2="7" />
+              <line class="cert-tile__streak--orange" x1="5" y1="25" x2="2400" y2="25" />
+              <line class="cert-tile__streak--navy" x1="45" y1="43" x2="95" y2="43" />
+              <line class="cert-tile__streak--azure" x1="125" y1="43" x2="2400" y2="43" />
+            </svg>
           </span>
 
           <span class="cert-tile__body">
@@ -165,49 +168,39 @@ async function onDownload(
   position: relative;
   display: block;
   height: 76px;
-  background:
-    radial-gradient(120% 160% at 100% 0%, var(--ca-certificate-orange-glow), transparent 60%),
-    linear-gradient(150deg, var(--ca-certificate-paper), var(--ca-certificate-paper-shade));
+  overflow: hidden;
+  background: var(--ca-paper);
   border-bottom: 1px solid var(--ca-border-soft);
 }
 
-.cert-tile__band {
+.cert-tile__trail {
   position: absolute;
-  inset: 8px 12px auto;
-  height: 3px;
-  border-radius: 2px;
-  background: linear-gradient(
-    90deg,
-    var(--ca-certificate-orange) 0 34%,
-    var(--ca-certificate-lime) 34% 67%,
-    var(--ca-certificate-azure) 67% 100%
-  );
-  opacity: 0.85;
+  top: 50%;
+  left: 16px;
+  width: 24em;
+  max-width: none;
+  height: 0.5em;
+  font-size: 52px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke-width: 10;
+  stroke-linecap: round;
 }
 
-.cert-tile__rule {
-  position: absolute;
-  inset: auto 12px 12px;
-  height: 1px;
-  background: var(--ca-certificate-ink-soft);
+.cert-tile__streak--lime {
+  stroke: var(--ca-certificate-lime);
 }
 
-.cert-tile__seal {
-  position: absolute;
-  right: 14px;
-  bottom: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--ca-certificate-ink-border);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--ca-paper) 60%, transparent);
-  color: var(--ca-certificate-ink);
-  font-family: var(--ca-font-mono);
-  font-size: 11px;
-  font-weight: 600;
+.cert-tile__streak--orange {
+  stroke: var(--ca-certificate-orange);
+}
+
+.cert-tile__streak--navy {
+  stroke: var(--ca-certificate-navy);
+}
+
+.cert-tile__streak--azure {
+  stroke: var(--ca-certificate-azure);
 }
 
 .cert-tile__body {

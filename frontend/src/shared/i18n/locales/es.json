@@ -474,15 +474,10 @@
           "hint": "Descárgalo como imagen PNG o como PDF: ambos en tamaño A4 apaisado y calidad de impresión."
         },
         "sheet": {
-          "eyebrow": "Diploma de participación",
-          "preamble": "Se certifica que",
+          "title": "Diploma de participación",
           "connector": "ha participado en",
-          "microtext": "Código Activo · Diploma de participación",
-          "sealTop": "Asociación Código Activo",
-          "sealBottom": "León · desde 2016",
-          "issuerLabel": "Otorga",
-          "issuerValue": "Código Activo · León",
-          "registryLabel": "Registro"
+          "issuer": "Asociación sin ánimo de lucro de {locality}",
+          "registry": "Registro"
         }
       },
       "consents": {

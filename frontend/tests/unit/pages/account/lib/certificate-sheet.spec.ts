@@ -3,15 +3,17 @@ import { inflateSync } from 'node:zlib'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AccountCertificate } from '@/entities/account'
-import type { Translate } from '@/shared/i18n'
 
 import { t } from '../../../../support/render'
-import { createFakeContext, type TextDraw } from '../../../../support/canvas'
+import { createFakeContext, type StrokeDraw, type TextDraw } from '../../../../support/canvas'
 import { buildCertificate } from '../../../../support/models'
 
 type Sheet = typeof import('@/pages/account/lib/certificate-sheet')
 
 const PT_TO_MM = 0.352778
+const NAME_EM = 72 * PT_TO_MM
+const DISPLAY_FAMILY =
+  "'Certificate Casual', 'Certificate Casual Extended', 'Recursive Variable', system-ui, sans-serif"
 const RANGE_FORMATTER = new Intl.DateTimeFormat('es-ES', {
   day: 'numeric',
   month: 'long',
@@ -36,13 +38,28 @@ class FakeImage extends EventTarget {
   }
 }
 
-function stubFonts(load: (specimen: string) => Promise<unknown> = () => Promise.resolve([])) {
-  const spy = vi.fn(load)
-  Object.defineProperty(document, 'fonts', {
-    configurable: true,
-    value: { load: spy, ready: Promise.resolve() },
-  })
-  return spy
+let faceFailure: Error | null = null
+const createdFaces: FakeFontFace[] = []
+
+class FakeFontFace {
+  constructor(
+    readonly family: string,
+    readonly source: string,
+    readonly descriptors: FontFaceDescriptors,
+  ) {
+    createdFaces.push(this)
+  }
+
+  load(): Promise<this> {
+    return faceFailure ? Promise.reject(faceFailure) : Promise.resolve(this)
+  }
+}
+
+function stubFonts() {
+  const load = vi.fn<(specimen: string) => Promise<FontFace[]>>(() => Promise.resolve([]))
+  const add = vi.fn()
+  Object.defineProperty(document, 'fonts', { configurable: true, value: { load, add } })
+  return { load, add }
 }
 
 /** Loads a fresh copy of the module so its logo and font caches start empty. */
@@ -64,17 +81,31 @@ function useFakeContext(fake = createFakeContext()) {
 
 function textAt(texts: readonly TextDraw[], y: number): string {
   return texts
-    .filter((draw) => draw.y === y)
+    .filter((draw) => Math.abs(draw.y - y) < 1e-6)
     .map((draw) => draw.text)
     .join('')
 }
 
+function sizeOf(draw: TextDraw): number {
+  return Number.parseFloat(draw.font.split(' ')[1] ?? '0')
+}
+
 function nameDraws(texts: readonly TextDraw[]): TextDraw[] {
-  return texts.filter((draw) => draw.font.startsWith('700') && draw.font.includes('Space Grotesk'))
+  return texts.filter(
+    (draw) => draw.font.startsWith('800') && sizeOf(draw) >= Number((30 * PT_TO_MM).toFixed(4)),
+  )
 }
 
 function titleDraws(texts: readonly TextDraw[]): TextDraw[] {
-  return texts.filter((draw) => draw.font.startsWith('600') && draw.font.includes('Space Grotesk'))
+  return texts.filter((draw) => draw.font.startsWith('700'))
+}
+
+function expectStroke(stroke: StrokeDraw | undefined, points: [number, number][]): void {
+  expect(stroke?.points).toHaveLength(points.length)
+  points.forEach(([x, y], index) => {
+    expect(stroke?.points[index]?.[0]).toBeCloseTo(x, 3)
+    expect(stroke?.points[index]?.[1]).toBeCloseTo(y, 3)
+  })
 }
 
 async function renderPreview(sheet: Sheet, certificate: AccountCertificate = buildCertificate()) {
@@ -107,7 +138,10 @@ function stubToBlob(result: Blob | null) {
 beforeEach(() => {
   imageOutcome = 'load'
   createdImages.length = 0
+  faceFailure = null
+  createdFaces.length = 0
   vi.stubGlobal('Image', FakeImage)
+  vi.stubGlobal('FontFace', FakeFontFace)
   stubFonts()
 })
 
@@ -126,8 +160,6 @@ describe('renderCertificatePreview', () => {
     expect(canvas.width).toBe(1069)
     expect(canvas.height).toBe(756)
     expect(fake.scales).toEqual([[1069 / 297, 756 / 210]])
-    expect(fake.context.lineJoin).toBe('round')
-    expect(fake.depth).toBe(0)
   })
 
   it('caps the device pixel ratio at two', async () => {
@@ -151,67 +183,239 @@ describe('renderCertificatePreview', () => {
     expect(canvas.width).toBe(1069)
   })
 
-  it('waits for every brand font weight before painting', async () => {
-    const load = stubFonts()
+  it('registers the casual brand faces and waits for the text weights before painting', async () => {
+    const { load, add } = stubFonts()
     const sheet = await loadSheet()
     useFakeContext()
 
     await renderPreview(sheet)
 
-    expect(load).toHaveBeenCalledTimes(7)
-    const specimens = load.mock.calls.map(([specimen]) => specimen)
-    expect(specimens.some((specimen) => specimen.includes('Space Grotesk'))).toBe(true)
-    expect(specimens.some((specimen) => specimen.includes('Hanken Grotesk'))).toBe(true)
-    expect(specimens.some((specimen) => specimen.includes('JetBrains Mono'))).toBe(true)
+    expect(createdFaces.map((face) => face.family)).toEqual([
+      'Certificate Casual',
+      'Certificate Casual Extended',
+    ])
+    expect(createdFaces[0]?.source).toMatch(/^url\(.*recursive-latin-casl-normal\.woff2\)$/u)
+    expect(createdFaces[1]?.source).toMatch(/^url\(.*recursive-latin-ext-casl-normal\.woff2\)$/u)
+    createdFaces.forEach((face) => {
+      expect(face.descriptors).toEqual({ weight: '300 1000', variationSettings: "'CASL' 0.55" })
+    })
+    expect(add.mock.calls.map(([face]) => face)).toEqual(createdFaces)
+    expect(load).toHaveBeenCalledTimes(3)
+    load.mock.calls.forEach(([specimen]) => {
+      expect(specimen).toContain("'Recursive Variable'")
+    })
   })
 
-  it('draws the participant, event, dates, reference code and sheet wording', async () => {
-    vi.stubGlobal('devicePixelRatio', 1)
+  it('draws the title, the event with its dates, the issuer and the reference code', async () => {
     const sheet = await loadSheet()
     const { fake } = useFakeContext()
 
     await renderPreview(sheet)
 
-    const drawn = fake.texts.map((draw) => draw.text)
-    expect(nameDraws(fake.texts).map((draw) => draw.text)).toEqual(['Ada Lovelace'])
-    expect(nameDraws(fake.texts)[0]?.font).toBe(
-      `700 ${(32 * PT_TO_MM).toFixed(4)}px ${"'Space Grotesk Variable', system-ui, sans-serif"}`,
+    expect(fake.texts).toContainEqual(
+      expect.objectContaining({ text: t('pages.account.certificates.sheet.title'), x: 24, y: 30 }),
     )
-    expect(titleDraws(fake.texts).map((draw) => draw.text)).toEqual(['Hackathon de Primavera'])
-    expect(drawn).toContain('CA-2025-0001')
-    expect(drawn).toContain(t('pages.account.certificates.sheet.preamble'))
-    expect(drawn).toContain(t('pages.account.certificates.sheet.connector'))
-    expect(drawn).toContain(t('pages.account.certificates.sheet.issuerValue'))
-    expect(drawn).toContain('</>')
+    expect(textAt(fake.texts, 119)).toBe(t('pages.account.certificates.sheet.connector'))
+    expect(titleDraws(fake.texts)).toEqual([
+      expect.objectContaining({
+        text: 'Hackathon de Primavera',
+        x: 24,
+        y: 130.5,
+        font: `700 ${(24 * PT_TO_MM).toFixed(4)}px ${DISPLAY_FAMILY}`,
+      }),
+    ])
+    expect(textAt(fake.texts, 140.5)).toBe(
+      RANGE_FORMATTER.formatRange(new Date(2025, 4, 10), new Date(2025, 4, 12)),
+    )
 
-    const expectedDate = RANGE_FORMATTER.formatRange(new Date(2025, 4, 10), new Date(2025, 4, 12))
-    expect(textAt(fake.texts, 144)).toBe(expectedDate.toLocaleUpperCase('es-ES'))
-    expect(textAt(fake.texts, 60)).toBe(
-      `// ${t('pages.account.certificates.sheet.eyebrow')}`.toLocaleUpperCase('es-ES'),
+    expect(textAt(fake.texts, 179)).toBe(
+      `${t('common.brand.nameStart')}${t('common.brand.nameEnd')}${t('pages.account.certificates.sheet.registry')}`,
     )
-    expect(textAt(fake.texts, 166)).toBe(
-      [
-        t('pages.account.certificates.sheet.issuerLabel'),
-        t('pages.account.certificates.sheet.registryLabel'),
-      ]
-        .join('')
-        .toLocaleUpperCase('es-ES'),
+    expect(fake.texts).toContainEqual(
+      expect.objectContaining({ text: t('common.brand.nameEnd'), fillStyle: '#f7a21b' }),
     )
-    expect(fake.depth).toBe(0)
+    expect(fake.texts).toContainEqual(
+      expect.objectContaining({
+        text: t('pages.account.certificates.sheet.issuer', { locality: 'León' }),
+        x: 47,
+        y: 186,
+      }),
+    )
+    expect(fake.texts).toContainEqual(
+      expect.objectContaining({ text: 'CA-2025-0001', x: 273, y: 186, textAlign: 'right' }),
+    )
   })
 
-  it('draws the brand logo once it has loaded', async () => {
+  it('sets the first name over the last name at the largest size that fits', async () => {
+    const sheet = await loadSheet()
+    const { fake } = useFakeContext()
+
+    await renderPreview(sheet)
+
+    const lines = nameDraws(fake.texts)
+    expect(lines.map((draw) => draw.text)).toEqual(['Ada', 'Lovelace'])
+    expect(lines[0]?.font).toBe(`800 ${NAME_EM.toFixed(4)}px ${DISPLAY_FAMILY}`)
+    expect(lines[0]?.y).toBeCloseTo(100 - 0.98 * NAME_EM, 6)
+    expect(lines[1]?.y).toBe(100)
+    expect(lines.every((draw) => draw.x === 24)).toBe(true)
+  })
+
+  it('trails each name line with brand streaks that run off the sheet', async () => {
+    const sheet = await loadSheet()
+    const { fake } = useFakeContext()
+
+    await renderPreview(sheet)
+
+    expect(fake.context.lineCap).toBe('round')
+    expect(fake.strokes.map((stroke) => stroke.strokeStyle)).toEqual([
+      '#76b11c',
+      '#f7a21b',
+      '#18215a',
+      '#1c8ad6',
+      '#18215a',
+      '#1c8ad6',
+      '#f7a21b',
+      '#18215a',
+      '#76b11c',
+    ])
+    fake.strokes.forEach((stroke) => {
+      expect(stroke.lineWidth).toBeCloseTo(0.1 * NAME_EM, 6)
+    })
+
+    const firstStart = 24 + 3 * 0.6 * NAME_EM + 0.22 * NAME_EM
+    const firstAxis = 100 - 0.98 * NAME_EM - 0.32 * NAME_EM
+    const edge = 297 + NAME_EM
+    expectStroke(fake.strokes[1], [
+      [firstStart + 0.05 * NAME_EM, firstAxis],
+      [edge, firstAxis],
+    ])
+    expectStroke(fake.strokes[2], [
+      [firstStart + 0.45 * NAME_EM, firstAxis + 0.18 * NAME_EM],
+      [firstStart + 0.95 * NAME_EM, firstAxis + 0.18 * NAME_EM],
+    ])
+
+    const secondStart = 24 + 8 * 0.6 * NAME_EM + 0.22 * NAME_EM
+    const secondAxis = 100 - 0.32 * NAME_EM
+    expectStroke(fake.strokes[4], [
+      [secondStart + 0.05 * NAME_EM, secondAxis - 0.18 * NAME_EM],
+      [secondStart + 0.12 * NAME_EM, secondAxis - 0.18 * NAME_EM],
+    ])
+    expectStroke(fake.strokes[8], [
+      [secondStart + 0.6 * NAME_EM, secondAxis + 0.18 * NAME_EM],
+      [edge, secondAxis + 0.18 * NAME_EM],
+    ])
+  })
+
+  it('keeps a name without last name on the lower line with a single trail', async () => {
+    const sheet = await loadSheet()
+    const { fake } = useFakeContext()
+
+    await renderPreview(sheet, buildCertificate({ lastName: '  ' }))
+
+    expect(nameDraws(fake.texts)).toEqual([expect.objectContaining({ text: 'Ada', y: 100 })])
+    expect(fake.strokes).toHaveLength(4)
+  })
+
+  it('shrinks and ellipsizes names too long for the sheet', async () => {
+    const sheet = await loadSheet()
+    const { fake } = useFakeContext()
+    const firstName = 'Maximiliana Wilhelmina Konstantina Bartholomea'
+    const lastName = 'de la Santísima Trinidad Fernández-Villaverde'
+
+    await renderPreview(sheet, buildCertificate({ firstName, lastName }))
+
+    const lines = nameDraws(fake.texts)
+    expect(lines).toHaveLength(2)
+    lines.forEach((draw, index) => {
+      const source = index === 0 ? firstName : lastName
+      expect(draw.font).toContain(`${(30 * PT_TO_MM).toFixed(4)}px`)
+      expect(draw.text.endsWith('…')).toBe(true)
+      expect(source.startsWith(draw.text.slice(0, -1))).toBe(true)
+    })
+  })
+
+  it('shows a dash when the participant has no name', async () => {
+    const sheet = await loadSheet()
+    const { fake } = useFakeContext()
+
+    await renderPreview(sheet, buildCertificate({ firstName: '', lastName: '' }))
+
+    expect(nameDraws(fake.texts).map((draw) => draw.text)).toEqual(['—'])
+  })
+
+  it('wraps long event titles over two lines and lowers the date', async () => {
+    const sheet = await loadSheet()
+    const { fake } = useFakeContext()
+    const eventTitle =
+      'Jornadas de introducción a la programación creativa para toda la familia y sus amistades'
+
+    await renderPreview(sheet, buildCertificate({ eventTitle }))
+
+    const lines = titleDraws(fake.texts)
+    const leading = 24 * PT_TO_MM * 1.2
+    expect(lines.map((draw) => draw.text).join(' ')).toBe(eventTitle)
+    expect(lines.map((draw) => draw.y)).toEqual([130.5, 130.5 + leading])
+    expect(textAt(fake.texts, 140.5)).toBe('')
+    expect(textAt(fake.texts, 130.5 + leading + 10)).not.toBe('')
+  })
+
+  it('truncates event titles that would need more than two lines', async () => {
+    const sheet = await loadSheet()
+    const { fake } = useFakeContext()
+    const eventTitle = Array.from({ length: 60 }, (_, index) => `palabra${index}`).join(' ')
+
+    await renderPreview(sheet, buildCertificate({ eventTitle }))
+
+    const lines = titleDraws(fake.texts).map((draw) => draw.text)
+    expect(lines).toHaveLength(2)
+    expect(lines[0]?.endsWith('…')).toBe(false)
+    expect(lines[1]?.endsWith('…')).toBe(true)
+  })
+
+  it('draws no title lines for an event without a title', async () => {
+    const sheet = await loadSheet()
+    const { fake } = useFakeContext()
+
+    await renderPreview(sheet, buildCertificate({ eventTitle: '   ' }))
+
+    expect(titleDraws(fake.texts)).toHaveLength(0)
+    expect(textAt(fake.texts, 140.5)).not.toBe('')
+  })
+
+  it('prints a single date when the event ends the day it starts or has no end', async () => {
+    const sheet = await loadSheet()
+    const expected = RANGE_FORMATTER.format(new Date(2025, 4, 10))
+
+    const sameDay = useFakeContext().fake
+    await renderPreview(sheet, buildCertificate({ endsAt: '2025-05-10' }))
+    expect(textAt(sameDay.texts, 140.5)).toBe(expected)
+
+    const openEnded = useFakeContext().fake
+    await renderPreview(sheet, buildCertificate({ endsAt: '' }))
+    expect(textAt(openEnded.texts, 140.5)).toBe(expected)
+  })
+
+  it('omits the date when the start date is missing', async () => {
+    const sheet = await loadSheet()
+    const { fake } = useFakeContext()
+
+    await renderPreview(sheet, buildCertificate({ startsAt: '', endsAt: '' }))
+
+    expect(textAt(fake.texts, 140.5)).toBe('')
+  })
+
+  it('draws the brand logo beside the issuer once it has loaded', async () => {
     const sheet = await loadSheet()
     const { fake } = useFakeContext()
 
     await renderPreview(sheet)
 
     expect(createdImages).toHaveLength(1)
-    expect(fake.images).toEqual([{ image: createdImages[0], args: [135.5, 24, 26, 26] }])
+    expect(fake.images).toEqual([{ image: createdImages[0], args: [24, 168, 18, 18] }])
   })
 
   it('reuses the loaded logo and fonts on later renders', async () => {
-    const load = stubFonts()
+    const { load } = stubFonts()
     const sheet = await loadSheet()
     const { fake } = useFakeContext()
 
@@ -219,7 +423,8 @@ describe('renderCertificatePreview', () => {
     await renderPreview(sheet)
 
     expect(createdImages).toHaveLength(1)
-    expect(load).toHaveBeenCalledTimes(7)
+    expect(createdFaces).toHaveLength(2)
+    expect(load).toHaveBeenCalledTimes(3)
     expect(fake.images).toHaveLength(2)
   })
 
@@ -240,20 +445,17 @@ describe('renderCertificatePreview', () => {
 
   it('rejects and retries font loading when the fonts fail to load', async () => {
     const failure = new Error('font network error')
-    let attempts = 0
-    const load = stubFonts(() => {
-      attempts += 1
-      return attempts === 1 ? Promise.reject(failure) : Promise.resolve([])
-    })
+    faceFailure = failure
     const sheet = await loadSheet()
     const { fake } = useFakeContext()
 
     await expect(renderPreview(sheet)).rejects.toBe(failure)
     expect(fake.texts).toHaveLength(0)
 
+    faceFailure = null
     await renderPreview(sheet)
 
-    expect(load.mock.calls.length).toBeGreaterThan(7)
+    expect(createdFaces).toHaveLength(4)
     expect(fake.texts.length).toBeGreaterThan(0)
   })
 
@@ -261,126 +463,6 @@ describe('renderCertificatePreview', () => {
     const sheet = await loadSheet()
 
     await expect(renderPreview(sheet)).rejects.toThrow(t('pages.account.certificates.renderError'))
-  })
-
-  it('shrinks and ellipsizes names too long for the sheet', async () => {
-    const sheet = await loadSheet()
-    const { fake } = useFakeContext()
-    const firstName = 'Maximiliana Wilhelmina Konstantina Bartholomea'
-    const lastName = 'de la Santísima Trinidad Fernández-Villaverde'
-
-    await renderPreview(sheet, buildCertificate({ firstName, lastName }))
-
-    const [name] = nameDraws(fake.texts)
-    expect(name?.font).toContain(`${(16 * PT_TO_MM).toFixed(4)}px`)
-    expect(name?.text.endsWith('…')).toBe(true)
-    expect(`${firstName} ${lastName}`.startsWith(name?.text.slice(0, -1) ?? '?')).toBe(true)
-  })
-
-  it('shows a dash when the participant has no name', async () => {
-    const sheet = await loadSheet()
-    const { fake } = useFakeContext()
-
-    await renderPreview(sheet, buildCertificate({ firstName: '', lastName: '' }))
-
-    expect(nameDraws(fake.texts).map((draw) => draw.text)).toEqual(['—'])
-  })
-
-  it('wraps long event titles over two lines and lowers the date', async () => {
-    const sheet = await loadSheet()
-    const { fake } = useFakeContext()
-    const eventTitle = 'Jornadas de introducción a la programación creativa para toda la familia'
-
-    await renderPreview(sheet, buildCertificate({ eventTitle }))
-
-    const lines = titleDraws(fake.texts).map((draw) => draw.text)
-    expect(lines).toHaveLength(2)
-    expect(lines.join(' ')).toBe(eventTitle)
-    expect(textAt(fake.texts, 144)).toBe('')
-    expect(textAt(fake.texts, 149)).not.toBe('')
-  })
-
-  it('truncates event titles that would need more than two lines', async () => {
-    const sheet = await loadSheet()
-    const { fake } = useFakeContext()
-    const eventTitle = Array.from({ length: 40 }, (_, index) => `palabra${index}`).join(' ')
-
-    await renderPreview(sheet, buildCertificate({ eventTitle }))
-
-    const lines = titleDraws(fake.texts).map((draw) => draw.text)
-    expect(lines).toHaveLength(2)
-    expect(lines[0]?.endsWith('…')).toBe(false)
-    expect(lines[1]?.endsWith('…')).toBe(true)
-  })
-
-  it('draws no title lines for an event without a title', async () => {
-    const sheet = await loadSheet()
-    const { fake } = useFakeContext()
-
-    await renderPreview(sheet, buildCertificate({ eventTitle: '   ' }))
-
-    expect(titleDraws(fake.texts)).toHaveLength(0)
-    expect(textAt(fake.texts, 144)).not.toBe('')
-  })
-
-  it('prints a single date when the event ends the day it starts or has no end', async () => {
-    const sheet = await loadSheet()
-    const expected = RANGE_FORMATTER.format(new Date(2025, 4, 10)).toLocaleUpperCase('es-ES')
-
-    const sameDay = useFakeContext().fake
-    await renderPreview(sheet, buildCertificate({ endsAt: '2025-05-10' }))
-    expect(textAt(sameDay.texts, 144)).toBe(expected)
-
-    const openEnded = useFakeContext().fake
-    await renderPreview(sheet, buildCertificate({ endsAt: '' }))
-    expect(textAt(openEnded.texts, 144)).toBe(expected)
-  })
-
-  it('omits the date when the start date is missing', async () => {
-    const sheet = await loadSheet()
-    const { fake } = useFakeContext()
-
-    await renderPreview(sheet, buildCertificate({ startsAt: '', endsAt: '' }))
-
-    expect(textAt(fake.texts, 144)).toBe('')
-  })
-
-  it('leaves the seal ring blank when its captions are empty', async () => {
-    const sealFont = `500 ${(5.6 * PT_TO_MM).toFixed(4)}px`
-    const sheet = await loadSheet()
-
-    const captioned = useFakeContext().fake
-    await renderPreview(sheet)
-    expect(captioned.texts.filter((draw) => draw.font.startsWith(sealFont)).length).toBeGreaterThan(
-      0,
-    )
-
-    const withoutSeal: Translate = (key, values) =>
-      key.endsWith('.sealTop') || key.endsWith('.sealBottom') ? '' : t(key, values)
-    const blank = useFakeContext().fake
-    await sheet.renderCertificatePreview(
-      document.createElement('canvas'),
-      buildCertificate(),
-      withoutSeal,
-    )
-
-    expect(blank.texts.filter((draw) => draw.font.startsWith(sealFont))).toHaveLength(0)
-  })
-
-  it('skips the microtext border when its glyphs have no measurable width', async () => {
-    const microFont = `500 ${(3.1 * PT_TO_MM).toFixed(4)}px`
-    const sheet = await loadSheet()
-
-    const normal = useFakeContext().fake
-    await renderPreview(sheet)
-    expect(normal.calls.filter((call) => call === 'clip')).toHaveLength(4)
-
-    const zero = useFakeContext(
-      createFakeContext({ zeroWidth: (font) => font.startsWith(microFont) }),
-    ).fake
-    await renderPreview(sheet)
-    expect(zero.calls.filter((call) => call === 'clip')).toHaveLength(0)
-    expect(zero.depth).toBe(0)
   })
 })
 

@@ -114,7 +114,7 @@ watch(
   width: 100%;
   border-radius: var(--ca-radius-sm);
   overflow: hidden;
-  background: var(--ca-certificate-paper);
+  background: var(--ca-paper);
   box-shadow: var(--ca-shadow-md);
 }
 
