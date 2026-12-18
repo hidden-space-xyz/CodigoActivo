@@ -18,16 +18,16 @@
     "check": "npm run typecheck && npm run lint && npm run lint:unused && npm run format:check"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
-    "@types/node": "26.6.11",
-    "eslint": "10.16.0",
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
-    "eslint-plugin-jsdoc": "65.7.5",
-    "eslint-plugin-playwright": "2.12.2",
-    "knip": "6.54.0",
+    "eslint-plugin-jsdoc": "65.8.3",
+    "eslint-plugin-playwright": "2.12.3",
+    "knip": "6.56.0",
     "otpauth": "9.6.0",
-    "prettier": "3.10.2",
-    "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0"
+    "prettier": "3.10.3",
+    "typescript": "7.0.2",
+    "typescript-eslint": "8.76.0"
   }
 }
