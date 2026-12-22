@@ -1,7 +1,7 @@
 using System.Globalization;
 using AwesomeAssertions;
 using CodigoActivo.Infrastructure.Time;
-using Microsoft.Extensions.Time.Testing;
+using NSubstitute;
 using Xunit;
 
 namespace CodigoActivo.UnitTests.Infrastructure.Time;
@@ -9,6 +9,13 @@ namespace CodigoActivo.UnitTests.Infrastructure.Time;
 public sealed class SystemClockTests
 {
     private static readonly DateTimeOffset Instant = new(2026, 7, 4, 23, 30, 0, TimeSpan.Zero);
+
+    private static TimeProvider At(DateTimeOffset instant)
+    {
+        var provider = Substitute.For<TimeProvider>();
+        provider.GetUtcNow().Returns(instant);
+        return provider;
+    }
 
     private static TimeZoneInfo Zone(int offsetHours)
     {
@@ -19,7 +26,7 @@ public sealed class SystemClockTests
     [Fact]
     public void UtcNowAnyTimezoneReturnsTheProvidedInstantUnshifted()
     {
-        var sut = new SystemClock(Zone(5), new FakeTimeProvider(Instant));
+        var sut = new SystemClock(Zone(5), At(Instant));
 
         sut.UtcNow.Should().Be(Instant);
     }
@@ -36,7 +43,7 @@ public sealed class SystemClockTests
         int day
     )
     {
-        var sut = new SystemClock(Zone(offsetHours), new FakeTimeProvider(Instant));
+        var sut = new SystemClock(Zone(offsetHours), At(Instant));
 
         sut.Today.Should().Be(new DateOnly(year, month, day));
     }
