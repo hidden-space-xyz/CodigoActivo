@@ -57,7 +57,7 @@ services:
       <<: [*database, *accounts]
       ASPNETCORE_ENVIRONMENT: Development
       POSTGRES_HOST: db
-      APP_BASE_URL: http://web:8080/
+      APP_BASE_URL: http://e2e.codigoactivo.test:8080/
       APP_TIMEZONE: Europe/Madrid
       DEMO_MODE: 'false'
       SMTP_HOST: mailpit
@@ -96,6 +96,9 @@ services:
         condition: service_healthy
     ports:
       - '127.0.0.1:${E2E_WEB_PORT:-8180}:8080'
+    networks:
+      default:
+        aliases: [e2e.codigoactivo.test]
     read_only: true
     tmpfs: [/tmp]
 
@@ -114,7 +117,7 @@ services:
         condition: service_started
     environment:
       <<: *accounts
-      BASE_URL: http://web:8080
+      BASE_URL: http://e2e.codigoactivo.test:8080
       MAILPIT_URL: http://mailpit:8025
     init: true
     ipc: host

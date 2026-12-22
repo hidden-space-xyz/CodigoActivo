@@ -1,3 +1,5 @@
+import { tmpdir } from 'node:os'
+
 import { defineConfig, devices } from '@playwright/test'
 
 import { environment, TIME_ZONE } from './support/config/environment'
@@ -16,6 +18,7 @@ export default defineConfig({
     baseURL: environment.baseUrl,
     actionTimeout: 15_000,
     navigationTimeout: 30_000,
+    launchOptions: { downloadsPath: tmpdir() },
     locale: 'es-ES',
     timezoneId: TIME_ZONE,
     trace: 'retain-on-failure',

@@ -55,3 +55,6 @@ part of a journey.
   waits for the previous list to close.
 - Codes and links come from Mailpit through `Mailbox`, and resent ones through `waitForResent`, which waits
   out the one-minute resend cooldown; authenticator codes come from `otpauth`, never from hand-written code.
+- Chromium forces HTTPS on hosts named after a preloaded top-level domain such as `web`, so the runner opens the
+  site as `e2e.codigoactivo.test`, a network alias. It also cancels downloads saved to a Docker Desktop bind mount,
+  so `downloadsPath` keeps them in the temporary folder instead of `results/`.
