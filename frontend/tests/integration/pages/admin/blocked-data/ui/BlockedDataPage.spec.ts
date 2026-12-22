@@ -232,7 +232,9 @@ describe('BlockedDataPage', () => {
         code: '123456',
       },
     ])
-    expect(wrapper.text()).toContain(t('pages.admin.blockedData.consultation.title'))
+    await vi.waitFor(() =>
+      expect(wrapper.text()).toContain(t('pages.admin.blockedData.consultation.title')),
+    )
   })
 
   it('keeps the first step when the code could not be emailed', async () => {
@@ -273,7 +275,9 @@ describe('BlockedDataPage', () => {
         code: '123456',
       },
     ])
-    expect(wrapper.text()).toContain(t('pages.admin.blockedData.consultation.title'))
+    await vi.waitFor(() =>
+      expect(wrapper.text()).toContain(t('pages.admin.blockedData.consultation.title')),
+    )
 
     await typeInto('#blocked-query', ' ma ')
     expect(findButton(t('pages.admin.blockedData.consultation.searchAction')).disabled).toBe(true)
@@ -283,7 +287,7 @@ describe('BlockedDataPage', () => {
     await vi.waitFor(() => expect(bodies.search).toHaveLength(1))
 
     expect(bodies.search).toEqual([{ query: 'marta@example.test' }])
-    expect(wrapper.text()).toContain('Marta Miembro')
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Marta Miembro'))
 
     await click(findButton(t('pages.admin.blockedData.consultation.download')))
     await vi.waitFor(() => expect(files.blobs).toHaveLength(1))

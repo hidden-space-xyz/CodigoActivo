@@ -1,7 +1,7 @@
 import { Blob as NodeBlob, File as NodeFile } from 'node:buffer'
 
 import { enableAutoUnmount } from '@vue/test-utils'
-import { afterAll, afterEach, beforeAll, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, expect, vi } from 'vitest'
 
 import { resetCsrfToken } from '@/shared/api'
 
@@ -15,7 +15,17 @@ defineGlobal('Blob', NodeBlob)
 defineGlobal('File', NodeFile)
 defineGlobal('FormData', nodeFormData.constructor)
 
-function defineGlobal(name: 'Blob' | 'File' | 'FormData', value: unknown): void {
+const nativeFetch = globalThis.fetch
+let unroutedRequests = 0
+defineGlobal('fetch', (...args: Parameters<typeof fetch>) => {
+  unroutedRequests += 1
+  return nativeFetch(...args)
+})
+server.events.on('request:start', () => {
+  unroutedRequests -= 1
+})
+
+function defineGlobal(name: 'Blob' | 'File' | 'FormData' | 'fetch', value: unknown): void {
   Object.defineProperty(globalThis, name, { configurable: true, writable: true, value })
 }
 
@@ -23,12 +33,11 @@ beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' })
 })
 
-enableAutoUnmount(afterEach)
-
-afterEach(() => {
+afterEach(async () => {
+  vi.useRealTimers()
+  await vi.waitFor(() => expect(unroutedRequests).toBe(0))
   server.resetHandlers()
   resetCsrfToken()
-  vi.useRealTimers()
   resetMediaQueries()
   localStorage.clear()
   sessionStorage.clear()
@@ -39,6 +48,8 @@ afterEach(() => {
     .querySelectorAll('meta, link[rel="canonical"], script[type="application/ld+json"]')
     .forEach((element) => element.remove())
 })
+
+enableAutoUnmount(afterEach)
 
 afterAll(() => {
   server.close()
