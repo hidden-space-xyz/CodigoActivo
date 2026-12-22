@@ -48,10 +48,10 @@ export function useTwoFactor() {
 
   const beginSetup = useMutation({
     ...accountMutations.beginAuthenticatorSetup(),
-    onSuccess: async (result) => {
+    onSuccess: (result) => {
       errorMessage.value = ''
       setup.value = result
-      qrCodeUrl.value = await toQrCodeDataUrl(result.authenticatorUri)
+      qrCodeUrl.value = toQrCodeDataUrl(result.authenticatorUri)
     },
     onError: showError,
   })
