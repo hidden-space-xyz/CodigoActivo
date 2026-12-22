@@ -206,8 +206,7 @@ public sealed class AccountEmails(
     /// <exception cref="ArgumentException">The dependent has no birth date.</exception>
     public Task SendComingOfAgeNoticeAsync(User guardian, User dependent, CancellationToken ct)
     {
-        var birthDate =
-            dependent.BirthDate
+        var birthDate = dependent.BirthDate
             ?? throw new ArgumentException("The dependent has no birth date.", nameof(dependent));
         var message = composer.ComingOfAgeNotice(
             Recipient(guardian),

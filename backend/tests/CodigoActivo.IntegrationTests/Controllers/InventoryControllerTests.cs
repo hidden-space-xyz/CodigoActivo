@@ -309,38 +309,32 @@ public sealed class InventoryControllerTests(CodigoActivoWebAppFactory factory)
 
         var retyped = await client.PutJsonAsync(
             url,
-            Redefined(
-                category,
-                column =>
-                    column.Name == "Cantidad"
-                        ? Kept(column) with
-                        {
-                            Type = InventoryColumnType.Number,
-                        }
-                        : Kept(column)
+            Redefined(category, column =>
+                column.Name == "Cantidad"
+                    ? Kept(column) with
+                    {
+                        Type = InventoryColumnType.Number,
+                    }
+                    : Kept(column)
             ),
             Ct
         );
         var withoutOption = await client.PutJsonAsync(
             url,
-            Redefined(
-                category,
-                column =>
-                    column.Name == "Talla"
-                        ? Kept(column) with
-                        {
-                            Options = [.. Kept(column).Options.Skip(1)],
-                        }
-                        : Kept(column)
+            Redefined(category, column =>
+                column.Name == "Talla"
+                    ? Kept(column) with
+                    {
+                        Options = [.. Kept(column).Options.Skip(1)],
+                    }
+                    : Kept(column)
             ),
             Ct
         );
         var required = await client.PutJsonAsync(
             url,
-            Redefined(
-                category,
-                column =>
-                    column.Name == "Color" ? Kept(column) with { Required = true } : Kept(column)
+            Redefined(category, column =>
+                column.Name == "Color" ? Kept(column) with { Required = true } : Kept(column)
             ),
             Ct
         );

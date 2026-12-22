@@ -20,12 +20,10 @@ internal static class ApiOutputCacheConfiguration
                 options.AddPolicy(tag, policy => policy.Expire(CacheLifetime).Tag(tag));
             }
 
-            options.AddPolicy(
-                OutputCachePolicies.Seo,
-                policy =>
-                    policy
-                        .Expire(CacheLifetime)
-                        .Tag(CacheTags.Events, CacheTags.News, CacheTags.Resources)
+            options.AddPolicy(OutputCachePolicies.Seo, policy =>
+                policy
+                    .Expire(CacheLifetime)
+                    .Tag(CacheTags.Events, CacheTags.News, CacheTags.Resources)
             );
         });
 

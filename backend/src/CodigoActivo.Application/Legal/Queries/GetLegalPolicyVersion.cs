@@ -36,15 +36,14 @@ public sealed class GetLegalPolicyVersionQueryHandler(IReadStore readStore, IQue
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        var response =
-            await executor.FirstOrDefaultAsync(
-                readStore
-                    .LegalPolicies.Where(policy =>
-                        policy.Kind == query.Kind && policy.Version == query.Version
-                    )
-                    .Select(LegalPolicyProjections.InForce),
-                ct
-            )
+        var response = await executor.FirstOrDefaultAsync(
+            readStore
+                .LegalPolicies.Where(policy =>
+                    policy.Kind == query.Kind && policy.Version == query.Version
+                )
+                .Select(LegalPolicyProjections.InForce),
+            ct
+        )
             ?? await executor.FirstOrDefaultAsync(
                 readStore
                     .LegalPolicyVersions.Where(version =>

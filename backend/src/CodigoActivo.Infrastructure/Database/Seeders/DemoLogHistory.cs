@@ -312,10 +312,8 @@ internal sealed class DemoLogHistory : IDisposable
             );
         }
 
-        Diagnose<AccountLockoutLog>(
-            lockedAt.AddMilliseconds(-40),
-            lockingTrace,
-            logger => logger.PasswordLockoutTriggered(maxFailedLogins)
+        Diagnose<AccountLockoutLog>(lockedAt.AddMilliseconds(-40), lockingTrace, logger =>
+            logger.PasswordLockoutTriggered(maxFailedLogins)
         );
         Record(
             lockedAt.AddMilliseconds(-40),
@@ -367,13 +365,12 @@ internal sealed class DemoLogHistory : IDisposable
 
     private void AddEventManagement()
     {
-        var target =
-            facts
-                .Signups.Where(s => InSpan(s.CreatedAt))
-                .GroupBy(s => s.EventId)
-                .OrderByDescending(group => group.Count())
-                .Select(group => facts.Events.FirstOrDefault(ev => ev.Id == group.Key))
-                .FirstOrDefault(ev => ev is not null)
+        var target = facts
+            .Signups.Where(s => InSpan(s.CreatedAt))
+            .GroupBy(s => s.EventId)
+            .OrderByDescending(group => group.Count())
+            .Select(group => facts.Events.FirstOrDefault(ev => ev.Id == group.Key))
+            .FirstOrDefault(ev => ev is not null)
             ?? (facts.Events.Count > 0 ? facts.Events[0] : null);
         if (target is not null)
         {
@@ -403,17 +400,14 @@ internal sealed class DemoLogHistory : IDisposable
             AuditOutcome.Rejected,
             nameof(ApplicationErrorCode.EmailSendFailed)
         );
-        Diagnose<ManualEmailDispatcher>(
-            at.AddMilliseconds(-60),
-            failed,
-            logger =>
-                logger.ManualEmailQueueFailed(
-                    recipients,
-                    new NpgsqlException(
-                        "Exception while reading from stream",
-                        new TimeoutException("Timeout during reading attempt")
-                    )
+        Diagnose<ManualEmailDispatcher>(at.AddMilliseconds(-60), failed, logger =>
+            logger.ManualEmailQueueFailed(
+                recipients,
+                new NpgsqlException(
+                    "Exception while reading from stream",
+                    new TimeoutException("Timeout during reading attempt")
                 )
+            )
         );
 
         var retried = at.AddMinutes(5);
@@ -642,10 +636,8 @@ internal sealed class DemoLogHistory : IDisposable
             );
         }
 
-        Diagnose<AccountLockoutLog>(
-            lockedAt.AddMilliseconds(-40),
-            lockingTrace,
-            logger => logger.TwoFactorLockoutTriggered(maxFailedCodes)
+        Diagnose<AccountLockoutLog>(lockedAt.AddMilliseconds(-40), lockingTrace, logger =>
+            logger.TwoFactorLockoutTriggered(maxFailedCodes)
         );
         Record(
             lockedAt.AddMilliseconds(-40),
@@ -696,33 +688,24 @@ internal sealed class DemoLogHistory : IDisposable
         }
 
         var outage = Local(Today.AddDays(-9), 18, 5);
-        Diagnose<EmailOutboxDeliverer>(
-            outage,
-            default,
-            logger => logger.EmailDeliveryPaused(1, ServiceUnavailable())
+        Diagnose<EmailOutboxDeliverer>(outage, default, logger =>
+            logger.EmailDeliveryPaused(1, ServiceUnavailable())
         );
-        Diagnose<EmailOutboxDeliverer>(
-            outage.AddMinutes(17),
-            default,
-            logger =>
-                logger.EmailDeliveryPaused(
-                    10,
-                    new EmailDeliveryException(
-                        EmailDeliveryFailure.ServerUnavailable,
-                        "Could not open a session with the SMTP server: SocketException",
-                        new SocketException((int)SocketError.ConnectionRefused)
-                    )
+        Diagnose<EmailOutboxDeliverer>(outage.AddMinutes(17), default, logger =>
+            logger.EmailDeliveryPaused(
+                10,
+                new EmailDeliveryException(
+                    EmailDeliveryFailure.ServerUnavailable,
+                    "Could not open a session with the SMTP server: SocketException",
+                    new SocketException((int)SocketError.ConnectionRefused)
                 )
+            )
         );
-        Diagnose<EmailOutboxDeliverer>(
-            outage.AddMinutes(18),
-            default,
-            logger => logger.EmailsExpired(2, EmailKind.TwoFactorCode)
+        Diagnose<EmailOutboxDeliverer>(outage.AddMinutes(18), default, logger =>
+            logger.EmailsExpired(2, EmailKind.TwoFactorCode)
         );
-        Diagnose<EmailOutboxDeliverer>(
-            outage.AddMinutes(38),
-            default,
-            logger => logger.EmailDeliveryPaused(30, ServiceUnavailable())
+        Diagnose<EmailOutboxDeliverer>(outage.AddMinutes(38), default, logger =>
+            logger.EmailDeliveryPaused(30, ServiceUnavailable())
         );
     }
 
@@ -822,8 +805,7 @@ internal sealed class DemoLogHistory : IDisposable
         ActivityTraceId? sharedTrace = null
     )
     {
-        var trace =
-            sharedTrace
+        var trace = sharedTrace
             ?? (caller.Type is AuditActorType.System ? default : ActivityTraceId.CreateRandom());
         if (InSpan(at))
         {
@@ -1007,8 +989,8 @@ internal sealed class DemoLogHistory : IDisposable
 
         public LogEvent Take()
         {
-            var logEvent =
-                last ?? throw new InvalidOperationException("The log method wrote no event.");
+            var logEvent = last
+                ?? throw new InvalidOperationException("The log method wrote no event.");
             last = null;
             return logEvent;
         }

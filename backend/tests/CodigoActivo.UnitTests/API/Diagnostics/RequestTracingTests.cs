@@ -35,14 +35,11 @@ public sealed class RequestTracingTests
         traceId.Should().BeNull();
         traceState.Should().BeNull();
         IsolatedTracePropagator
-            .Instance.ExtractBaggage(
-                headers,
-                static (carrier, name, out value, out values) =>
-                {
-                    values = null;
-                    value = ((Dictionary<string, string>)carrier!).GetValueOrDefault(name);
-                }
-            )
+            .Instance.ExtractBaggage(headers, static (carrier, name, out value, out values) =>
+            {
+                values = null;
+                value = ((Dictionary<string, string>)carrier!).GetValueOrDefault(name);
+            })
             .Should()
             .BeNull();
     }
@@ -53,10 +50,8 @@ public sealed class RequestTracingTests
         using var activity = new Activity("outgoing").Start();
         var written = new List<string>();
 
-        IsolatedTracePropagator.Instance.Inject(
-            activity,
-            written,
-            static (carrier, name, _) => ((List<string>)carrier!).Add(name)
+        IsolatedTracePropagator.Instance.Inject(activity, written, static (carrier, name, _) =>
+            ((List<string>)carrier!).Add(name)
         );
 
         written.Should().BeEmpty();

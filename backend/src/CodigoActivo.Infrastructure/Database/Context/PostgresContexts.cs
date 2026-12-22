@@ -34,12 +34,10 @@ public static class PostgresContexts
         ArgumentNullException.ThrowIfNull(options);
 
         return options
-            .UseNpgsql(
-                PreparingStatements(connectionString),
-                npgsql =>
-                    npgsql
-                        .SetPostgresVersion(ServerVersion)
-                        .MigrationsAssembly(typeof(CodigoActivoDbContext).Assembly.FullName)
+            .UseNpgsql(PreparingStatements(connectionString), npgsql =>
+                npgsql
+                    .SetPostgresVersion(ServerVersion)
+                    .MigrationsAssembly(typeof(CodigoActivoDbContext).Assembly.FullName)
             )
             .UseSnakeCaseNamingConvention();
     }
@@ -58,9 +56,8 @@ public static class PostgresContexts
         ArgumentNullException.ThrowIfNull(options);
 
         return options
-            .UseNpgsql(
-                PreparingStatements(connectionString),
-                npgsql => npgsql.SetPostgresVersion(ServerVersion)
+            .UseNpgsql(PreparingStatements(connectionString), npgsql =>
+                npgsql.SetPostgresVersion(ServerVersion)
             )
             .UseSnakeCaseNamingConvention()
             .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);

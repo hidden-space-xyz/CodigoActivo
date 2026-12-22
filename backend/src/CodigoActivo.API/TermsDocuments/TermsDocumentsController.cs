@@ -60,9 +60,8 @@ public class TermsDocumentsController : ApiControllerBase
         CancellationToken ct
     )
     {
-        return await ToCreatedAfterAsync(
-            await handler.HandleAsync(request.ToCommand(), ct),
-            id => getById.HandleAsync(new GetTermsDocumentByIdQuery(id), ct)
+        return await ToCreatedAfterAsync(await handler.HandleAsync(request.ToCommand(), ct), id =>
+            getById.HandleAsync(new GetTermsDocumentByIdQuery(id), ct)
         );
     }
 

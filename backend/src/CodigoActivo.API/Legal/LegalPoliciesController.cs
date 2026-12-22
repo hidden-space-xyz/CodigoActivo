@@ -67,9 +67,8 @@ public class LegalPoliciesController : ApiControllerBase
         CancellationToken ct
     )
     {
-        return await ToOkAfterAsync(
-            await handler.HandleAsync(request.ToCommand(kind), ct),
-            () => getPolicy.HandleAsync(new GetLegalPolicyQuery(kind), ct)
+        return await ToOkAfterAsync(await handler.HandleAsync(request.ToCommand(kind), ct), () =>
+            getPolicy.HandleAsync(new GetLegalPolicyQuery(kind), ct)
         );
     }
 

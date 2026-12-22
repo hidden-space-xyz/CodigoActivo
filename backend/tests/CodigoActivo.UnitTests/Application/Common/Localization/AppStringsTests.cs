@@ -87,9 +87,8 @@ public sealed class AppStringsTests
     private static string Stripped(string value, string key)
     {
         return key.EndsWith("Html", StringComparison.Ordinal)
-            ? AllowedHtmlTags.Aggregate(
-                value,
-                (current, tag) => current.Replace(tag, string.Empty, StringComparison.Ordinal)
+            ? AllowedHtmlTags.Aggregate(value, (current, tag) =>
+                current.Replace(tag, string.Empty, StringComparison.Ordinal)
             )
             : value;
     }

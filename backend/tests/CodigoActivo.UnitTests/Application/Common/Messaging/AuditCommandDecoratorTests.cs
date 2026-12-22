@@ -320,14 +320,11 @@ public sealed class AuditCommandDecoratorTests
         string? audited = null;
         string? unaudited = null;
 
-        await HandleAsync<PurgeDataHistoryCommand, Result<int>>(
-            new PurgeDataHistoryCommand(),
-            _ =>
-            {
-                audited = commandScope.Command;
-                return 0;
-            }
-        );
+        await HandleAsync<PurgeDataHistoryCommand, Result<int>>(new PurgeDataHistoryCommand(), _ =>
+        {
+            audited = commandScope.Command;
+            return 0;
+        });
         await HandleAsync<SaveEventRatingCommand, Result>(
             new SaveEventRatingCommand(EventId.New(), 5, null, null, null),
             _ =>
@@ -363,13 +360,11 @@ public sealed class AuditCommandDecoratorTests
     {
         currentUser.Id = null;
 
-        await HandleAsync<PurgeDataHistoryCommand, Result<int>>(
-            new PurgeDataHistoryCommand(),
-            _ => 0
+        await HandleAsync<PurgeDataHistoryCommand, Result<int>>(new PurgeDataHistoryCommand(), _ =>
+            0
         );
-        await HandleAsync<PurgeDataHistoryCommand, Result<int>>(
-            new PurgeDataHistoryCommand(),
-            _ => 3
+        await HandleAsync<PurgeDataHistoryCommand, Result<int>>(new PurgeDataHistoryCommand(), _ =>
+            3
         );
 
         var record = trail.Records.Should().ContainSingle().Subject;
@@ -487,9 +482,8 @@ public sealed class AuditCommandDecoratorTests
         subject.Name(UserId.New());
         var target = UserId.New();
 
-        await HandleAsync<DeleteUserCommand, Result>(
-            new DeleteUserCommand(target),
-            _ => Result.Success()
+        await HandleAsync<DeleteUserCommand, Result>(new DeleteUserCommand(target), _ =>
+            Result.Success()
         );
 
         trail

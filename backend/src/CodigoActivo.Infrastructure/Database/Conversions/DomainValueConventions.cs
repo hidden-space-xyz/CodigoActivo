@@ -82,11 +82,10 @@ internal static class DomainValueConventions
         private static Expression<Func<Guid, TId>> FromProvider()
         {
             var value = Expression.Parameter(typeof(Guid), "value");
-            var constructor =
-                typeof(TId).GetConstructor(
-                    BindingFlags.Public | BindingFlags.Instance,
-                    [typeof(Guid)]
-                )
+            var constructor = typeof(TId).GetConstructor(
+                BindingFlags.Public | BindingFlags.Instance,
+                [typeof(Guid)]
+            )
                 ?? throw new InvalidOperationException(
                     $"{typeof(TId).Name} needs a Guid constructor."
                 );

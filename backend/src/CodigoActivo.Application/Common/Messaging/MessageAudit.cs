@@ -47,9 +47,8 @@ public static class MessageAudit
     {
         ArgumentNullException.ThrowIfNull(message);
 
-        var suffix = Array.Find(
-            Suffixes,
-            candidate => message.Name.EndsWith(candidate, StringComparison.Ordinal)
+        var suffix = Array.Find(Suffixes, candidate =>
+            message.Name.EndsWith(candidate, StringComparison.Ordinal)
         );
         return suffix is null ? message.Name : message.Name[..^suffix.Length];
     }
@@ -148,35 +147,31 @@ public static class MessageAudit
 
     private static PropertyInfo[] PropertiesOf(Type type)
     {
-        return PropertiesByType.GetOrAdd(
-            type,
-            static candidate =>
-                [
-                    .. candidate
-                        .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                        .Where(property =>
-                            property.GetIndexParameters().Length is 0
-                            && !property.IsDefined(typeof(UnauditedAttribute), inherit: false)
-                        )
-                        .OrderBy(property => property.MetadataToken),
-                ]
+        return PropertiesByType.GetOrAdd(type, static candidate =>
+            [
+                .. candidate
+                    .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                    .Where(property =>
+                        property.GetIndexParameters().Length is 0
+                        && !property.IsDefined(typeof(UnauditedAttribute), inherit: false)
+                    )
+                    .OrderBy(property => property.MetadataToken),
+            ]
         );
     }
 
     private static PropertyInfo? IdValueOf(Type type)
     {
-        return IdValueByType.GetOrAdd(
-            type,
-            static candidate =>
-                candidate.IsValueType
-                && candidate
-                    .GetInterfaces()
-                    .Any(contract =>
-                        contract.IsGenericType
-                        && contract.GetGenericTypeDefinition() == typeof(IEntityId<>)
-                    )
-                    ? candidate.GetProperty(nameof(UserId.Value))
-                    : null
+        return IdValueByType.GetOrAdd(type, static candidate =>
+            candidate.IsValueType
+            && candidate
+                .GetInterfaces()
+                .Any(contract =>
+                    contract.IsGenericType
+                    && contract.GetGenericTypeDefinition() == typeof(IEntityId<>)
+                )
+                ? candidate.GetProperty(nameof(UserId.Value))
+                : null
         );
     }
 

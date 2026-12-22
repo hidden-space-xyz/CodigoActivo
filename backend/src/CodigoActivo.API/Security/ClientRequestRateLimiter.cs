@@ -63,15 +63,12 @@ public static class ClientRequestRateLimiter
         return PartitionedRateLimiter.Create<HttpContext, string>(context =>
             context.GetEndpoint()?.Metadata.GetMetadata<PasswordHashingAttribute>() is not null
                 ? RateLimitPartition.GetNoLimiter(nameof(PasswordHashingAttribute))
-                : RateLimitPartition.GetConcurrencyLimiter(
-                    "api",
-                    _ => new ConcurrencyLimiterOptions
-                    {
-                        PermitLimit = permitLimit,
-                        QueueLimit = queueLimit,
-                        QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
-                    }
-                )
+                : RateLimitPartition.GetConcurrencyLimiter("api", _ => new ConcurrencyLimiterOptions
+                {
+                    PermitLimit = permitLimit,
+                    QueueLimit = queueLimit,
+                    QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                })
         );
     }
 
@@ -90,13 +87,11 @@ public static class ClientRequestRateLimiter
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(permitLimit, 1);
 
-        return ForPolicy(
-            policyName,
-            context =>
-                SlidingWindow(
-                    context.User.GetUserId() is { } userId ? $"user:{userId:N}" : IpKey(context),
-                    permitLimit
-                )
+        return ForPolicy(policyName, context =>
+            SlidingWindow(
+                context.User.GetUserId() is { } userId ? $"user:{userId:N}" : IpKey(context),
+                permitLimit
+            )
         );
     }
 

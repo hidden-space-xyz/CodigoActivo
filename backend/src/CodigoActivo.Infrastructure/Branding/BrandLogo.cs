@@ -15,8 +15,7 @@ internal static class BrandLogo
 
     private static byte[] Read()
     {
-        using var stream =
-            typeof(BrandLogo).Assembly.GetManifestResourceStream(ResourceName)
+        using var stream = typeof(BrandLogo).Assembly.GetManifestResourceStream(ResourceName)
             ?? throw new InvalidOperationException($"Missing embedded resource '{ResourceName}'.");
 
         var buffer = new byte[stream.Length];

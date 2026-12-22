@@ -59,9 +59,9 @@ public sealed class DataHistoryProtector
     public DataHistoryRecord Unprotect(Guid entryId, byte[] payload)
     {
         return JsonSerializer.Deserialize<DataHistoryRecord>(
-                ForEntry(entryId).Unprotect(payload),
-                SerializerOptions
-            ) ?? throw new JsonException("The data history record is empty.");
+            ForEntry(entryId).Unprotect(payload),
+            SerializerOptions
+        ) ?? throw new JsonException("The data history record is empty.");
     }
 
     private IDataProtector ForEntry(Guid entryId)

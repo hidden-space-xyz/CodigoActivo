@@ -78,8 +78,7 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
     /// <returns>The route pattern, or a fixed literal when no endpoint matched.</returns>
     private static string RouteTemplate(HttpContext httpContext)
     {
-        var endpoint =
-            httpContext.Features.Get<IExceptionHandlerFeature>()?.Endpoint
+        var endpoint = httpContext.Features.Get<IExceptionHandlerFeature>()?.Endpoint
             ?? httpContext.GetEndpoint();
 
         return endpoint is RouteEndpoint route ? RawText(route.RoutePattern) : UnmatchedRoute;

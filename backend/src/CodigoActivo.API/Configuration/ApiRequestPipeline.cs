@@ -28,9 +28,8 @@ internal static class ApiRequestPipeline
         app.UseMiddleware<CsrfValidationMiddleware>();
         app.UseOutputCache();
         app.MapControllers();
-        app.MapFallback(
-                "/api/{**path}",
-                context => context.WriteApiErrorAsync(ApiError.NotFound(ErrorCode.EndpointNotFound))
+        app.MapFallback("/api/{**path}", context =>
+                context.WriteApiErrorAsync(ApiError.NotFound(ErrorCode.EndpointNotFound))
             )
             .AllowAnonymous()
             .ExcludeFromDescription();

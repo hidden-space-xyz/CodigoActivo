@@ -67,8 +67,7 @@ public sealed class EventsControllerTests(CodigoActivoWebAppFactory factory)
     )
     {
         var thumbnailId = await SeedThumbnailAsync();
-        var categoryIds =
-            categoryTypeIds
+        var categoryIds = categoryTypeIds
             ?? [categoryTypeId ?? await SeedCategoryTypeAsync(Guid.NewGuid().ToString("N"))];
         var id = Guid.NewGuid();
         var startAt = new DateTimeOffset(start.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);

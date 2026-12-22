@@ -700,10 +700,9 @@ public sealed class ActivitiesAssignmentTests(CodigoActivoWebAppFactory factory)
             CancellationToken cancellationToken = default
         )
         {
-            var savesASignup =
-                eventData
-                    .Context?.ChangeTracker.Entries<Assignment>()
-                    .Any(entry => entry.State == EntityState.Added)
+            var savesASignup = eventData
+                .Context?.ChangeTracker.Entries<Assignment>()
+                .Any(entry => entry.State == EntityState.Added)
                 ?? false;
             if (savesASignup && Interlocked.Exchange(ref rival, null) is { } action)
             {

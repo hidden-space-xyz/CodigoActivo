@@ -67,8 +67,7 @@ public sealed class AuditWriter(
             IReadOnlyList<AuditEntity> named = draft.Message is { } message
                 ? MessageAudit.EntitiesOf(message)
                 : [];
-            var entity =
-                draft.Subject
+            var entity = draft.Subject
                 ?? MessageAudit.EntityOfResult(draft.ResultValue)
                 ?? (named.Count > 0 ? named[0] : null);
             var actor = currentUser.Id;

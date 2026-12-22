@@ -39,17 +39,15 @@ public sealed class DomainEventPublisher(
 
         foreach (var handler in services.GetServices<ICommittedEventsHandler>())
         {
-            await RunAsync(
-                handler,
-                () => handler.HandleAsync(domainEvents, CancellationToken.None)
+            await RunAsync(handler, () =>
+                handler.HandleAsync(domainEvents, CancellationToken.None)
             );
         }
 
         foreach (var domainEvent in domainEvents)
         {
-            var publishOne = PublishOneByEvent.GetOrAdd(
-                domainEvent.GetType(),
-                eventType => PublishOneMethod.MakeGenericMethod(eventType)
+            var publishOne = PublishOneByEvent.GetOrAdd(domainEvent.GetType(), eventType =>
+                PublishOneMethod.MakeGenericMethod(eventType)
             );
             await (Task)publishOne.Invoke(this, [domainEvent])!;
         }

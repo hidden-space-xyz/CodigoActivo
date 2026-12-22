@@ -426,8 +426,7 @@ public class User : AggregateRoot<UserId>
     {
         EnsurePlannedHere(change);
         ArgumentException.ThrowIfNullOrWhiteSpace(codeHash);
-        var newEmail =
-            change.NewEmail
+        var newEmail = change.NewEmail
             ?? throw new ArgumentException("The profile change keeps the email.", nameof(change));
         EmailChange = EmailChange.Request(newEmail, codeHash, now, lifetime);
         ApplyKeepingEmail(change, NewsConsentSource.Profile, now);
@@ -458,8 +457,7 @@ public class User : AggregateRoot<UserId>
     public void ConfirmEmailChange(DateTimeOffset now)
     {
         var previousEmail = Email;
-        Email =
-            EmailChange.NewEmail
+        Email = EmailChange.NewEmail
             ?? throw new InvalidOperationException("No email change is waiting for confirmation.");
         ClearEmailChange();
         ClearPasswordResetCode();

@@ -36,15 +36,14 @@ internal static class ResultFailure
 
     private static Func<Error, object> FactoryFor(Type resultType)
     {
-        var conversion =
-            resultType
-                .GetMethods(BindingFlags.Public | BindingFlags.Static)
-                .SingleOrDefault(method =>
-                    method.Name == "op_Implicit"
-                    && method.ReturnType == resultType
-                    && method.GetParameters() is [{ ParameterType: var parameter }]
-                    && parameter == typeof(Error)
-                )
+        var conversion = resultType
+            .GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .SingleOrDefault(method =>
+                method.Name == "op_Implicit"
+                && method.ReturnType == resultType
+                && method.GetParameters() is [{ ParameterType: var parameter }]
+                && parameter == typeof(Error)
+            )
             ?? throw new InvalidOperationException($"{resultType.Name} cannot carry a failure.");
         return error => conversion.Invoke(null, [error])!;
     }

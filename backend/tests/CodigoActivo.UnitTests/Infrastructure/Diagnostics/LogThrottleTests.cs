@@ -42,17 +42,13 @@ public sealed class LogThrottleTests
         var throttle = new LogThrottle(Interval);
         var entered = 0;
 
-        Parallel.For(
-            0,
-            64,
-            _ =>
+        Parallel.For(0, 64, _ =>
+        {
+            if (throttle.TryEnter(Now))
             {
-                if (throttle.TryEnter(Now))
-                {
-                    Interlocked.Increment(ref entered);
-                }
+                Interlocked.Increment(ref entered);
             }
-        );
+        });
 
         entered.Should().Be(1);
     }

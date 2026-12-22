@@ -92,31 +92,24 @@ internal static class ApiSecurityConfiguration
                         .HttpContext.RequestServices.GetRequiredService<SessionTicketValidator>()
                         .ValidateAsync(context);
             })
-            .AddCookie(
-                TwoFactorAuthentication.Scheme,
-                options =>
-                {
-                    ApplyCookiePolicy(
-                        options.Cookie,
-                        builder.Environment,
-                        "CodigoActivo.TwoFactor"
-                    );
-                    options.SlidingExpiration = false;
+            .AddCookie(TwoFactorAuthentication.Scheme, options =>
+            {
+                ApplyCookiePolicy(options.Cookie, builder.Environment, "CodigoActivo.TwoFactor");
+                options.SlidingExpiration = false;
 
-                    options.Events.OnRedirectToLogin = context =>
-                        context.HttpContext.WriteApiErrorAsync(
-                            ApiError.Unauthorized(ErrorCode.TwoFactorChallengeExpired)
-                        );
-                    options.Events.OnRedirectToAccessDenied = context =>
-                        context.HttpContext.WriteApiErrorAsync(
-                            ApiError.Forbidden(ErrorCode.AccessDenied)
-                        );
-                    options.Events.OnValidatePrincipal = context =>
-                        context
-                            .HttpContext.RequestServices.GetRequiredService<TwoFactorTicketValidator>()
-                            .ValidateAsync(context);
-                }
-            );
+                options.Events.OnRedirectToLogin = context =>
+                    context.HttpContext.WriteApiErrorAsync(
+                        ApiError.Unauthorized(ErrorCode.TwoFactorChallengeExpired)
+                    );
+                options.Events.OnRedirectToAccessDenied = context =>
+                    context.HttpContext.WriteApiErrorAsync(
+                        ApiError.Forbidden(ErrorCode.AccessDenied)
+                    );
+                options.Events.OnValidatePrincipal = context =>
+                    context
+                        .HttpContext.RequestServices.GetRequiredService<TwoFactorTicketValidator>()
+                        .ValidateAsync(context);
+            });
 
         builder
             .Services.AddOptions<CookieAuthenticationOptions>(

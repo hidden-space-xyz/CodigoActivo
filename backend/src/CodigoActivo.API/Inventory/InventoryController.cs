@@ -113,9 +113,8 @@ public class InventoryController : ApiControllerBase
     )
     {
         var id = InventoryCategoryId.From(categoryId);
-        return await ToOkAfterAsync(
-            await handler.HandleAsync(request.ToCommand(id), ct),
-            () => getById.HandleAsync(new GetInventoryCategoryByIdQuery(id), ct)
+        return await ToOkAfterAsync(await handler.HandleAsync(request.ToCommand(id), ct), () =>
+            getById.HandleAsync(new GetInventoryCategoryByIdQuery(id), ct)
         );
     }
 

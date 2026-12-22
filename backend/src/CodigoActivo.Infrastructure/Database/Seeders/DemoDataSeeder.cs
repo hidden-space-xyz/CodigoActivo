@@ -1029,10 +1029,8 @@ public sealed class DemoDataSeeder(
 
     private Task StoreImagesAsync(DemoGraph graph, CancellationToken ct)
     {
-        return Parallel.ForEachAsync(
-            graph.Files,
-            ct,
-            (file, token) => new ValueTask(SaveVariantsAsync(file.Id, Draw(graph, file.Id), token))
+        return Parallel.ForEachAsync(graph.Files, ct, (file, token) =>
+            new ValueTask(SaveVariantsAsync(file.Id, Draw(graph, file.Id), token))
         );
     }
 

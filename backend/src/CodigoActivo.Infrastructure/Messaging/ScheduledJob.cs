@@ -32,10 +32,8 @@ public sealed record ScheduledJob(
     public static ScheduledJob Of<TCommand>(TimeSpan interval)
         where TCommand : ICommand<Result<int>>, new()
     {
-        return new ScheduledJob(
-            typeof(TCommand).Name,
-            interval,
-            (scopes, ct) => ScheduledCommandRunner.RunAsync(scopes, new TCommand(), ct)
+        return new ScheduledJob(typeof(TCommand).Name, interval, (scopes, ct) =>
+            ScheduledCommandRunner.RunAsync(scopes, new TCommand(), ct)
         );
     }
 
@@ -51,14 +49,10 @@ public sealed record ScheduledJob(
         where TFirst : ICommand<Result<int>>, new()
         where TThen : ICommand<Result<int>>, new()
     {
-        return new ScheduledJob(
-            typeof(TFirst).Name,
-            interval,
-            async (scopes, ct) =>
-            {
-                await ScheduledCommandRunner.RunAsync(scopes, new TFirst(), ct);
-                await ScheduledCommandRunner.RunAsync(scopes, new TThen(), ct);
-            }
-        );
+        return new ScheduledJob(typeof(TFirst).Name, interval, async (scopes, ct) =>
+        {
+            await ScheduledCommandRunner.RunAsync(scopes, new TFirst(), ct);
+            await ScheduledCommandRunner.RunAsync(scopes, new TThen(), ct);
+        });
     }
 }

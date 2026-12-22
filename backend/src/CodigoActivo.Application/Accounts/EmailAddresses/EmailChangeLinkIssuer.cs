@@ -49,8 +49,7 @@ public sealed class EmailChangeLinkIssuer(
         CancellationToken ct
     )
     {
-        var newEmail =
-            change.NewEmail
+        var newEmail = change.NewEmail
             ?? throw new ArgumentException("The profile change keeps the email.", nameof(change));
         var code = AccountTokens.Create();
         var holder = await users.GetByEmailAsync(newEmail, ct);

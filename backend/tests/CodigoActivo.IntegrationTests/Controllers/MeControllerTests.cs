@@ -87,8 +87,8 @@ public sealed class MeControllerTests(CodigoActivoWebAppFactory factory)
     > ReadAssignedAsync(HttpResponseMessage response)
     {
         return await response.ReadJsonAsync<
-                List<Application.Activities.Contracts.AssignedActivityResponse>
-            >(Ct) ?? [];
+            List<Application.Activities.Contracts.AssignedActivityResponse>
+        >(Ct) ?? [];
     }
 
     [Fact]

@@ -386,17 +386,13 @@ public sealed class EmailSendLimiterTests
         var limiter = Limiter(options, new TestClock());
 
         var granted = 0;
-        Parallel.For(
-            0,
-            200,
-            _ =>
+        Parallel.For(0, 200, _ =>
+        {
+            if (Consume(limiter, Recipient) is EmailLimitScope.None)
             {
-                if (Consume(limiter, Recipient) is EmailLimitScope.None)
-                {
-                    Interlocked.Increment(ref granted);
-                }
+                Interlocked.Increment(ref granted);
             }
-        );
+        });
 
         granted.Should().Be(options.RecipientBurst);
     }

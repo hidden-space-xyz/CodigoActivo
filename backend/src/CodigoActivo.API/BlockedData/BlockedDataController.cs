@@ -137,9 +137,8 @@ public class BlockedDataController : ApiControllerBase
         CancellationToken ct
     )
     {
-        return await ToCreatedAfterAsync(
-            await handler.HandleAsync(request.ToCommand(), ct),
-            id => getById.HandleAsync(new GetBlockedDataConsultationQuery(id), ct)
+        return await ToCreatedAfterAsync(await handler.HandleAsync(request.ToCommand(), ct), id =>
+            getById.HandleAsync(new GetBlockedDataConsultationQuery(id), ct)
         );
     }
 

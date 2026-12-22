@@ -86,8 +86,7 @@ public sealed class ReadModelMappingTests : IDisposable
 
     private static Type StoredType(IProperty property)
     {
-        var type =
-            property.GetValueConverter()?.ProviderClrType
+        var type = property.GetValueConverter()?.ProviderClrType
             ?? property.GetProviderClrType()
             ?? property.ClrType;
         return Nullable.GetUnderlyingType(type) ?? type;

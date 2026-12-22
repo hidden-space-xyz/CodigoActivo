@@ -87,8 +87,7 @@ public sealed class AccountEraser(
 
     private async Task ReturnPrivacyOfficerAsync(CancellationToken ct)
     {
-        var successor =
-            await users.GetByIdAsync(InitialAdministrator.Id, ct)
+        var successor = await users.GetByIdAsync(InitialAdministrator.Id, ct)
             ?? throw new InvalidOperationException("The initial administrator always exists.");
         if (successor.DesignateAsPrivacyOfficer(clock.UtcNow).IsFailure)
         {
