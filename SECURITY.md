@@ -4,7 +4,8 @@
 
 Report security issues privately through **Security → Advisories → Report a vulnerability** in the GitHub
 repository. Do not open a public issue. Include the affected version or commit, impact, reproduction steps
-and any suggested mitigation. The project supports the latest deployed version from `master`.
+and any suggested mitigation, but never real personal data. Fixes are published in a new release, so only the
+[latest one](https://github.com/hidden-space-xyz/CodigoActivo/releases/latest) is supported.
 
 ## Security model
 

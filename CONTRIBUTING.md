@@ -1,10 +1,11 @@
 # Contributing
 
-This guide covers the repository layout, local setup, commands, test suites, pull requests and the
+This guide covers the repository layout, local setup, commands, tests, pull requests and the
 [architecture](#architecture) of both applications; read the latter before changing boundaries between
 projects or frontend layers. Coding conventions live in [backend/AGENTS.md](backend/AGENTS.md) and
-[frontend/AGENTS.md](frontend/AGENTS.md), runtime configuration in [DEPLOYMENT.md](DEPLOYMENT.md), and
-authentication and trust boundaries in [SECURITY.md](SECURITY.md).
+[frontend/AGENTS.md](frontend/AGENTS.md), runtime configuration in [DEPLOYMENT.md](DEPLOYMENT.md), the release
+pipeline in [.github/workflows/README.md](.github/workflows/README.md), and authentication and trust boundaries
+in [SECURITY.md](SECURITY.md).
 
 ## Repository layout
 
@@ -154,7 +155,12 @@ npm run check           # Complete frontend gate, coverage included
 
 The remaining scripts are in `package.json`.
 
-## End-to-end tests
+## Tests
+
+The unit, integration and architecture tests of each application run with its [commands](#commands). The two
+suites below exercise the whole running stack.
+
+### End-to-end tests
 
 `tests/e2e/` is a [Playwright](https://playwright.dev/) suite in TypeScript that drives the SPA in Chromium
 through the journeys of each kind of user: visitors, participants, members, sponsors, guardians, activity
@@ -187,7 +193,7 @@ resets with a new API process: after several runs in an hour, restart `api` or r
 The HTML report and the traces of failed tests are written to `tests/e2e/results/`. Conventions are in
 [tests/e2e/AGENTS.md](tests/e2e/AGENTS.md).
 
-## Performance tests
+### Performance tests
 
 `tests/performance/` is a [Grafana k6](https://grafana.com/docs/k6/) suite that loads the API the way the SPA
 does, to find what needs optimizing before people do. It runs only in Docker, as its own Compose project with
@@ -274,10 +280,9 @@ An API change is complete only when both applications agree:
 
 ## Pull requests
 
-CI runs only on pushes to `master`, so pull requests and `develop` are checked locally (only CodeQL also scans
-pushes to `develop`); see [DEPLOYMENT.md](DEPLOYMENT.md#releases-and-upgrades). Dependabot
-(`.github/dependabot.yml`) opens one grouped pull request against `develop` every Saturday at 00:00
-(Europe/Madrid).
+Branch from `develop` and open the pull request against it; `master` only receives release merges. CI runs only
+on pushes to `master`, so pull requests and `develop` are checked locally (only CodeQL also scans pushes to
+`develop`); see [.github/workflows/README.md](.github/workflows/README.md).
 
 Before opening a pull request:
 
@@ -288,7 +293,7 @@ Before opening a pull request:
    suite nor the performance one.
 4. Update the owning document when behavior, configuration, architecture or security changes.
 5. Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:`, and so on); the
-   commit types decide the next release version.
+   commit types decide the [next release version](.github/workflows/README.md#versioning).
 
 ## Architecture
 

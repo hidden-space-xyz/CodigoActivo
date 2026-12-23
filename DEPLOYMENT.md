@@ -376,45 +376,10 @@ reset link; `web` keeps the base mapping on all IPv4 interfaces. Visual Studio u
 through `backend/docker-compose.dcproj`. In Development the API also writes its log to the console; the
 overlay limits that container log to two files of 5 MB.
 
-## Releases and upgrades
+## Upgrading
 
-### CI and code scanning
-
-Only pushes to `master` start CI, merged pull requests included; open pull requests and pushes to `develop`
-run none of it. The backend build, its architecture, unit and integration tests with 95% coverage, and the
-frontend checks must pass before publishing. The Docker workflow is a reusable CI stage; it does not run
-independently or on a schedule.
-
-Pushes to `develop` or `master` that change `backend/`, `frontend/`, `tests/` or the workflow itself start the
-CodeQL workflow, which is independent of CI and does not gate publishing. A newer push to the same branch
-cancels the scan in progress. Findings never fail the run; review them in the repository's code scanning
-alerts or in the `codeql-sarif-<language>` workflow artifacts, retained for 7 days. Only a broken build,
-analysis or upload fails it. C# analysis uses a full .NET 10 build under CodeQL tracing, including source
-generators and test projects; results located in `obj/` or `bin/` (generated code) are dropped before upload.
-JavaScript/TypeScript uses the build-free analysis mode.
-
-### Versions
-
-API and UI share one version and one GitHub release, tagged `vX.Y.Z`. Every commit since the highest stable
-`vX.Y.Z` tag is considered; with no matching tag, the baseline is `0.0.0` and the full commit history is
-considered. The largest Conventional Commit increment wins: any type with `!` = major, `feat` = minor, and any
-other commit (`fix`, `perf`, `refactor`, `docs`, `chore`, Dependabot's `bump`, merge commits, non-conventional
-subjects, ...) = patch, so every merge or commit that reaches `master` publishes a release. Scopes are
-optional; for squash merges use a conventional pull request title. Normal merges also inspect branch commits.
-Only when there is no commit since the latest tag, as in a rerun of the released commit, is publishing skipped
-for both containers.
-
-Each release builds and pushes both GHCR images with the same `X.Y.Z`, even when only one component changed.
-Only after both pushes succeed does the final job update their `latest` tags and create one GitHub release
-with generated notes and pull commands for both images at the checked commit. Versions are not stored in
-project files. Runs are serialized without canceling an active release; GitHub may replace a pending run
-with a newer push, whose commit range still includes unreleased changes. Reruns skip an already released
-version; rerunning a commit older than the latest release is rejected. GitHub Actions needs permission to
-write repository contents, packages and security events.
-
-### Upgrading
-
-The production Compose file follows `latest`. Upgrade with `docker compose pull && docker compose up -d`; the
+The production Compose file follows `latest`, which every [release](.github/workflows/README.md#container-publication)
+updates for both images. Upgrade with `docker compose pull && docker compose up -d`; the
 API applies pending migrations when it starts and nothing reverts them, so back up the volumes and `secrets/`
 first. Then review the output of `docker compose logs api`, the «Diagnóstico» page and `logs-db` (see
 [SECURITY.md](SECURITY.md#logging)), and run a smoke test.

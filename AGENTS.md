@@ -1,40 +1,54 @@
-# Repository guidance for coding agents
+# Repository Guidelines
+
+## Project Structure & Module Organization
 
 `<Codigoactivo/>` is a same-origin web application: a .NET 10 API in `backend/` and a Vue 3/TypeScript SPA in
-`frontend/`. Read the document that owns the area you are changing:
+`frontend/`, with the suites that test the whole running stack in `tests/`. Read the document that owns the area
+you are changing:
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): local setup, commands, migrations, test suites, pull requests, domain
-  language, boundaries, data flow and API contract.
-- [DEPLOYMENT.md](DEPLOYMENT.md): Compose, environment variables, email delivery and releases.
+- [CONTRIBUTING.md](CONTRIBUTING.md): local setup, commands, migrations, tests, pull requests, domain language,
+  boundaries, data flow and API contract.
+- [DEPLOYMENT.md](DEPLOYMENT.md): Compose, environment variables, email delivery and upgrades.
 - [SECURITY.md](SECURITY.md): authentication, trust boundaries, abuse controls, privacy, logging and retention.
-
-Backend and frontend coding conventions live in [backend/AGENTS.md](backend/AGENTS.md) and
-[frontend/AGENTS.md](frontend/AGENTS.md), those of the end-to-end suite in
-[tests/e2e/AGENTS.md](tests/e2e/AGENTS.md) and those of the performance suite in
-[tests/performance/AGENTS.md](tests/performance/AGENTS.md).
-
-## Documentation
+- [.github/workflows/README.md](.github/workflows/README.md): quality gate, versioning and releases.
 
 Update the owning document in the same change when behavior, architecture, configuration or security changes.
 Do not copy the same explanation into every file. Keep documentation short and factual: update the fact that
 changed, remove what it replaces, and add sections only for new operational facts.
 
-## Non-negotiable rules
+## Build, Test, and Development Commands
+
+Commands are in [CONTRIBUTING.md](CONTRIBUTING.md#commands).
+
+From the repository root, `docker compose up --build` merges the development overlay
+(`docker-compose.override.yml`). For a production run from a clone, use
+`docker compose -f docker-compose.yml ...` so the overlay is not merged.
+
+Follow the five-step contract change flow in
+[CONTRIBUTING.md](CONTRIBUTING.md#changing-the-api-contract) and keep the committed Swagger document in sync.
+
+## Coding Style & Naming Conventions
+
+Backend and frontend coding conventions live in [backend/AGENTS.md](backend/AGENTS.md) and
+[frontend/AGENTS.md](frontend/AGENTS.md).
+
+## Testing Guidelines
+
+The conventions of the end-to-end suite are in [tests/e2e/AGENTS.md](tests/e2e/AGENTS.md) and those of the
+performance suite in [tests/performance/AGENTS.md](tests/performance/AGENTS.md).
+
+## Commit & Pull Request Guidelines
+
+Use Conventional Commits, branch from `develop` and follow the steps in
+[CONTRIBUTING.md](CONTRIBUTING.md#pull-requests).
+
+## Security & Configuration
 
 - Never implement cryptographic or one-time-password algorithms by hand. Delegate to NSec (libsodium) first, to
   .NET primitives (`System.Security.Cryptography`) only where NSec lacks the primitive or the project does not
   reference NSec, and TOTP to Otp.NET.
 - Never make a security, abuse or retention value configurable: keep it in code, in its `*Options` class
   registered with `AddFixedOptions`.
-
-## Compose
-
-From the repository root, `docker compose up --build` merges the development overlay
-(`docker-compose.override.yml`). For a production run from a clone, use
-`docker compose -f docker-compose.yml ...` so the overlay is not merged.
-
-## Configuration facts
-
 - The API reads flat environment variables plus the Compose file secrets in `/run/secrets`, each file named
   after its key. It does not load the root `.env` or `secrets/`; Docker Compose does. Secrets
   (`POSTGRES_PASSWORD`, `DATA_PROTECTION_KEY`, `SMTP_PASSWORD`) belong in `secrets/`, never in `.env` or in
@@ -54,8 +68,3 @@ From the repository root, `docker compose up --build` merges the development ove
   state, not configuration: the initial administrator holds it until it designates another account.
 - Production nginx is published on host port `8080` on all IPv4 interfaces, not only loopback; IPv6 is not
   supported.
-
-## API changes
-
-Follow the five-step contract change flow in
-[CONTRIBUTING.md](CONTRIBUTING.md#changing-the-api-contract) and keep the committed Swagger document in sync.

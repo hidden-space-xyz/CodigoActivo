@@ -45,43 +45,56 @@ and young people since 2016, through free, practical activities. This is its off
 behind it: families find events and sign up the whole household, and the team runs everything in one place,
 from the first announcement to the certificate.
 
-## What you can do
+## Features
 
-| You are…           | On the platform you can                                                                                                         |
+- **Made for families** — One account signs up every member of the household
+- **No tracking** — No analytics, nothing loaded from third parties and only the cookies the site needs, so there is no cookie banner to dismiss
+- **Your data is yours** — Download a copy of your household's data, withdraw your consents or delete your account yourself
+- **Everything in one place** — Content, signups, email, inventory and metrics share one administration area
+- **Easy on the eyes** — Light and dark themes, with the interface in Spanish
+- **Free and open source** — Forever
+
+## Getting started
+
+Open [codigoactivo.es](https://codigoactivo.es), create an account and add the members of your household. There is
+nothing to install.
+
+To run the platform yourself, every release publishes ready-to-run Docker images; [DEPLOYMENT.md](DEPLOYMENT.md)
+explains how to put them in production.
+
+## Usage
+
+| You are…           | What you can do                                                                                                                 |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | Just visiting      | Discover upcoming events and activities, read the news and browse the learning resources                                        |
-| A family           | Sign up everyone from one account, accept and sign the terms on screen, rate events and download certificates as PNG or PDF     |
+| A family           | Sign up for activities, accept and sign the terms on screen, rate events and download certificates as PNG or PDF                |
 | An activity leader | See who is confirmed for the activities you lead                                                                                |
 | Part of the team   | Publish content, manage events, signups and people, email participants, keep the inventory and follow the association's metrics |
 
-The interface is in Spanish, with light and dark themes.
-
-## Your data, protected
+## Security
 
 - **Two-step login for everyone** — A code by email or an authenticator app, on every account
 - **Strong cryptography** — Argon2id protects the passwords; XChaCha20-Poly1305 encrypts authenticator secrets, queued emails and the history of personal data
-- **No tracking** — No analytics, nothing loaded from third parties and only the cookies the site needs, so there is no cookie banner to dismiss
-- **Your data is yours** — Download a copy of your household's data, withdraw your consents or delete your account yourself
 - **Minors in safe hands** — Only adults register, and only a parent or legal guardian adds a minor
+- **Accountable** — An audit log keeps track of who changes what
 
 [SECURITY.md](SECURITY.md) explains every measure in detail.
 
 ## Technology
 
-| Area         | Built with                                                                                                                    |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| Website      | Vue 3, TypeScript, Vite, Element Plus, TanStack Query, Tiptap, Chart.js                                                       |
-| API          | ASP.NET Core on .NET 10, EF Core, OpenAPI                                                                                     |
-| Database     | PostgreSQL 19                                                                                                                 |
-| Cryptography | Argon2id, XChaCha20-Poly1305 and HKDF-SHA256 from libsodium, TOTP with Otp.NET                                                |
-| Design       | Clean Architecture, DDD and CQRS in the API; Feature-Sliced Design in the website                                             |
-| Quality      | At least 95% test coverage in both, end-to-end tests with Playwright, load tests with k6, CodeQL and SonarQube Cloud analysis |
-| Runtime      | Hardened Docker containers behind an unprivileged nginx                                                                       |
+| Area         | Built with                                                                                                                                       |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Website      | Vue 3, TypeScript, Vite, Element Plus, TanStack Query, Tiptap, Chart.js                                                                          |
+| API          | ASP.NET Core on .NET 10, EF Core, OpenAPI                                                                                                        |
+| Storage      | PostgreSQL 19                                                                                                                                    |
+| Cryptography | Argon2id, XChaCha20-Poly1305 and HKDF-SHA256 from libsodium, TOTP with Otp.NET                                                                   |
+| Design       | Clean Architecture, DDD and CQRS in the API; Feature-Sliced Design in the website                                                                |
+| Quality      | At least 95% test coverage in the API and the website, end-to-end tests with Playwright, load tests with k6, CodeQL and SonarQube Cloud analysis |
+| Distribution | Hardened Docker containers behind an unprivileged nginx                                                                                          |
 
 ## Get involved
 
-- **Run it** — Every release publishes ready-to-run images; [DEPLOYMENT.md](DEPLOYMENT.md) explains how to put them in production
-- **Improve it** — [CONTRIBUTING.md](CONTRIBUTING.md) has all you need to work on the code
+- **Improve it** — Report bugs, suggest features or, to work on the code, start with [CONTRIBUTING.md](CONTRIBUTING.md)
 - **Keep it safe** — Report vulnerabilities privately, as [SECURITY.md](SECURITY.md#reporting-a-vulnerability) describes
 
 ## License
