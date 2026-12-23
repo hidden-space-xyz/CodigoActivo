@@ -32,7 +32,7 @@ public sealed class Argon2idPasswordHasherTests
         var parts = hash.Split('$');
         parts.Should().HaveCount(6);
         parts[0].Should().Be("argon2id");
-        parts[1].Should().Be("2");
+        parts[1].Should().Be("3");
         parts[2]
             .Should()
             .Be((64 * 1024).ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -48,25 +48,25 @@ public sealed class Argon2idPasswordHasherTests
     }
 
     [Theory]
-    [InlineData("argon2id$2$65536$1$c2FsdA==")]
-    [InlineData("argon2id$2$65536$1$c2FsdA==$aGFzaA==$extra")]
-    [InlineData("bcrypt$2$65536$1$c2FsdA==$aGFzaA==")]
+    [InlineData("argon2id$3$65536$1$c2FsdA==")]
+    [InlineData("argon2id$3$65536$1$c2FsdA==$aGFzaA==$extra")]
+    [InlineData("bcrypt$3$65536$1$c2FsdA==$aGFzaA==")]
     [InlineData("argon2id$x$65536$1$c2FsdA==$aGFzaA==")]
-    [InlineData("argon2id$2$x$1$c2FsdA==$aGFzaA==")]
-    [InlineData("argon2id$2$65536$x$c2FsdA==$aGFzaA==")]
-    [InlineData("argon2id$2$65536$1$!!!$aGFzaA==")]
-    [InlineData("argon2id$2$65536$1$c2FsdA==$!!!")]
+    [InlineData("argon2id$3$x$1$c2FsdA==$aGFzaA==")]
+    [InlineData("argon2id$3$65536$x$c2FsdA==$aGFzaA==")]
+    [InlineData("argon2id$3$65536$1$!!!$aGFzaA==")]
+    [InlineData("argon2id$3$65536$1$c2FsdA==$!!!")]
     [InlineData(
         "argon2id$30$65536$1$MDEyMzQ1Njc4OWFiY2RlZg==$MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
     )]
     [InlineData(
-        "argon2id$2$1073741824$1$MDEyMzQ1Njc4OWFiY2RlZg==$MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
+        "argon2id$3$1073741824$1$MDEyMzQ1Njc4OWFiY2RlZg==$MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
     )]
     [InlineData(
-        "argon2id$2$65536$4$MDEyMzQ1Njc4OWFiY2RlZg==$MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
+        "argon2id$3$65536$4$MDEyMzQ1Njc4OWFiY2RlZg==$MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
     )]
     [InlineData(
-        "argon2id$2$65536$1$!!!!!!!!!!!!!!!!!!!!!!!!$MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
+        "argon2id$3$65536$1$!!!!!!!!!!!!!!!!!!!!!!!!$MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
     )]
     public void VerifyMalformedHashStringReturnsFalse(string malformed)
     {
@@ -76,7 +76,7 @@ public sealed class Argon2idPasswordHasherTests
     [Fact]
     public void VerifyOversizedEncodedHashReturnsFalseWithoutAllocatingFromItsContents()
     {
-        var malformed = $"argon2id$2$65536$1${new string('A', 1_000_000)}$aGFzaA==";
+        var malformed = $"argon2id$3$65536$1${new string('A', 1_000_000)}$aGFzaA==";
 
         sut.Verify("anything", malformed).Should().BeFalse();
     }

@@ -7,10 +7,9 @@ using NSec.Cryptography;
 namespace CodigoActivo.Infrastructure.Security;
 
 /// <summary>
-/// Hashes and verifies passwords with Argon2id through NSec (libsodium), at the fixed cost of
-/// libsodium's interactive limits (<c>crypto_pwhash_argon2id_OPSLIMIT_INTERACTIVE</c> and
-/// <c>crypto_pwhash_argon2id_MEMLIMIT_INTERACTIVE</c>), which NSec does not expose, and the single
-/// lane libsodium supports. A stored hash with other cost parameters never verifies.
+/// Hashes and verifies passwords with Argon2id through NSec (libsodium), at the fixed passes and
+/// memory of the second option RFC 9106 recommends and with the single lane libsodium supports. A
+/// stored hash with other cost parameters never verifies.
 /// </summary>
 public sealed class Argon2idPasswordHasher : IPasswordHasher
 {
@@ -19,16 +18,16 @@ public sealed class Argon2idPasswordHasher : IPasswordHasher
 
     private const int SaltSize = 16;
     private const int HashSize = 32;
-    private const int OpsLimitInteractive = 2;
-    private const int MemLimitInteractiveKiB = 64 * 1024;
+    private const int Passes = 3;
+    private const int MemoryKiB = 64 * 1024;
     private const int Parallelism = 1;
 
     private static readonly Argon2id Algorithm = PasswordBasedKeyDerivationAlgorithm.Argon2id(
         new Argon2Parameters
         {
             DegreeOfParallelism = Parallelism,
-            MemorySize = MemLimitInteractiveKiB,
-            NumberOfPasses = OpsLimitInteractive,
+            MemorySize = MemoryKiB,
+            NumberOfPasses = Passes,
         }
     );
 
@@ -54,8 +53,8 @@ public sealed class Argon2idPasswordHasher : IPasswordHasher
         return string.Join(
             '$',
             Prefix,
-            OpsLimitInteractive,
-            MemLimitInteractiveKiB,
+            Passes,
+            MemoryKiB,
             Parallelism,
             Convert.ToBase64String(salt),
             Convert.ToBase64String(hash)
@@ -89,8 +88,8 @@ public sealed class Argon2idPasswordHasher : IPasswordHasher
             !int.TryParse(parts[1], CultureInfo.InvariantCulture, out var passes)
             || !int.TryParse(parts[2], CultureInfo.InvariantCulture, out var memoryKiB)
             || !int.TryParse(parts[3], CultureInfo.InvariantCulture, out var parallelism)
-            || passes != OpsLimitInteractive
-            || memoryKiB != MemLimitInteractiveKiB
+            || passes != Passes
+            || memoryKiB != MemoryKiB
             || parallelism != Parallelism
             || parts[4].Length != EncodedSaltLength
             || parts[5].Length != EncodedHashLength

@@ -233,10 +233,12 @@ then need the same administrator reset.
 
 ### Passwords and credential endpoints
 
-Passwords require 12–128 characters and are hashed with Argon2id at libsodium's interactive cost (2 passes
-over 64 MiB, through NSec), never stored or logged in plaintext. Login performs fallback Argon2 work for unknown
-identifiers to reduce timing differences. A wrong password for an existing account also writes its failure
-count, so it is not timed exactly like an unknown address.
+Passwords require 12–128 characters and are hashed with Argon2id through NSec, never stored or logged in
+plaintext. The cost is 3 passes over 64 MiB, the second option of RFC 9106 (the first needs 2 GiB per login),
+but with one lane, the only number libsodium supports, instead of four: the attacker's work per guess depends on
+the passes and the memory, not on the lanes. Login performs fallback Argon2 work for unknown identifiers to
+reduce timing differences. A wrong password for an existing account also writes its failure count, so it is not
+timed exactly like an unknown address.
 
 `PATCH /api/users/{id}/password` changes only the caller's own password and asks for the current one;
 guardians and administrators get `AccessDenied` (403) for any other account, so nobody else can spend that
