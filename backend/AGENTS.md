@@ -1,10 +1,10 @@
 # Backend guidance
 
 Commands, including migrations and coverage, are in [CONTRIBUTING.md](../CONTRIBUTING.md#commands); the design
-is in [ARCHITECTURE.md](../ARCHITECTURE.md#backend). `dotnet test --solution CodigoActivo.slnx` is the complete
-backend gate, with coverage at 95%. The architecture tests in
-`tests/CodigoActivo.ArchitectureTests/` and the build's analyzers enforce further conventions that this file
-leaves out; each failing test or diagnostic names the rule it guards.
+is in its [Backend architecture](../CONTRIBUTING.md#backend-architecture) section.
+`dotnet test --solution CodigoActivo.slnx` is the complete backend gate, with coverage at 95%. The architecture
+tests in `tests/CodigoActivo.ArchitectureTests/` and the build's analyzers enforce further conventions that
+this file leaves out; each failing test or diagnostic names the rule it guards.
 
 ## Rules
 

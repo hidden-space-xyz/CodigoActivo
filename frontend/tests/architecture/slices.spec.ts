@@ -66,7 +66,7 @@ describe('slices', () => {
 
     expect(
       crossImports,
-      'Review a new @x cross-import and list it in ARCHITECTURE.md before adding it here',
+      'Review a new @x cross-import and list it in CONTRIBUTING.md before adding it here',
     ).toEqual(['src/entities/user/@x/account.ts'])
   })
 })

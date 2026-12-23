@@ -1,9 +1,9 @@
 # Frontend guidance
 
-Commands are in [CONTRIBUTING.md](../CONTRIBUTING.md#commands); the layer design is in
-[ARCHITECTURE.md](../ARCHITECTURE.md#frontend). `npm run check` is the complete frontend gate: its ESLint,
-Steiger, Stylelint, Knip, Prettier, architecture test, type and coverage checks enforce further conventions
-that this file leaves out, and each failure names the rule it guards.
+Commands are in [CONTRIBUTING.md](../CONTRIBUTING.md#commands); the layer design is in its
+[Frontend architecture](../CONTRIBUTING.md#frontend-architecture) section. `npm run check` is the complete
+frontend gate: its ESLint, Steiger, Stylelint, Knip, Prettier, architecture test, type and coverage checks
+enforce further conventions that this file leaves out, and each failure names the rule it guards.
 
 ## Rules
 

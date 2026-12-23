@@ -3,8 +3,8 @@
 `<Codigoactivo/>` is a same-origin web application: a .NET 10 API in `backend/` and a Vue 3/TypeScript SPA in
 `frontend/`. Read the document that owns the area you are changing:
 
-- [ARCHITECTURE.md](ARCHITECTURE.md): domain language, boundaries, data flow and API contract.
-- [CONTRIBUTING.md](CONTRIBUTING.md): local setup, commands, migrations, test suites and pull requests.
+- [CONTRIBUTING.md](CONTRIBUTING.md): local setup, commands, migrations, test suites, pull requests, domain
+  language, boundaries, data flow and API contract.
 - [DEPLOYMENT.md](DEPLOYMENT.md): Compose, environment variables, email delivery and releases.
 - [SECURITY.md](SECURITY.md): authentication, trust boundaries, abuse controls, privacy, logging and retention.
 
@@ -58,4 +58,4 @@ From the repository root, `docker compose up --build` merges the development ove
 ## API changes
 
 Follow the five-step contract change flow in
-[ARCHITECTURE.md](ARCHITECTURE.md#changing-the-api-contract) and keep the committed Swagger document in sync.
+[CONTRIBUTING.md](CONTRIBUTING.md#changing-the-api-contract) and keep the committed Swagger document in sync.

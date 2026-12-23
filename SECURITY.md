@@ -40,7 +40,7 @@ it and must not be deployed. Every security, abuse and retention value is
   another password or has no live row, and refreshes its claims when the staff role or the designation changed.
   Changing or resetting the password invalidates the sessions through the fingerprint, and the change then
   deletes that user's session rows; a [password lock](#passwords-and-credential-endpoints) leaves them working.
-  The SPA reacts to a lost session as [ARCHITECTURE.md](ARCHITECTURE.md#views-forms-routing-and-session)
+  The SPA reacts to a lost session as [CONTRIBUTING.md](CONTRIBUTING.md#views-forms-routing-and-session)
   describes, and also drops its cached session and data right after the user changes their password.
 - `POST /api/auth/logout` deletes the row of the presented session before clearing the cookies, so a copy of
   that cookie stops working immediately instead of lasting until its expiry. It is idempotent: it asks for no
@@ -194,7 +194,7 @@ both themselves, while the password fingerprint is only checked through the cook
 current challenge keeps working across reloads.
 
 The account flows serialize on the account row only when they will act (`AccountLock`, see
-[ARCHITECTURE.md](ARCHITECTURE.md#persistence)), so parallel requests each answer as they would alone: a
+[CONTRIBUTING.md](CONTRIBUTING.md#persistence)), so parallel requests each answer as they would alone: a
 repeated request finds the cooldown and emails nothing, and a correct password whose account was reset or
 locked since it was checked is answered like a wrong one (not counted) and opens no challenge.
 
@@ -335,7 +335,7 @@ deletes their own dependents; any other administrator gets `AccessDenied`.
 Every deletion credits the initial administrator instead of the household as author, last editor or uploader
 of events, activities, news, partners, resources and files, and as the account that recorded a terms decision
 about someone else, in the same transaction; the [data history](#data-history) keeps the original credit.
-[ARCHITECTURE.md](ARCHITECTURE.md#persistence) describes `AccountEraser`, `ParticipationEraser` and
+[CONTRIBUTING.md](CONTRIBUTING.md#persistence) describes `AccountEraser`, `ParticipationEraser` and
 `InitialAdministratorGuard`. The SPA only tells users that they and their dependents lose access and cannot
 recover the account.
 
@@ -730,7 +730,7 @@ access can still read the author.
 
 The blocked data (LOPDGDD article 32) is the data history: every save adds one `data_history` entry per row of a
 historized entity it changes or deletes, with the row as it was before, in the same transaction
-([ARCHITECTURE.md](ARCHITECTURE.md#persistence) describes the recorder). A change never commits without its
+([CONTRIBUTING.md](CONTRIBUTING.md#persistence) describes the recorder). A change never commits without its
 history and the history never keeps a change that did not commit. Additions record nothing, since the row
 itself is the record, and neither does a change of excluded properties alone.
 
