@@ -537,8 +537,8 @@ send limits above, only the general API limits of nginx and the API.
 
 The footer of a news email carries the contact address (`LEGAL_EMAIL`, the same one the site shows) and the
 recipient's own unsubscribe link, `/unsubscribe#token=…`. The token is the user id protected with Data
-Protection (purpose `CodigoActivo.Unsubscribe.v1`), so it cannot be forged and never expires while its key
-stays in the ring; recreating the ring invalidates the links already sent. The stored content is shared by the
+Protection (purpose `CodigoActivo.Unsubscribe.v1`), so it cannot be forged and never expires while
+`DATA_PROTECTION_KEY` stays the same. The stored content is shared by the
 batch and each outbox row holds its recipient's link in clear (`unsubscribe_url`), put in place at delivery.
 The SPA page posts the token to the anonymous `POST /api/emails/unsubscribe` (credential rate limit), which
 withdraws the consent, answers 204 also for a consent already withdrawn or an erased account, and answers
@@ -593,6 +593,37 @@ provider and removes the hosted service that would load it on start.
 A start fails when `DATA_PROTECTION_KEY` is missing or unusable. There is no rotation procedure: changing it
 invalidates every session, every stored authenticator secret, every unsubscribe link already sent and every
 pending one-time code, link or outbox email, and leaves the data history unreadable.
+
+The rest of the personal data is stored in clear: names, DNI/NIE, emails, phones, birth dates, genders,
+signatures, signups, consents, ratings, the client IPs of the audit log and who asked for blocked data in
+PostgreSQL, and images in their volume. Only the encryption of the [disk](DEPLOYMENT.md#encryption-at-rest)
+and of the [backups](DEPLOYMENT.md#backups) protects a copy of them.
+
+Whoever has the key and a copy of the database reads the data history, the authenticator secrets and the queued
+email, and can forge the cookie of any session of that copy still open. If that may have happened, return an
+administrator to emailed codes, since otherwise nobody may be able to sign in and reset the authenticators, and
+replace the key at once, despite what it invalidates, so that no forged cookie is accepted. Keep the old key
+only to read the earlier data history on an isolated restore: in production it would accept those cookies
+again. Handle the leak as a personal data breach (articles 33 and 34 GDPR).
+
+### Post-quantum cryptography
+
+A quantum computer would break today's public-key cryptography, not symmetric keys of 256 bits. What is urgent
+is the key exchange of TLS, because traffic recorded now could be decrypted then.
+
+| Where                                                     | Cryptography                             | Against a quantum computer                                                                                |
+| --------------------------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Browser to the external proxy                             | TLS key exchange of the proxy            | Resistant if it [negotiates `X25519MLKEM768`](DEPLOYMENT.md#tls-and-proxy-boundary)                       |
+| API to the SMTP server                                    | TLS key exchange, `X25519MLKEM768` first | Resistant if the [server accepts it](DEPLOYMENT.md#email-delivery)                                        |
+| API to the disposable domain list                         | TLS key exchange, `X25519MLKEM768` first | Resistant if the server accepts it; carries no personal data                                              |
+| Certificates of those connections                         | ECDSA or RSA                             | Open to forgery during a connection, not in recorded traffic; in December 2026 no public CA issues others |
+| Proxy to `web`, `web` to the API, API to PostgreSQL       | None                                     | In clear, so they [stay inside the host](DEPLOYMENT.md#tls-and-proxy-boundary) or a tunnel                |
+| Cookies, authenticator secrets, queued mail, data history | XChaCha20-Poly1305, HKDF-SHA256          | Resistant                                                                                                 |
+| Passwords, one-time codes and authenticator codes         | Argon2id, HMAC-SHA256 and TOTP HMAC-SHA1 | Resistant                                                                                                 |
+
+The API does no public-key cryptography of its own, so ML-KEM or ML-DSA in its code would protect nothing. Its
+TLS is the OpenSSL of its base image, which offers `X25519MLKEM768` from version 3.5: a base image with an older
+one, such as Ubuntu 24.04, would lose it without any error.
 
 ### Privacy and third parties
 
@@ -751,8 +782,8 @@ itself is the record, and neither does a change of excluded properties alone.
   recorded a decision (`NotHistorySubject()`), so an extract about an administrator does not carry every row
   they changed about others. `payload` holds the operation, the actor, the command (`ICommandScope`, set by the
   audit decorator) and the previous values, encrypted with Data Protection under `CodigoActivo.DataHistory.v1`
-  and the entry id, so a payload moved to another row does not decrypt. A copy of the database without
-  `DATA_PROTECTION_KEY` reveals nothing.
+  and the entry id, so a payload moved to another row does not decrypt. Without `DATA_PROTECTION_KEY`, a copy of
+  the table reveals only the entity, the date and the GUIDs of each entry.
 - **Retention** (`DataHistoryRetentionOptions`): 5 years, the term of the personal actions on the event
   conditions (Civil Code article 1964.2), which also outlasts image and honor claims (LO 1/1982 article 9.5);
   3 years for news consent changes and ratings, when the very serious infringements prescribe (LOPDGDD article

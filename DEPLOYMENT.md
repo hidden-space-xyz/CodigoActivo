@@ -55,6 +55,13 @@ nginx gzips text responses of 1 KiB or more on the fly, both static files and pr
 itself does not compress. The `web` image build also stores a `.gz` sibling of each text asset, which nginx
 serves directly (`gzip_static`).
 
+### Encryption at rest
+
+The volumes hold most personal data in clear ([SECURITY.md](SECURITY.md#data-protection) lists what the API
+encrypts), so keep Docker's data directory, `secrets/` and swap on an encrypted disk; LUKS2 with its defaults
+(AES-256) is enough. That protects a stolen, discarded or cloned disk, not a running server or the
+[backups](#backups) taken from it.
+
 ### Capacity and rate limits
 
 nginx allows 24,576 connections per worker, enough for 10,000 active client connections and their connections
@@ -126,6 +133,18 @@ The external proxy must:
 - overwrite client-supplied forwarding headers and send the effective scheme as `X-Forwarded-Proto`, replacing
   any value rather than appending to it: nginx counts only `https` as HTTPS, so an appended list such as
   `https, http` or a missing header reads as `http`, and nginx then skips HSTS and forwards `http` to the API;
+- negotiate TLS 1.3 with the hybrid post-quantum key exchange `X25519MLKEM768` (RFC 10024) with every browser
+  that offers it ([why](SECURITY.md#post-quantum-cryptography)) and keep a classical one for the rest. Proxies
+  built with OpenSSL 3.5 or Go 1.24, or later, do it by default unless their configuration, or the system crypto
+  policy as in RHEL 9 and its derivatives, lists other curves; a list must start with the hybrid, followed by
+  `secp384r1`;
+- present an ECDSA P-384 certificate from a CA that also signs with P-384, such as Let's Encrypt (`EC384`,
+  `p384` or `secp384r1` in the ACME client). Avoid P-256: Chrome stops trusting CA keys of that size on
+  15 March 2027 and discourages it for the server's own;
+- run on the same host as `web` or reach port `8080` through an encrypted tunnel (WireGuard needs a
+  `PresharedKey` to resist quantum computers), since that hop carries passwords, cookies and personal data in
+  clear, and be the only one that reaches the port. Docker publishes ports past host firewalls such as `ufw`:
+  filter it in the `DOCKER-USER` chain or in the provider's firewall;
 - use IPv4 loopback or private addresses (`127.0.0.0/8` and RFC 1918), as the Compose networks must: the
   forwarded client address is trusted only from those, so a proxy on any other address puts every client in a
   single shared rate-limit partition, and IPv6 clients get 403;
@@ -133,6 +152,15 @@ The external proxy must:
   `localhost`, `127.0.0.1` and `api`) and answers any other with 400;
 - keep `Accept-Encoding`, which nginx needs to compress responses;
 - pass the one-click unsubscribe `POST` of [news email](#email-delivery) through unchanged.
+
+Check the key exchange with OpenSSL 3.5 or later, after every change of the proxy:
+
+```bash
+openssl s_client -connect <host>:443 </dev/null 2>&1 | grep -E 'Negotiated TLS1.3 group|Peer Temp Key'
+```
+
+It must print `Negotiated TLS1.3 group: X25519MLKEM768`; any other output, or none, means that the exchange was
+classical or that the connection failed. Behind a CDN this only checks its edge, so check the origin too.
 
 [SECURITY.md](SECURITY.md#transport-and-proxy-trust) explains which header each hop trusts and why.
 `APP_BASE_URL` controls links in email and the URLs generated in `/sitemap.xml` and `/robots.txt`; it must
@@ -182,11 +210,11 @@ mounted at `/run/secrets/<name>`, and the API reads it as the configuration key 
 (`postgres_password` is `POSTGRES_PASSWORD`); a secret file wins over an environment variable with the same
 name.
 
-| File                          | Meaning                                                                                                        |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `secrets/postgres_password`   | Database password, read by PostgreSQL on its first initialization and by the API; 16+ characters in Production |
-| `secrets/data_protection_key` | 32 random bytes in Base64; every encryption key and the one-time code key derive from it; not rotatable        |
-| `secrets/smtp_password`       | SMTP password; empty when the server needs no login                                                            |
+| File                          | Meaning                                                                                                                                             |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `secrets/postgres_password`   | Database password, read by PostgreSQL on its first initialization and by the API; 16+ characters in Production                                      |
+| `secrets/data_protection_key` | 32 random bytes in Base64; every encryption key and the one-time code key derive from it; replaced only after a [leak](SECURITY.md#data-protection) |
+| `secrets/smtp_password`       | SMTP password; empty when the server needs no login                                                                                                 |
 
 All three files must exist. A single trailing newline is ignored, but a carriage return is not: PostgreSQL
 strips it from its password and the API keeps it, so a CRLF file (as Windows tools write) fails the database
@@ -344,6 +372,11 @@ signs it with DKIM for the domain of `SMTP_FROM_ADDRESS` and the signature cover
 redirect (RFC 8058 forbids redirects), a login wall or a bot challenge, since the mail provider's servers send
 it without cookies.
 
+Messages carry names, codes and links over the connection to `SMTP_HOST`. The API offers `X25519MLKEM768` first,
+but the server decides and .NET does not report the outcome, so choose a provider that negotiates it, with the
+same [check](#tls-and-proxy-boundary) plus `-starttls smtp` on port `587`. The API cannot protect the way from
+that server to the recipient's mailbox.
+
 ## Disposable email domains
 
 The API downloads the disposable email domain list over HTTPS from `raw.githubusercontent.com` 30 seconds
@@ -376,10 +409,22 @@ reset link; `web` keeps the base mapping on all IPv4 interfaces. Visual Studio u
 through `backend/docker-compose.dcproj`. In Development the API also writes its log to the console; the
 overlay limits that container log to two files of 5 MB.
 
+## Backups
+
+A copy of the volumes holds the personal data of every user, minors included:
+
+- encrypt it before it leaves the server, with a 256-bit symmetric key or a hybrid ML-KEM one: a copy encrypted
+  to an RSA or X25519 key alone could be decrypted by a future quantum computer;
+- keep `secrets/data_protection_key` in two safe places away from the copies: whoever has both can do what
+  [SECURITY.md](SECURITY.md#data-protection) describes, and without the key the data history is lost;
+- delete the old ones, since the erasures and retentions of the application do not reach them;
+- test a restore with its key: the API starts with any valid `DATA_PROTECTION_KEY` and does not detect that the
+  data was written with another one.
+
 ## Upgrading
 
 The production Compose file follows `latest`, which every [release](.github/workflows/README.md#container-publication)
 updates for both images. Upgrade with `docker compose pull && docker compose up -d`; the
-API applies pending migrations when it starts and nothing reverts them, so back up the volumes and `secrets/`
-first. Then review the output of `docker compose logs api`, the «Diagnóstico» page and `logs-db` (see
-[SECURITY.md](SECURITY.md#logging)), and run a smoke test.
+API applies pending migrations when it starts and nothing reverts them, so [back up](#backups) the volumes and,
+separately, `secrets/` first. Then review the output of `docker compose logs api`, the «Diagnóstico» page and
+`logs-db` (see [SECURITY.md](SECURITY.md#logging)), and run a smoke test.
