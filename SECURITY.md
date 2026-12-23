@@ -228,8 +228,7 @@ An administrator can reset a user's second factor to email (`POST /api/users/{id
 re-entering their own password, which also lifts a second-factor lockout; the user is only notified when the
 reset removed an authenticator. Nobody resets their own: on the caller's id it returns
 `UserSelfTwoFactorResetRequiresVerification` before any password is checked, and the SPA offers no reset on
-the caller's row. Changing `DATA_PROTECTION_KEY` makes stored authenticator secrets unreadable; affected users
-then need the same administrator reset.
+the caller's row. An authenticator whose stored secret no longer decrypts needs the same reset.
 
 ### Passwords and credential endpoints
 
@@ -503,9 +502,8 @@ neither disabled nor configured (`EmailGuardOptions`); they are in-memory and re
 Both automatic and manual email wait in a PostgreSQL outbox until they are
 [delivered](DEPLOYMENT.md#email-delivery). The stored subject, bodies and attachments are protected with
 Data Protection (purpose `CodigoActivo.EmailOutbox.v1`); the recipient's address and name, the unsubscribe
-link, the one-click unsubscribe address, the kind and the attachment names are stored in clear. Changing
-`DATA_PROTECTION_KEY` makes pending rows unreadable: each one is removed and logged on its first delivery
-attempt.
+link, the one-click unsubscribe address, the kind and the attachment names are stored in clear. A pending row
+that no longer decrypts is removed and logged on its first delivery attempt.
 
 #### Manual email
 
@@ -590,9 +588,13 @@ cookies, antiforgery tokens, authenticator secrets, unsubscribe tokens, the emai
 history) is encrypted this way. The ASP.NET Data Protection key ring is never used: the API replaces its
 provider and removes the hosted service that would load it on start.
 
-A start fails when `DATA_PROTECTION_KEY` is missing or unusable. There is no rotation procedure: changing it
-invalidates every session, every stored authenticator secret, every unsubscribe link already sent and every
-pending one-time code, link or outbox email, and leaves the data history unreadable.
+A start fails when `DATA_PROTECTION_KEY` is missing or unusable, or when the database is encrypted under another
+key, which `data_protection_key_check` tells: its only row opens with nothing but the key of the rest. If that
+key is `DATA_PROTECTION_KEY_PREVIOUS`, the start [rotates it](DEPLOYMENT.md#rotating-the-data-protection-key)
+instead (`DataProtectionKeyRotation`): in one transaction it encrypts everything stored encrypted under the new
+key and deletes every session. The previous key serves for nothing else, so cookies, one-time codes and
+unsubscribe links issued under it stop working. `DataProtectionConventionTests` lists the types that may encrypt
+data, so a new one is reviewed for the rotation.
 
 The rest of the personal data is stored in clear: names, DNI/NIE, emails, phones, birth dates, genders,
 signatures, signups, consents, ratings, the client IPs of the audit log and who asked for blocked data in
@@ -600,11 +602,10 @@ PostgreSQL, and images in their volume. Only the encryption of the [disk](DEPLOY
 and of the [backups](DEPLOYMENT.md#backups) protects a copy of them.
 
 Whoever has the key and a copy of the database reads the data history, the authenticator secrets and the queued
-email, and can forge the cookie of any session of that copy still open. If that may have happened, return an
-administrator to emailed codes, since otherwise nobody may be able to sign in and reset the authenticators, and
-replace the key at once, despite what it invalidates, so that no forged cookie is accepted. Keep the old key
-only to read the earlier data history on an isolated restore: in production it would accept those cookies
-again. Handle the leak as a personal data breach (articles 33 and 34 GDPR).
+email, and can forge the cookie of any session of that copy still open. If that may have happened, rotate the
+key at once, so that no forged cookie is accepted, and reset every authenticator, since the rotation keeps the
+secrets that are in that copy. It cannot protect the copy itself: handle the leak as a personal data breach
+(articles 33 and 34 GDPR).
 
 ### Post-quantum cryptography
 
@@ -790,7 +791,8 @@ itself is the record, and neither does a change of excluded properties alone.
   72). A claim interrupts those terms (Civil Code article 1973), so the purge keeps every entry about an
   account an active [hold](#blocked-data-consultations) names, whatever its age, until the hold is lifted.
   `PurgeDataHistory` runs hourly; it also removes the consultations kept 5 years and the holds lifted 5 years
-  ago. Nothing else deletes entries, and the recorder refuses to change one.
+  ago. Nothing else deletes entries, the recorder refuses to change one and only the
+  [rotation](#data-protection) encrypts them again.
 
 ### Blocked data consultations
 
@@ -896,9 +898,9 @@ failed on, such as the path of a file under `/app/files`; the message is written
   network. PostgreSQL rotates its files at midnight with `log_truncate_on_rotation=on`, emptying the file of
   the new weekday, so `logs-db` holds at most 7 days while `db` runs. A day that starts while `db` is stopped
   is appended to its old file instead, which then keeps entries from a week earlier.
-- **Retention**: fixed in code (`LogRetentionOptions`), 30 days for the diagnostic log and 60 days for the
-  audit log. The log tables are partitioned by UTC day (`<table>_pYYYYMMDD`). At startup, right after the
-  migrations, and then every hour (`LogRetentionWorker`), `LogPartitionMaintainer` creates the partitions of
+- **Retention**: fixed in code (`LogRetentionOptions`), 30 days for the diagnostic log and 60 days for the audit
+  log. The log tables are partitioned by UTC day (`<table>_pYYYYMMDD`). At startup, after the migrations and the
+  key check, and then every hour (`LogRetentionWorker`), `LogPartitionMaintainer` creates the partitions of
   today and the next two days, drops the partitions whose whole day is older than the cutoff and deletes the
   older rows of the partition the cutoff falls in. The cutoff is the retention minus one hour, so no entry
   outlives the retention of its table, and a release that lowers a retention removes the older entries when the

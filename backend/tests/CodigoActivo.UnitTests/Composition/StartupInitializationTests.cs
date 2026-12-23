@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using CodigoActivo.Composition;
 using CodigoActivo.Composition.Accounts;
 using CodigoActivo.Infrastructure.Communication;
+using CodigoActivo.Infrastructure.Security;
 using CodigoActivo.UnitTests.TestSupport;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -71,6 +72,36 @@ public sealed class StartupInitializationTests
         var act = () => provider.ValidateConfiguration();
 
         act.Should().Throw<InvalidOperationException>().WithMessage("*DATA_PROTECTION_KEY*");
+    }
+
+    [Fact]
+    public void ValidateConfigurationUnusablePreviousDataProtectionKeyStopsTheStart()
+    {
+        using var provider = BuildProvider(("DATA_PROTECTION_KEY_PREVIOUS", "not-a-key"));
+
+        var act = () => provider.ValidateConfiguration();
+
+        act.Should()
+            .Throw<InvalidOperationException>()
+            .WithMessage("*DATA_PROTECTION_KEY_PREVIOUS*");
+    }
+
+    [Theory]
+    [InlineData("", false)]
+    [InlineData("AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=", true)]
+    public void ValidateConfigurationEmptyOrUsablePreviousDataProtectionKeyIsAccepted(
+        string key,
+        bool configured
+    )
+    {
+        using var provider = BuildProvider(("DATA_PROTECTION_KEY_PREVIOUS", key));
+
+        var act = () => provider.ValidateConfiguration();
+
+        act.Should().NotThrow();
+        (provider.GetRequiredService<PreviousDataProtectionKey>().RootKey is not null)
+            .Should()
+            .Be(configured);
     }
 
     [Theory]

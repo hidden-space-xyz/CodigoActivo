@@ -60,6 +60,27 @@ public sealed class StartupOrderTests(CodigoActivoWebAppFactory factory)
         (await Factory.QueryAsync(db => db.Users.AnyAsync(Ct))).Should().BeFalse();
     }
 
+    [Fact]
+    public async Task StartOtherDataProtectionKeyIsRefusedBeforeAnythingIsSeeded()
+    {
+        await Factory.EmptyDatabaseAsync();
+        await using var first = HostWith(
+            "DATA_PROTECTION_KEY",
+            DataProtectionRootKeys.RandomBase64()
+        );
+        using var client = first.CreateClient();
+        await Factory.QueryAsync(db => db.Users.ExecuteDeleteAsync(Ct));
+        await using var host = HostWith(
+            "DATA_PROTECTION_KEY",
+            DataProtectionRootKeys.RandomBase64()
+        );
+
+        var act = () => host.CreateClient();
+
+        act.Should().Throw<InvalidOperationException>().WithMessage("*DATA_PROTECTION_KEY*");
+        (await Factory.QueryAsync(db => db.Users.AnyAsync(Ct))).Should().BeFalse();
+    }
+
     public override ValueTask DisposeAsync()
     {
         if (Directory.Exists(stateRoot))

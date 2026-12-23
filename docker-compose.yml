@@ -83,7 +83,7 @@ services:
       LEGAL_REGISTRY: ${LEGAL_REGISTRY}
       LEGAL_EMAIL: ${LEGAL_EMAIL}
       LEGAL_PHONE: ${LEGAL_PHONE:-}
-    secrets: [postgres_password, data_protection_key, smtp_password]
+    secrets: [postgres_password, data_protection_key, data_protection_key_previous, smtp_password]
     volumes:
       - api-files:/app/files
       - api-state:/app/state
@@ -137,5 +137,7 @@ secrets:
     file: ./secrets/postgres_password
   data_protection_key:
     file: ./secrets/data_protection_key
+  data_protection_key_previous:
+    file: ./secrets/data_protection_key_previous
   smtp_password:
     file: ./secrets/smtp_password

@@ -12,6 +12,7 @@ using CodigoActivo.Infrastructure.Database.Context;
 using CodigoActivo.Infrastructure.DataHistory;
 using CodigoActivo.Infrastructure.Files;
 using CodigoActivo.Infrastructure.Reports;
+using CodigoActivo.Infrastructure.Security;
 using CodigoActivo.Infrastructure.Users;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
@@ -34,6 +35,7 @@ public sealed class DataHistoryConventionTests
     [
         typeof(AccountErasureStore),
         typeof(DashboardCountsReader),
+        typeof(DataProtectionKeyRotation),
         typeof(EmailOutboxStore),
         typeof(StoredFileRepository),
         typeof(UserRepository),
@@ -86,10 +88,14 @@ public sealed class DataHistoryConventionTests
 
         bulkWrites
             .Should()
-            .Equal(
-                [(typeof(UserRepository), typeof(User))],
+            .BeEquivalentTo(
+                [
+                    (typeof(UserRepository), typeof(User)),
+                    (typeof(DataProtectionKeyRotation), typeof(User)),
+                ],
                 "the data history only sees the change tracker; the password state that "
-                    + "UserRepository writes in bulk is excluded from it"
+                    + "UserRepository writes in bulk and the authenticator secrets that "
+                    + "DataProtectionKeyRotation encrypts again are excluded from it"
             );
     }
 

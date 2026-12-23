@@ -53,6 +53,28 @@ internal sealed class Settings(IConfiguration configuration)
     }
 
     /// <summary>
+    /// Reads a setting that may be left out.
+    /// </summary>
+    /// <typeparam name="T">Value read.</typeparam>
+    /// <param name="key">Configuration key.</param>
+    /// <param name="parse">
+    /// Turns the text into the value, or returns <see langword="null"/> when it cannot.
+    /// </param>
+    /// <param name="expected">What the setting must be, as the error message names it.</param>
+    /// <returns>
+    /// The value, or <see langword="null"/> when the setting is missing or blank.
+    /// </returns>
+    /// <exception cref="InvalidOperationException">The setting cannot be used.</exception>
+    public T? Optional<T>(string key, Func<string, T?> parse, string expected)
+        where T : class
+    {
+        var value = configuration[key];
+        return string.IsNullOrWhiteSpace(value)
+            ? null
+            : parse(value) ?? throw Invalid(key, expected);
+    }
+
+    /// <summary>
     /// Reads a setting that has no default and must be <c>true</c> or <c>false</c>, ignoring case.
     /// </summary>
     /// <param name="key">Configuration key.</param>

@@ -37,7 +37,7 @@ cp .env.example .env
 mkdir -m 700 secrets
 openssl rand -base64 32 | tr -d '\r\n' > secrets/postgres_password
 openssl rand -base64 32 | tr -d '\r\n' > secrets/data_protection_key
-touch secrets/smtp_password
+touch secrets/smtp_password secrets/data_protection_key_previous
 docker compose up -d db mailpit
 
 export POSTGRES_PASSWORD="$(cat secrets/postgres_password)"
@@ -48,7 +48,7 @@ cd backend
 dotnet run --project src/CodigoActivo.API
 ```
 
-Compose needs all three [secret files](DEPLOYMENT.md#secrets). In PowerShell, set the same variables with
+Compose needs all four [secret files](DEPLOYMENT.md#secrets). In PowerShell, set the same variables with
 `$env:NAME="..."`. The variables left out fall back to the local defaults that
 [DEPLOYMENT.md](DEPLOYMENT.md#secrets) lists.
 
@@ -496,8 +496,9 @@ neither Infrastructure nor EF Core) and further conventions over the compiled as
   deletes, encrypted, in `data_history`. Their dependents therefore use `ClientCascade` (the database refuses to
   delete a row whose historized dependents were not loaded) and are loaded before their principal is deleted.
   `DataHistoryConventionTests` forbids `ExecuteUpdate`/`ExecuteDelete` on historized types, except the password
-  state `UserRepository` writes, which the history excludes, and limits raw SQL to a reviewed list of types that
-  only lock, read or write tables without history. What the history holds, how long it is kept and who reads
+  state `UserRepository` writes and the authenticator secrets `DataProtectionKeyRotation` encrypts again, which
+  the history excludes, and limits raw SQL to a reviewed list of types that only lock, read or write tables
+  without history. What the history holds, how long it is kept and who reads
   it are in [SECURITY.md](SECURITY.md#data-history).
 - Scheduled commands apply the retention periods that [SECURITY.md](SECURITY.md) states (`PurgeDataHistory`,
   `PurgeUnverifiedAccounts`, `PurgeAdultDependents`, `PurgeUnusedFiles`, `RemoveExpiredSessions` and
@@ -686,8 +687,9 @@ Data Protection is registered in the composition root once, with every key deriv
 and none stored.
 
 Startup (`ApplicationInitializer`) validates the configuration, `DATA_PROTECTION_KEY` included, and refuses a
-demo mode other than the locked one before it writes anything. It then applies migrations, prepares the log
-partitions, seeds catalogs and, when the user table is empty, creates the initial administrator
+demo mode other than the locked one before it writes anything. It then applies migrations, refuses a database
+encrypted under another key or rotates it (`DataProtectionKeyRotation`), prepares the log partitions, seeds
+catalogs and, when the user table is empty, creates the initial administrator
 (`InitialAdministrator.Id`, the first privacy officer); it refuses a database that has users but not that
 account. Only then does it lock the selected demo mode and, when enabled, add demo data, a replayed data history
 and an invented log history. [DEPLOYMENT.md](DEPLOYMENT.md#first-production-start) describes the same sequence

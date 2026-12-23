@@ -35,7 +35,10 @@ public sealed record EmailOutboxPayload(
 /// </summary>
 public sealed class EmailOutboxProtector
 {
-    private const string Purpose = "CodigoActivo.EmailOutbox.v1";
+    /// <summary>
+    /// Purpose the text and binary payloads are protected for.
+    /// </summary>
+    public const string Purpose = "CodigoActivo.EmailOutbox.v1";
 
     private readonly IDataProtector protector;
 

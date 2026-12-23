@@ -17,6 +17,7 @@ using CodigoActivo.Infrastructure.Database.Catalogs;
 using CodigoActivo.Infrastructure.Database.Configurations;
 using CodigoActivo.Infrastructure.Database.Conversions;
 using CodigoActivo.Infrastructure.DataHistory;
+using CodigoActivo.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 
 namespace CodigoActivo.Infrastructure.Database.Context;
@@ -205,6 +206,11 @@ public class CodigoActivoDbContext(
     /// Gets the encrypted previous states of the historized rows that were changed or deleted.
     /// </summary>
     public DbSet<DataHistoryEntry> DataHistory => Set<DataHistoryEntry>();
+
+    /// <summary>
+    /// Gets the check of the key everything stored encrypted is under, one row at most.
+    /// </summary>
+    public DbSet<DataProtectionKeyCheck> DataProtectionKeyChecks => Set<DataProtectionKeyCheck>();
 
     /// <summary>
     /// Gets the consultations of the blocked data.

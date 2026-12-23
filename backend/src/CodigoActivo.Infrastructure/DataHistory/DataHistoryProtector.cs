@@ -11,7 +11,10 @@ namespace CodigoActivo.Infrastructure.DataHistory;
 /// </summary>
 public sealed class DataHistoryProtector
 {
-    private const string Purpose = "CodigoActivo.DataHistory.v1";
+    /// <summary>
+    /// Purpose the records are protected for, followed by <see cref="EntryPurpose"/>.
+    /// </summary>
+    public const string Purpose = "CodigoActivo.DataHistory.v1";
 
     private static readonly JsonSerializerOptions SerializerOptions = new(
         JsonSerializerDefaults.Web
@@ -64,8 +67,18 @@ public sealed class DataHistoryProtector
         ) ?? throw new JsonException("The data history record is empty.");
     }
 
+    /// <summary>
+    /// Names the purpose that binds a record to its entry.
+    /// </summary>
+    /// <param name="entryId">Identifier of the entry that stores the record.</param>
+    /// <returns>The purpose.</returns>
+    public static string EntryPurpose(Guid entryId)
+    {
+        return entryId.ToString("N");
+    }
+
     private IDataProtector ForEntry(Guid entryId)
     {
-        return protector.CreateProtector(entryId.ToString("N"));
+        return protector.CreateProtector(EntryPurpose(entryId));
     }
 }

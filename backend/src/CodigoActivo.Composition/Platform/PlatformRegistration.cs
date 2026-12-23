@@ -53,15 +53,21 @@ internal static class PlatformRegistration
 
     private static void AddDataProtection(IServiceCollection services, Settings settings)
     {
+        var expected = $"{DataProtectionRootKey.Size} random bytes encoded in Base64";
         services.AddSingleton(_ =>
-            settings.Required(
-                "DATA_PROTECTION_KEY",
-                value => DataProtectionRootKey.TryParse(value, out var rootKey) ? rootKey : null,
-                $"{DataProtectionRootKey.Size} random bytes encoded in Base64"
-            )
+            settings.Required("DATA_PROTECTION_KEY", ParseRootKey, expected)
         );
+        services.AddSingleton(_ => new PreviousDataProtectionKey(
+            settings.Optional("DATA_PROTECTION_KEY_PREVIOUS", ParseRootKey, expected)
+        ));
+        services.AddScoped<DataProtectionKeyRotation>();
         services.AddSingleton<IDataProtectionProvider, RootKeyDataProtectionProvider>();
         services.AddSingleton<ISecretProtector, DataProtectionSecretProtector>();
         services.AddSingleton<IOneTimeCodeHasher, HmacOneTimeCodeHasher>();
+    }
+
+    private static DataProtectionRootKey? ParseRootKey(string value)
+    {
+        return DataProtectionRootKey.TryParse(value, out var rootKey) ? rootKey : null;
     }
 }

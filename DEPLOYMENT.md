@@ -81,7 +81,7 @@ curl -Lo .env https://raw.githubusercontent.com/hidden-space-xyz/CodigoActivo/ma
 mkdir -m 700 secrets
 openssl rand -base64 32 | tr -d '\r\n' > secrets/postgres_password
 openssl rand -base64 32 | tr -d '\r\n' > secrets/data_protection_key
-touch secrets/smtp_password
+touch secrets/smtp_password secrets/data_protection_key_previous
 docker compose up -d
 docker compose ps
 docker compose logs api
@@ -102,8 +102,9 @@ everything else the API logs is on the «Diagnóstico» page. The last command s
 Every login is completed with a one-time code, emailed unless the user enrolled an authenticator app, so
 startup fails in every environment when `SMTP_HOST` or `SMTP_FROM_ADDRESS` is missing or `SMTP_PORT` is outside
 1–65535. It also fails in every environment when `DATA_PROTECTION_KEY` is not 32 random bytes in Base64 (it is
-refused when every byte is printable, as in an encoded password, or when all bytes are equal). Production
-startup (`ProductionConfiguration`) also fails when:
+refused when every byte is printable, as in an encoded password, or when all bytes are equal), when
+`DATA_PROTECTION_KEY_PREVIOUS` is neither empty nor such a key, or when the database is encrypted under a key
+that is neither of the two. Production startup (`ProductionConfiguration`) also fails when:
 
 - `POSTGRES_PASSWORD` has fewer than 16 characters;
 - `APP_BASE_URL` is not a clean HTTPS origin on a public DNS name (IP addresses, localhost and reserved
@@ -113,7 +114,8 @@ startup (`ProductionConfiguration`) also fails when:
 - any of `LEGAL_NAME`, `LEGAL_TAX_ID`, `LEGAL_ADDRESS`, `LEGAL_REGISTRY` or `LEGAL_EMAIL` is blank.
 
 Every setting, `DEMO_MODE` included, is checked before anything is written to `api-state` or the database, and
-a `DEMO_MODE` that differs from the [locked one](#demo-mode) is refused then too. `BOOTSTRAP_ADMIN_EMAIL` is
+a `DEMO_MODE` that differs from the [locked one](#demo-mode) is refused then too. The key the database is
+encrypted under is checked right after the migrations. `BOOTSTRAP_ADMIN_EMAIL` is
 checked after the database is migrated and its catalogs are seeded, and the mode is locked only after that
 check, so a start that fails there has migrated the database but written no mode lock. Demo seeding runs after
 the lock: a start that fails in it keeps the lock and seeds again on the next start.
@@ -210,13 +212,14 @@ mounted at `/run/secrets/<name>`, and the API reads it as the configuration key 
 (`postgres_password` is `POSTGRES_PASSWORD`); a secret file wins over an environment variable with the same
 name.
 
-| File                          | Meaning                                                                                                                                             |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `secrets/postgres_password`   | Database password, read by PostgreSQL on its first initialization and by the API; 16+ characters in Production                                      |
-| `secrets/data_protection_key` | 32 random bytes in Base64; every encryption key and the one-time code key derive from it; replaced only after a [leak](SECURITY.md#data-protection) |
-| `secrets/smtp_password`       | SMTP password; empty when the server needs no login                                                                                                 |
+| File                                   | Meaning                                                                                                                                                     |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `secrets/postgres_password`            | Database password, read by PostgreSQL on its first initialization and by the API; 16+ characters in Production                                              |
+| `secrets/data_protection_key`          | 32 random bytes in Base64; every encryption key and the one-time code key derive from it; replaced only by [rotating it](#rotating-the-data-protection-key) |
+| `secrets/data_protection_key_previous` | The key being replaced, only during a [rotation](#rotating-the-data-protection-key); empty otherwise                                                        |
+| `secrets/smtp_password`                | SMTP password; empty when the server needs no login                                                                                                         |
 
-All three files must exist. A single trailing newline is ignored, but a carriage return is not: PostgreSQL
+All four files must exist. A single trailing newline is ignored, but a carriage return is not: PostgreSQL
 strips it from its password and the API keeps it, so a CRLF file (as Windows tools write) fails the database
 login. Keep the directory private to the deployment account (`0700`) and the files readable (`0644`): Compose
 without Swarm bind-mounts them unchanged, and the containers read them as unprivileged users. PostgreSQL reads
@@ -229,6 +232,46 @@ and user `codigoactivo`, and a missing `POSTGRES_PASSWORD` to an empty one; miss
 to `http://localhost:5173` and missing `APP_TIMEZONE` to the machine's time zone. SMTP has no fallback: point
 `SMTP_HOST` at a mail catcher such as the development overlay's Mailpit (`localhost:1025`, security `None`),
 where login codes can also be read.
+
+#### Rotating the data protection key
+
+Rotate `DATA_PROTECTION_KEY` once a year and whenever it may have [leaked](SECURITY.md#data-protection). Make a
+[backup](#backups) and check that the current key is in its two safe places. Then run this, which writes the
+files in place, so the container can still read them, and does nothing while a previous key is set:
+
+```bash
+[ ! -s secrets/data_protection_key_previous ] &&
+  cat secrets/data_protection_key > secrets/data_protection_key_previous &&
+  openssl rand -base64 32 | tr -d '\r\n' > secrets/data_protection_key &&
+  docker compose restart api
+```
+
+Before it accepts requests, that start encrypts again under the new key the authenticator secrets, the data
+history and the queued email, in one transaction. It also closes every session, and pending codes and links and
+the unsubscribe links already sent or queued stop working. If the start fails, fix the cause and only restart
+`api`: the data stays under the previous key until a start completes the rotation.
+
+Once `docker compose ps` shows `api` healthy, save the new key in the two safe places and empty the previous
+one; every start warns on the «Diagnóstico» page while it is still set:
+
+```bash
+: > secrets/data_protection_key_previous
+```
+
+Keep the old key, away from the backups made under it, until they are deleted. To restore one of them, leave the
+current key in place and write the old one to `secrets/data_protection_key_previous`, so the start rotates what it
+restored; a replaced key never goes back to `secrets/data_protection_key`.
+
+When the key of a database is lost for good, nothing recovers what was encrypted under it. To start with a new
+one, delete the key check and return everyone to emailed codes, since no authenticator works any more; the start
+then drops the queued mail, and the earlier data history stays unreadable:
+
+```bash
+docker compose exec db psql -U codigoactivo -d codigoactivo -c "
+  DELETE FROM data_protection_key_check;
+  UPDATE users SET two_factor_method = 'Email', authenticator_key = NULL, authenticator_last_used_step = NULL,
+    pending_authenticator_key = NULL, pending_authenticator_expires_at = NULL;"
+```
 
 ### Fixed settings
 
@@ -418,8 +461,8 @@ A copy of the volumes holds the personal data of every user, minors included:
 - keep `secrets/data_protection_key` in two safe places away from the copies: whoever has both can do what
   [SECURITY.md](SECURITY.md#data-protection) describes, and without the key the data history is lost;
 - delete the old ones, since the erasures and retentions of the application do not reach them;
-- test a restore with its key: the API starts with any valid `DATA_PROTECTION_KEY` and does not detect that the
-  data was written with another one.
+- test a restore with its key: the API refuses to start with another one, and a
+  [replaced key](#rotating-the-data-protection-key) is restored as the previous one.
 
 ## Upgrading
 

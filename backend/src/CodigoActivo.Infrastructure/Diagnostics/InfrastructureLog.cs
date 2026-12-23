@@ -8,7 +8,8 @@ namespace CodigoActivo.Infrastructure.Diagnostics;
 /// <summary>
 /// Declares the operational events of the infrastructure layer: outbound email trouble, failed
 /// background runs and log table maintenance, failed effects of committed changes, unreadable
-/// authenticator keys and data history entries and disposable email domain list refreshes.
+/// authenticator keys and data history entries, rotations of <c>DATA_PROTECTION_KEY</c> and
+/// disposable email domain list refreshes.
 /// Templates carry counts, enum values, handler type names and exceptions, never identifiers,
 /// addresses, names or values typed by the client.
 /// </summary>
@@ -343,4 +344,28 @@ public static partial class InfrastructureLog
         Message = "A stored authenticator key could not be decrypted; DATA_PROTECTION_KEY may have changed"
     )]
     public static partial void AuthenticatorKeyUnreadable(this ILogger logger, Exception exception);
+
+    /// <summary>
+    /// Records that <c>DATA_PROTECTION_KEY_PREVIOUS</c> is still set although the whole database is
+    /// encrypted under the current key, right after a rotation included.
+    /// </summary>
+    /// <param name="logger">Logger used to record operational diagnostics.</param>
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "The stored data is encrypted under DATA_PROTECTION_KEY; empty DATA_PROTECTION_KEY_PREVIOUS, "
+            + "which is no longer needed"
+    )]
+    public static partial void PreviousDataProtectionKeyUnneeded(this ILogger logger);
+
+    /// <summary>
+    /// Records that a rotation found stored values that the previous key does not decrypt and kept
+    /// them as they were, so they stay unreadable.
+    /// </summary>
+    /// <param name="logger">Logger used to record operational diagnostics.</param>
+    /// <param name="count">Number of values.</param>
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "{Count} stored values could not be decrypted with DATA_PROTECTION_KEY_PREVIOUS and stay unreadable"
+    )]
+    public static partial void EncryptedValuesNotRotated(this ILogger logger, int count);
 }

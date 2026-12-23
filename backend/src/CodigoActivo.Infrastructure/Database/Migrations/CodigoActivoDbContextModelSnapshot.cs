@@ -20,7 +20,7 @@ namespace CodigoActivo.Infrastructure.Database.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasAnnotation("Npgsql:CollationDefinition:case_insensitive", "und-u-ks-level2,und-u-ks-level2,icu,False")
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
@@ -2166,6 +2166,25 @@ namespace CodigoActivo.Infrastructure.Database.Migrations
                         .HasDatabaseName("ix_diagnostic_log_entries_level_occurred_at");
 
                     b.ToTable("diagnostic_log_entries", (string)null);
+
+                    b.HasAnnotation("CodigoActivo:DataHistory", false);
+                });
+
+            modelBuilder.Entity("CodigoActivo.Infrastructure.Security.DataProtectionKeyCheck", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    b.Property<byte[]>("Payload")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("payload");
+
+                    b.HasKey("Id")
+                        .HasName("pk_data_protection_key_check");
+
+                    b.ToTable("data_protection_key_check", (string)null);
 
                     b.HasAnnotation("CodigoActivo:DataHistory", false);
                 });

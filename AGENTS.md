@@ -51,8 +51,8 @@ Use Conventional Commits, branch from `develop` and follow the steps in
   registered with `AddFixedOptions`.
 - The API reads flat environment variables plus the Compose file secrets in `/run/secrets`, each file named
   after its key. It does not load the root `.env` or `secrets/`; Docker Compose does. Secrets
-  (`POSTGRES_PASSWORD`, `DATA_PROTECTION_KEY`, `SMTP_PASSWORD`) belong in `secrets/`, never in `.env` or in
-  the `environment` of the `api` service.
+  (`POSTGRES_PASSWORD`, `DATA_PROTECTION_KEY`, `DATA_PROTECTION_KEY_PREVIOUS`, `SMTP_PASSWORD`) belong in
+  `secrets/`, never in `.env` or in the `environment` of the `api` service.
 - A value belongs in `.env` only when a deployment must change it without a release (addresses, SMTP, the
   `DEMO_MODE` choice) or when it must stay out of this public repository (the association's legal identity
   and contact details in `LEGAL_*`). Names are flat and uppercase, and Compose forwards each variable

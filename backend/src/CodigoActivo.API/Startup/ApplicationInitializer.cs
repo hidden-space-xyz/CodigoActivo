@@ -15,6 +15,7 @@ internal static class ApplicationInitializer
         services.CheckDeploymentMode();
 
         await services.MigrateDatabaseAsync(cancellationToken);
+        await services.ApplyDataProtectionKeyAsync(cancellationToken);
         await services.MaintainLogTablesAsync(cancellationToken);
         await services.SeedCatalogsAsync(cancellationToken);
         await services.SeedInitialAdministratorAsync(cancellationToken);

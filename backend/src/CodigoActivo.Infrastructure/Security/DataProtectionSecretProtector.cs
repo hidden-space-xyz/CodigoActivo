@@ -13,7 +13,10 @@ namespace CodigoActivo.Infrastructure.Security;
 /// </summary>
 public sealed class DataProtectionSecretProtector : ISecretProtector
 {
-    private const string Purpose = "CodigoActivo.Authenticator.v1";
+    /// <summary>
+    /// Purpose the secrets are protected for.
+    /// </summary>
+    public const string Purpose = "CodigoActivo.Authenticator.v1";
 
     private readonly IDataProtector protector;
     private readonly ILogger<DataProtectionSecretProtector> logger;

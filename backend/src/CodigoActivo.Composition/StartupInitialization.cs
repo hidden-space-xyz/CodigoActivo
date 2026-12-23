@@ -15,20 +15,23 @@ namespace CodigoActivo.Composition;
 
 /// <summary>
 /// Runs the start-up steps from a service scope: the configuration and deployment mode checks,
-/// schema migrations, log table maintenance, catalog seeding, the initial administrator,
+/// schema migrations, the check and rotation of <c>DATA_PROTECTION_KEY</c>, log table maintenance,
+/// catalog seeding, the initial administrator,
 /// the deployment mode lock and the optional demo data, data history and log history.
 /// </summary>
 public static class StartupInitialization
 {
     /// <summary>
-    /// Checks every setting validated at start, <c>DATA_PROTECTION_KEY</c> included, so an unusable
-    /// value stops the start before any other step changes state.
+    /// Checks every setting validated at start, <c>DATA_PROTECTION_KEY</c> and
+    /// <c>DATA_PROTECTION_KEY_PREVIOUS</c> included, so an unusable value stops the start before any
+    /// other step changes state.
     /// </summary>
     /// <param name="services">Service provider.</param>
     public static void ValidateConfiguration(this IServiceProvider services)
     {
         services.GetRequiredService<IStartupValidator>().Validate();
         services.GetRequiredService<DataProtectionRootKey>();
+        services.GetRequiredService<PreviousDataProtectionKey>();
     }
 
     /// <summary>
@@ -75,6 +78,21 @@ public static class StartupInitialization
     public static Task MigrateDatabaseAsync(this IServiceProvider services, CancellationToken ct)
     {
         return services.GetRequiredService<CodigoActivoDbContext>().Database.MigrateAsync(ct);
+    }
+
+    /// <summary>
+    /// Stops the start when the database is encrypted under another <c>DATA_PROTECTION_KEY</c>, or
+    /// rotates it when that key is the configured <c>DATA_PROTECTION_KEY_PREVIOUS</c>.
+    /// </summary>
+    /// <param name="services">Scoped service provider.</param>
+    /// <param name="ct">Cancellation token used to stop the asynchronous operation.</param>
+    /// <returns>A task that represents the asynchronous operation.</returns>
+    public static Task ApplyDataProtectionKeyAsync(
+        this IServiceProvider services,
+        CancellationToken ct
+    )
+    {
+        return services.GetRequiredService<DataProtectionKeyRotation>().ApplyAsync(ct);
     }
 
     /// <summary>
