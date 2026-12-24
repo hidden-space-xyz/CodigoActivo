@@ -9,6 +9,9 @@ this file leaves out; each failing test or diagnostic names the rule it guards.
 ## Rules
 
 - Format C# with the CSharpier tool pinned in `dotnet-tools.json`; no build or CI step checks it.
+- Declare a local with `var` when the right side names its type (`new` or a cast) or is a LINQ query, and with
+  an explicit type otherwise, `foreach` variables included. The editor suggests the explicit types, also on
+  LINQ queries, where `var` stays; the build does not check any of it.
 - Organize every layer by feature (Domain, Application, Infrastructure, Composition and API); only generic
   primitives are shared.
 - Create entities through factories (returning `Result<T>` when a rule can fail) and change them through behavior
