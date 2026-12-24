@@ -83,7 +83,12 @@
       "domutils": "4.1.2"
     },
     "@intlify/eslint-plugin-vue-i18n": {
+      "glob": "14.0.9",
       "parse5": "8.1.1"
+    },
+    "js-beautify": {
+      "editorconfig": "4.0.3",
+      "glob": "14.0.9"
     },
     "tsconfck": {
       "typescript": "$typescript"

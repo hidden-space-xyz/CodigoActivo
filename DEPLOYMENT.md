@@ -41,7 +41,8 @@ cannot reach the database. [SECURITY.md](SECURITY.md#logging) describes what eac
 retention.
 
 The `api` image is chiseled Ubuntu 26.04, with no shell or package manager, so `docker compose exec` cannot
-open a shell in it; `web` is built on the unprivileged nginx `stable-alpine-slim` image.
+open a shell in it; `web` is built on the official nginx `stable-alpine-slim` image, with its Alpine packages
+upgraded, and runs as the unprivileged `nginx` user.
 
 Both application containers run as non-root, drop Linux capabilities, use `no-new-privileges` and have
 read-only root filesystems with explicit writable mounts. `db` also uses `no-new-privileges` and keeps only the
