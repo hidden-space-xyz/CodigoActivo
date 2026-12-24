@@ -63,9 +63,7 @@ public sealed class PurgeUnusedFilesCommandHandler(
             .OfType<StoredFileId>()
             .Distinct()
             .ToList();
-        IReadOnlyList<StoredFile> owned = owners.Count is 0
-            ? []
-            : await files.ListByIdsAsync(owners, ct);
+        var owned = owners.Count is 0 ? [] : await files.ListByIdsAsync(owners, ct);
         var kept = owned
             .SelectMany(file => FileNaming.StoredNames(file.Id, file.Extension))
             .ToHashSet(StringComparer.Ordinal);

@@ -210,7 +210,7 @@ public sealed class AccountSecurityNotifierTests
         var user = NewUser();
         emailSender.ThrowOnSend = new InvalidOperationException("smtp down");
 
-        Func<Task> act = () =>
+        var act = () =>
             sut.NotifyAsync(user, AccountSecurityChange.CredentialChanged, CancellationToken.None);
 
         await act.Should().NotThrowAsync();

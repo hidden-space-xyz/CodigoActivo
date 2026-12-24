@@ -160,7 +160,7 @@ public sealed class FakeSmtpServer : IAsyncDisposable
             AutoFlush = true,
         };
 
-        string from = string.Empty;
+        var from = string.Empty;
         var recipients = new List<string>();
         await writer.ReplyAsync("220 localhost ESMTP fake", ct);
 
@@ -256,7 +256,7 @@ public sealed class FakeSmtpServer : IAsyncDisposable
     )
     {
         var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        string? response = parts.Length > 2 ? parts[2] : null;
+        var response = parts.Length > 2 ? parts[2] : null;
         if (response is null)
         {
             await writer.ReplyAsync("334 ", ct);
