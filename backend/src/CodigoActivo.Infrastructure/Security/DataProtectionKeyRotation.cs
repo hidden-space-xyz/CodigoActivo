@@ -116,8 +116,8 @@ public sealed class DataProtectionKeyRotation(
             .ToListAsync(ct);
         foreach (var account in accounts)
         {
-            var key = reencryption.Apply(account.Key, DataProtectionSecretProtector.Purpose);
-            var pendingKey = reencryption.Apply(
+            var key = reencryption.ApplyToText(account.Key, DataProtectionSecretProtector.Purpose);
+            var pendingKey = reencryption.ApplyToText(
                 account.PendingKey,
                 DataProtectionSecretProtector.Purpose
             );
@@ -141,8 +141,8 @@ public sealed class DataProtectionKeyRotation(
                 .DataHistory.Where(entry => batch.Contains(entry.Id))
                 .Select(entry => new { entry.Id, entry.Payload })
                 .ToListAsync(ct);
-            var entryIds = entries.Select(entry => entry.Id).ToArray();
-            var payloads = entries
+            IReadOnlyList<Guid> entryIds = entries.Select(entry => entry.Id).ToArray();
+            IReadOnlyList<byte[]> payloads = entries
                 .Select(entry =>
                     reencryption.Apply(
                         entry.Payload,
@@ -247,7 +247,7 @@ public sealed class DataProtectionKeyRotation(
             }
         }
 
-        public string? Apply(string? payload, string purpose)
+        public string? ApplyToText(string? payload, string purpose)
         {
             try
             {
