@@ -125,6 +125,18 @@ namespace CodigoActivo.Infrastructure.Database.Migrations
                     table.PrimaryKey("pk_data_history", x => x.id);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "data_protection_key_check",
+                columns: table => new
+                {
+                    id = table.Column<int>(type: "integer", nullable: false),
+                    payload = table.Column<byte[]>(type: "bytea", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_data_protection_key_check", x => x.id);
+                });
+
             migrationBuilder.Sql(
                 """
                 CREATE TABLE diagnostic_log_entries (
@@ -1544,6 +1556,9 @@ namespace CodigoActivo.Infrastructure.Database.Migrations
 
             migrationBuilder.DropTable(
                 name: "data_history");
+
+            migrationBuilder.DropTable(
+                name: "data_protection_key_check");
 
             migrationBuilder.DropTable(
                 name: "diagnostic_log_entries");
