@@ -60,7 +60,7 @@
     "@vue/test-utils": "2.6.0",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
-    "eslint-plugin-jsdoc": "65.9.1",
+    "eslint-plugin-jsdoc": "65.9.2",
     "eslint-plugin-vue": "10.14.0",
     "eslint-plugin-vuejs-accessibility": "2.6.3",
     "jsdom": "31.3.0",
