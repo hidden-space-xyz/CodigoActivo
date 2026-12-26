@@ -64,12 +64,10 @@ public sealed class DataHistoryRecorder(
         context.ChangeTracker.CascadeChanges();
         var now = clock.UtcNow;
         var entries = new List<DataHistoryEntry>();
-        foreach (var entry in context.ChangeTracker.Entries())
+        var changed = context.ChangeTracker.GetEntriesForState(modified: true, deleted: true);
+        foreach (var entry in changed)
         {
-            if (
-                entry.Entity is DataHistoryEntry
-                && entry.State is EntityState.Modified or EntityState.Deleted
-            )
+            if (entry.Entity is DataHistoryEntry)
             {
                 throw new InvalidOperationException(
                     "A data history entry cannot be changed or deleted; only the retention purge removes it."

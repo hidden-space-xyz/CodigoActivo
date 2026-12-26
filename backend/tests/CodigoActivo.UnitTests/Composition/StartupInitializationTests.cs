@@ -19,86 +19,88 @@ public sealed class StartupInitializationTests
     [InlineData("0")]
     [InlineData("-1")]
     [InlineData("smtp")]
-    public void ValidateConfigurationSmtpPortBelowOneStopsTheStart(string port)
+    public async Task ValidateConfigurationAsyncSmtpPortBelowOneStopsTheStart(string port)
     {
         using var provider = BuildProvider(("SMTP_PORT", port));
 
-        var act = () => provider.ValidateConfiguration();
+        var act = () => provider.ValidateConfigurationAsync(TestContext.Current.CancellationToken);
 
-        act.Should().Throw<InvalidOperationException>().WithMessage("*SMTP_PORT*");
+        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*SMTP_PORT*");
     }
 
     [Fact]
-    public void ValidateConfigurationSmtpPortAboveTheHighestStopsTheStart()
+    public async Task ValidateConfigurationAsyncSmtpPortAboveTheHighestStopsTheStart()
     {
         using var provider = BuildProvider(("SMTP_PORT", "65536"));
 
-        var act = () => provider.ValidateConfiguration();
+        var act = () => provider.ValidateConfigurationAsync(TestContext.Current.CancellationToken);
 
-        act.Should().Throw<OptionsValidationException>().WithMessage("*SMTP_PORT*");
+        await act.Should().ThrowAsync<OptionsValidationException>().WithMessage("*SMTP_PORT*");
     }
 
     [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("yes")]
-    public void ValidateConfigurationInvalidDemoModeStopsTheStart(string? demoMode)
+    public async Task ValidateConfigurationAsyncInvalidDemoModeStopsTheStart(string? demoMode)
     {
         using var provider = BuildProvider(("DEMO_MODE", demoMode));
 
-        var act = () => provider.ValidateConfiguration();
+        var act = () => provider.ValidateConfigurationAsync(TestContext.Current.CancellationToken);
 
-        act.Should().Throw<InvalidOperationException>().WithMessage("*DEMO_MODE*");
+        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*DEMO_MODE*");
     }
 
     [Fact]
-    public void ValidateConfigurationHighestSmtpPortIsAccepted()
+    public async Task ValidateConfigurationAsyncHighestSmtpPortIsAccepted()
     {
         using var provider = BuildProvider(("SMTP_PORT", "65535"));
 
-        var act = () => provider.ValidateConfiguration();
+        var act = () => provider.ValidateConfigurationAsync(TestContext.Current.CancellationToken);
 
-        act.Should().NotThrow();
+        await act.Should().NotThrowAsync();
         provider.GetRequiredService<SmtpOptions>().Port.Should().Be(65_535);
     }
 
     [Theory]
     [InlineData(null)]
     [InlineData("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")]
-    public void ValidateConfigurationUnusableDataProtectionKeyStopsTheStart(string? key)
+    public async Task ValidateConfigurationAsyncUnusableDataProtectionKeyStopsTheStart(string? key)
     {
         using var provider = BuildProvider(("DATA_PROTECTION_KEY", key));
 
-        var act = () => provider.ValidateConfiguration();
+        var act = () => provider.ValidateConfigurationAsync(TestContext.Current.CancellationToken);
 
-        act.Should().Throw<InvalidOperationException>().WithMessage("*DATA_PROTECTION_KEY*");
+        await act.Should()
+            .ThrowAsync<InvalidOperationException>()
+            .WithMessage("*DATA_PROTECTION_KEY*");
     }
 
     [Fact]
-    public void ValidateConfigurationUnusablePreviousDataProtectionKeyStopsTheStart()
+    public async Task ValidateConfigurationAsyncUnusablePreviousDataProtectionKeyStopsTheStart()
     {
         using var provider = BuildProvider(("DATA_PROTECTION_KEY_PREVIOUS", "not-a-key"));
 
-        var act = () => provider.ValidateConfiguration();
+        var act = () => provider.ValidateConfigurationAsync(TestContext.Current.CancellationToken);
 
-        act.Should()
-            .Throw<InvalidOperationException>()
+        await act.Should()
+            .ThrowAsync<InvalidOperationException>()
             .WithMessage("*DATA_PROTECTION_KEY_PREVIOUS*");
     }
 
     [Theory]
     [InlineData("", false)]
     [InlineData("AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=", true)]
-    public void ValidateConfigurationEmptyOrUsablePreviousDataProtectionKeyIsAccepted(
+    public async Task ValidateConfigurationAsyncEmptyOrUsablePreviousDataProtectionKeyIsAccepted(
         string key,
         bool configured
     )
     {
         using var provider = BuildProvider(("DATA_PROTECTION_KEY_PREVIOUS", key));
 
-        var act = () => provider.ValidateConfiguration();
+        var act = () => provider.ValidateConfigurationAsync(TestContext.Current.CancellationToken);
 
-        act.Should().NotThrow();
+        await act.Should().NotThrowAsync();
         (provider.GetRequiredService<PreviousDataProtectionKey>().RootKey is not null)
             .Should()
             .Be(configured);

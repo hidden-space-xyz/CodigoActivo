@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
-    <AnalysisLevel>10-recommended</AnalysisLevel>
-    <AnalysisLevelSecurity>10-all</AnalysisLevelSecurity>
+    <AnalysisLevel>11-recommended</AnalysisLevel>
+    <AnalysisLevelSecurity>11-all</AnalysisLevelSecurity>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
 </Project>

@@ -114,7 +114,7 @@ public sealed class ClientRequestRateLimiterTests
     }
 
     [Fact]
-    public void BudgetRefusalsAskToWaitOneWindowSegment()
+    public void BudgetRefusalsAskToWaitUntilAPermitReturns()
     {
         using var global = ClientRequestRateLimiter.CreateGlobal(1, 1);
         using var policy = ClientRequestRateLimiter.CreateAuthenticatedPolicy(
@@ -131,8 +131,12 @@ public sealed class ClientRequestRateLimiterTests
         using var running = concurrency.AttemptAcquire(request);
         using var concurrencyRefused = concurrency.AttemptAcquire(request);
 
-        RetryAfter(globalRefused).Should().Be(TimeSpan.FromSeconds(10));
-        RetryAfter(policyRefused).Should().Be(TimeSpan.FromSeconds(10));
+        RetryAfter(globalRefused)
+            .Should()
+            .BeCloseTo(TimeSpan.FromMinutes(1), TimeSpan.FromSeconds(10));
+        RetryAfter(policyRefused)
+            .Should()
+            .BeCloseTo(TimeSpan.FromMinutes(1), TimeSpan.FromSeconds(10));
         concurrencyRefused.IsAcquired.Should().BeFalse();
         RetryAfter(concurrencyRefused).Should().BeNull();
     }

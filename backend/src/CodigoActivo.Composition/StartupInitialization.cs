@@ -27,9 +27,14 @@ public static class StartupInitialization
     /// other step changes state.
     /// </summary>
     /// <param name="services">Service provider.</param>
-    public static void ValidateConfiguration(this IServiceProvider services)
+    /// <param name="ct">Cancellation token used to stop the asynchronous operation.</param>
+    /// <returns>A task that represents the asynchronous operation.</returns>
+    public static async Task ValidateConfigurationAsync(
+        this IServiceProvider services,
+        CancellationToken ct
+    )
     {
-        services.GetRequiredService<IStartupValidator>().Validate();
+        await services.GetRequiredService<IAsyncStartupValidator>().ValidateAsync(ct);
         services.GetRequiredService<DataProtectionRootKey>();
         services.GetRequiredService<PreviousDataProtectionKey>();
     }

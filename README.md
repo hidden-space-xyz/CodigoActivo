@@ -85,7 +85,7 @@ explains how to put them in production.
 | Area         | Built with                                                                                                                                       |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Website      | Vue 3, TypeScript, Vite, Element Plus, TanStack Query, Tiptap, Chart.js                                                                          |
-| API          | ASP.NET Core on .NET 10, EF Core, OpenAPI                                                                                                        |
+| API          | ASP.NET Core on .NET 11, EF Core, OpenAPI                                                                                                        |
 | Storage      | PostgreSQL 19                                                                                                                                    |
 | Cryptography | Argon2id, XChaCha20-Poly1305 and HKDF-SHA256 from libsodium, TOTP with Otp.NET                                                                   |
 | Design       | Clean Architecture, DDD and CQRS in the API; Feature-Sliced Design in the website                                                                |

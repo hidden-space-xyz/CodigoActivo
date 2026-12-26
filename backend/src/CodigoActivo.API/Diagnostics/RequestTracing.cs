@@ -7,6 +7,7 @@ namespace CodigoActivo.API.Diagnostics;
 /// Gives every request a trace the API chose: an activity listener makes ASP.NET Core start an
 /// activity for each request even when no other listener asks for it, and the propagator ignores
 /// the <c>traceparent</c> and <c>tracestate</c> a client sends and adds none to outgoing calls.
+/// The activities carry no address, path or query, which ASP.NET Core would otherwise tag them with.
 /// The trace id is the reference error responses show and the one the diagnostic and audit logs
 /// store, so a client can neither choose it nor learn it from elsewhere.
 /// </summary>
@@ -18,11 +19,19 @@ internal static class RequestTracing
     internal const string HostingSource = "Microsoft.AspNetCore";
 
     /// <summary>
+    /// Switch that keeps ASP.NET Core from tagging request activities with the client address, the
+    /// path and the query, which it does even when only propagation data is asked for.
+    /// </summary>
+    private const string SuppressRequestDataSwitch =
+        "Microsoft.AspNetCore.Hosting.SuppressActivityOpenTelemetryData";
+
+    /// <summary>
     /// Adds the request tracing to the host.
     /// </summary>
     /// <param name="services">Service collection of the host.</param>
     internal static void AddRequestTracing(this IServiceCollection services)
     {
+        AppContext.SetSwitch(SuppressRequestDataSwitch, true);
         DistributedContextPropagator.Current = IsolatedTracePropagator.Instance;
         services.RemoveAll<DistributedContextPropagator>();
         services.AddSingleton<DistributedContextPropagator>(IsolatedTracePropagator.Instance);

@@ -28,7 +28,7 @@ public sealed class ApiRateLimitConfigurationTests
         {
             refused.IsAcquired.Should().BeFalse();
             refused.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter).Should().BeTrue();
-            retryAfter.Should().Be(TimeSpan.FromSeconds(10));
+            retryAfter.Should().BeCloseTo(TimeSpan.FromMinutes(1), TimeSpan.FromSeconds(10));
         }
 
         Release(executing);

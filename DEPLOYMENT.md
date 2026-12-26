@@ -42,7 +42,8 @@ retention.
 
 The `api` image is chiseled Ubuntu 26.04, with no shell or package manager, so `docker compose exec` cannot
 open a shell in it; `web` is built on the official nginx `stable-alpine-slim` image, with its Alpine packages
-upgraded, and runs as the unprivileged `nginx` user.
+upgraded, and runs as the unprivileged `nginx` user. The .NET 11 runtime of `api` does not start on an x64 CPU
+below x86-64-v2 (SSE4.2 and POPCNT); a virtual server with a generic CPU model may hide those instructions.
 
 Both application containers run as non-root, drop Linux capabilities, use `no-new-privileges` and have
 read-only root filesystems with explicit writable mounts. `db` also uses `no-new-privileges` and keeps only the

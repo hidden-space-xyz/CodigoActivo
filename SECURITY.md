@@ -300,9 +300,9 @@ whether it executes, waits or is refused, and before it waits for a concurrency 
 the refetch that 1,000 open event pages send together when signups open; a request waiting for a route's own
 limit holds none of those 64.
 
-Requests rejected by nginx or the API answer 429 `TooManyRequests` with `Retry-After`: 10 seconds when an API
-budget refuses them (the soonest a sliding window returns a permit, `RetryAfterRateLimiter`) and 1 second
-otherwise. These are per-instance controls; scaling API replicas multiplies aggregate capacity.
+Requests rejected by nginx or the API answer 429 `TooManyRequests` with `Retry-After`: the time until the
+sliding window returns a permit, at most 60 seconds, when an API budget refuses them, and 1 second otherwise.
+These are per-instance controls; scaling API replicas multiplies aggregate capacity.
 
 ### CSRF
 

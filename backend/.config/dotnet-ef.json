@@ -1,0 +1,5 @@
+{
+  "project": "src/CodigoActivo.Infrastructure",
+  "startupProject": "src/CodigoActivo.Infrastructure",
+  "context": "CodigoActivoDbContext"
+}

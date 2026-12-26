@@ -22,7 +22,7 @@ public sealed class DataHistoryEntryConfiguration : IEntityTypeConfiguration<Dat
         builder.Property(e => e.Id).ValueGeneratedNever();
         builder.Property(e => e.Entity).HasMaxLength(64).IsRequired();
         builder.Property(e => e.OccurredAt).IsRequired();
-        builder.Property(e => e.SubjectIds).IsRequired();
+        builder.PrimitiveCollection(e => e.SubjectIds).IsRequired();
         builder.Property(e => e.Payload).IsRequired();
 
         builder.HasIndex(e => new { e.Entity, e.OccurredAt });

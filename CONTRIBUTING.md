@@ -11,14 +11,14 @@ in [SECURITY.md](SECURITY.md).
 
 ```text
 CodigoActivo/
-├── backend/    ASP.NET Core Web API on .NET 10, organized in five projects
+├── backend/    ASP.NET Core Web API on .NET 11, organized in five projects
 ├── frontend/   Vue 3 and TypeScript single-page application (SPA) built with Vite
 └── tests/      Tests of the whole running stack: the Playwright end-to-end and k6 performance suites
 ```
 
 ## Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download)
 - [Node.js 26.x](https://nodejs.org/) and npm
 - [Docker](https://www.docker.com/), for the local PostgreSQL and Mailpit services and the backend integration
   tests
@@ -114,13 +114,14 @@ PostgreSQL database whose role may create databases; that database becomes the t
 A model change needs a migration that stays compatible with the deployed version and its data:
 
 ```bash
-dotnet ef migrations add <Name> --context CodigoActivoDbContext --project src/CodigoActivo.Infrastructure --startup-project src/CodigoActivo.Infrastructure --output-dir Database/Migrations
+dotnet ef migrations add <Name>
 ```
 
-`--context` is required because Infrastructure also has `CodigoActivoReadDbContext`, the read side, which never
-has migrations. Infrastructure is its own startup project because `Microsoft.EntityFrameworkCore.Design` stays
-out of the API. The tools build the context through `CodigoActivoDesignTimeDbContextFactory`, whose placeholder
-database never resolves, so commands that touch a database need `--connection`.
+`backend/.config/dotnet-ef.json` names the context, because Infrastructure also has
+`CodigoActivoReadDbContext`, the read side, which never has migrations, and makes Infrastructure its own startup
+project, because `Microsoft.EntityFrameworkCore.Design` stays out of the API. The tools build the context through
+`CodigoActivoDesignTimeDbContextFactory`, whose placeholder database never resolves, so commands that touch a
+database need `--connection`.
 
 Backend coverage merges the unit and integration tests and must reach 95% of lines, branches and methods; the
 architecture tests check structure, not behavior, and are not part of it. Measure it with Microsoft Code

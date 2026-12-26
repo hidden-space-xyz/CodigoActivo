@@ -386,7 +386,10 @@ public sealed class EmailsControllerTests(CodigoActivoWebAppFactory factory)
         using var response = await client.SendEmailFormAsync(UsersUrl);
 
         await response.ShouldBeTooManyRequestsAsync();
-        (response.Headers.RetryAfter?.Delta).Should().Be(TimeSpan.FromSeconds(10));
+        (response.Headers.RetryAfter?.Delta)
+            .Should()
+            .BePositive()
+            .And.BeLessThanOrEqualTo(TimeSpan.FromMinutes(1));
         Factory.EmailSender.Sent.Should().BeEmpty();
     }
 

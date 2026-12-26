@@ -37,7 +37,7 @@ scan in progress. Findings never fail the run; review them in the repository's c
 `codeql-sarif-<language>` workflow artifacts, retained for 7 days. Only a broken build, analysis or upload fails
 it.
 
-C# analysis uses a full .NET 10 build under CodeQL tracing, including source generators and test projects;
+C# analysis uses a full .NET 11 build under CodeQL tracing, including source generators and test projects;
 results located in `obj/` or `bin/` (generated code) are dropped before upload. JavaScript/TypeScript uses the
 build-free analysis mode.
 

@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-`<Codigoactivo/>` is a same-origin web application: a .NET 10 API in `backend/` and a Vue 3/TypeScript SPA in
+`<Codigoactivo/>` is a same-origin web application: a .NET 11 API in `backend/` and a Vue 3/TypeScript SPA in
 `frontend/`, with the suites that test the whole running stack in `tests/`. Read the document that owns the area
 you are changing:
 
