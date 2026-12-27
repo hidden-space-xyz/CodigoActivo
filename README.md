@@ -45,6 +45,21 @@ and young people since 2016, through free, practical activities. This is its off
 behind it: families find events and sign up the whole household, and the team runs everything in one place,
 from the first announcement to the certificate.
 
+<p align="center">
+  <img width="49%" alt="Home page, half in the light theme and half in the dark one" src="docs/screenshots/home.png" />
+  <img width="49%" alt="Activities of an event with two children of the same household signed up, in both themes" src="docs/screenshots/event-signup.png" />
+</p>
+
+<details>
+<summary>More screenshots</summary>
+
+<p align="center">
+  <img width="49%" alt="Administration of the events, with their dates and signup status, in both themes" src="docs/screenshots/events-admin.png" />
+  <img width="49%" alt="Metrics of the association in the administration area, in both themes" src="docs/screenshots/metrics.png" />
+</p>
+
+</details>
+
 ## Features
 
 - **Made for families** — One account signs up every member of the household

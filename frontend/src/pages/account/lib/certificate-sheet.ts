@@ -259,8 +259,9 @@ function nameLines(certificate: AccountCertificate): string[] {
 function drawName(ctx: CanvasRenderingContext2D, certificate: AccountCertificate): void {
   const lines = nameLines(certificate)
   setType(ctx, 800, NAME_PT, DISPLAY_FAMILY, NAME_TRACKING)
-  const widest = lines.reduce((wide, line) =>
-    ctx.measureText(line).width > ctx.measureText(wide).width ? line : wide,
+  const widest = lines.reduce(
+    (wide, line) => (ctx.measureText(line).width > ctx.measureText(wide).width ? line : wide),
+    '',
   )
   const sizePt = fitSize(
     ctx,

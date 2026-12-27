@@ -19,8 +19,6 @@ namespace CodigoActivo.IntegrationTests.Database;
 public sealed class DataProtectionKeyRotationTests(CodigoActivoWebAppFactory factory)
     : IntegrationTestBase(factory)
 {
-    private const string Secret = "JBSWY3DPEHPK3PXP";
-    private const string PendingSecret = "KRSXG5CTMVRXEZLU";
     private const int HistoryEntries = 501;
 
     private static readonly UserId MemberId = UserId.From(TestSeedData.Users.MemberId);
@@ -29,6 +27,8 @@ public sealed class DataProtectionKeyRotationTests(CodigoActivoWebAppFactory fac
 
     private readonly DataProtectionRootKey oldKey = DataProtectionRootKeys.Random();
     private readonly DataProtectionRootKey newKey = DataProtectionRootKeys.Random();
+    private readonly string secret = new TotpService().GenerateSecret();
+    private readonly string pendingSecret = new TotpService().GenerateSecret();
     private readonly FakeLogger<DataProtectionKeyRotation> logger = new();
 
     private IEnumerable<string?> LoggedEvents =>
@@ -110,16 +110,16 @@ public sealed class DataProtectionKeyRotationTests(CodigoActivoWebAppFactory fac
             new
             {
                 Authenticator = new Authenticator(
-                    secrets.Protect(Secret),
+                    secrets.Protect(secret),
                     7,
-                    secrets.Protect(PendingSecret),
+                    secrets.Protect(pendingSecret),
                     Factory.Clock.UtcNow
                 ),
             }
         );
         Persisted.Overwrite(
             await db.Users.SingleAsync(user => user.Id == AdminId, Ct),
-            new { Authenticator = new Authenticator(secrets.Protect(Secret), 9, null, null) }
+            new { Authenticator = new Authenticator(secrets.Protect(secret), 9, null, null) }
         );
         await db.SaveChangesAsync(Ct);
     }
@@ -131,11 +131,11 @@ public sealed class DataProtectionKeyRotationTests(CodigoActivoWebAppFactory fac
         await using var db = Factory.Database.CreateContext();
 
         var member = await db.Users.AsNoTracking().SingleAsync(user => user.Id == MemberId, Ct);
-        secrets.Unprotect(member.Authenticator.Key!).Should().Be(Secret);
-        secrets.Unprotect(member.Authenticator.PendingKey!).Should().Be(PendingSecret);
+        secrets.Unprotect(member.Authenticator.Key!).Should().Be(secret);
+        secrets.Unprotect(member.Authenticator.PendingKey!).Should().Be(pendingSecret);
         member.Authenticator.LastUsedStep.Should().Be(7);
         var admin = await db.Users.AsNoTracking().SingleAsync(user => user.Id == AdminId, Ct);
-        secrets.Unprotect(admin.Authenticator.Key!).Should().Be(Secret);
+        secrets.Unprotect(admin.Authenticator.Key!).Should().Be(secret);
         admin.Authenticator.PendingKey.Should().BeNull();
 
         var history = new DataHistoryProtector(provider);
