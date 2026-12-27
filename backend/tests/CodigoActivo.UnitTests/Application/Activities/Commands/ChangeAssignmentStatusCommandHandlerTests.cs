@@ -94,6 +94,7 @@ public sealed class ChangeAssignmentStatusCommandHandlerTests
             new ChangeAssignmentStatusCommand(
                 ActivityId.New(),
                 UserId.New(),
+                ActivityRole.Participant,
                 AssignmentStatus.Confirmed
             ),
             TestContext.Current.CancellationToken
@@ -111,7 +112,10 @@ public sealed class ChangeAssignmentStatusCommandHandlerTests
         var result = await ChangeStatusAsync(
             activity.Id.Value,
             Guid.NewGuid(),
-            new ChangeAssignmentStatusRequest(KnownIds.AssignmentStatusTypes.Confirmed)
+            new ChangeAssignmentStatusRequest(
+                KnownIds.AssignmentStatusTypes.Confirmed,
+                KnownIds.ActivityRoleTypes.Participant
+            )
         );
 
         result.ShouldFail(ErrorKind.NotFound, DomainErrorCode.ActivityAssignmentNotFound);
@@ -128,7 +132,7 @@ public sealed class ChangeAssignmentStatusCommandHandlerTests
         var result = await ChangeStatusAsync(
             activity.Id.Value,
             userId,
-            new ChangeAssignmentStatusRequest(statusId)
+            new ChangeAssignmentStatusRequest(statusId, KnownIds.ActivityRoleTypes.Participant)
         );
 
         result.IsSuccess.Should().BeTrue();
@@ -150,7 +154,10 @@ public sealed class ChangeAssignmentStatusCommandHandlerTests
         await ChangeStatusAsync(
             activity.Id.Value,
             userId,
-            new ChangeAssignmentStatusRequest(KnownIds.AssignmentStatusTypes.Confirmed)
+            new ChangeAssignmentStatusRequest(
+                KnownIds.AssignmentStatusTypes.Confirmed,
+                KnownIds.ActivityRoleTypes.Volunteer
+            )
         );
 
         composer
@@ -182,7 +189,10 @@ public sealed class ChangeAssignmentStatusCommandHandlerTests
         await ChangeStatusAsync(
             activity.Id.Value,
             childId,
-            new ChangeAssignmentStatusRequest(KnownIds.AssignmentStatusTypes.Denied)
+            new ChangeAssignmentStatusRequest(
+                KnownIds.AssignmentStatusTypes.Denied,
+                KnownIds.ActivityRoleTypes.Participant
+            )
         );
 
         composer
@@ -231,7 +241,10 @@ public sealed class ChangeAssignmentStatusCommandHandlerTests
         await ChangeStatusAsync(
             activity.Id.Value,
             signedUp,
-            new ChangeAssignmentStatusRequest(KnownIds.AssignmentStatusTypes.Confirmed)
+            new ChangeAssignmentStatusRequest(
+                KnownIds.AssignmentStatusTypes.Confirmed,
+                KnownIds.ActivityRoleTypes.Participant
+            )
         );
 
         composer.Composed.Should().BeEmpty();
@@ -263,7 +276,10 @@ public sealed class ChangeAssignmentStatusCommandHandlerTests
         var result = await ChangeStatusAsync(
             activity.Id.Value,
             userId,
-            new ChangeAssignmentStatusRequest(KnownIds.AssignmentStatusTypes.Confirmed)
+            new ChangeAssignmentStatusRequest(
+                KnownIds.AssignmentStatusTypes.Confirmed,
+                KnownIds.ActivityRoleTypes.Participant
+            )
         );
 
         result.IsSuccess.Should().BeTrue();
@@ -288,7 +304,10 @@ public sealed class ChangeAssignmentStatusCommandHandlerTests
         var result = await ChangeStatusAsync(
             activity.Id.Value,
             userId,
-            new ChangeAssignmentStatusRequest(KnownIds.AssignmentStatusTypes.Confirmed)
+            new ChangeAssignmentStatusRequest(
+                KnownIds.AssignmentStatusTypes.Confirmed,
+                KnownIds.ActivityRoleTypes.Volunteer
+            )
         );
 
         result.IsSuccess.Should().BeTrue();
@@ -306,7 +325,10 @@ public sealed class ChangeAssignmentStatusCommandHandlerTests
         await ChangeStatusAsync(
             activity.Id.Value,
             userId,
-            new ChangeAssignmentStatusRequest(KnownIds.AssignmentStatusTypes.Confirmed)
+            new ChangeAssignmentStatusRequest(
+                KnownIds.AssignmentStatusTypes.Confirmed,
+                KnownIds.ActivityRoleTypes.Participant
+            )
         );
 
         emailSender.Sent.Should().BeEmpty();
@@ -323,7 +345,10 @@ public sealed class ChangeAssignmentStatusCommandHandlerTests
         await ChangeStatusAsync(
             activity.Id.Value,
             userId,
-            new ChangeAssignmentStatusRequest(KnownIds.AssignmentStatusTypes.Requested)
+            new ChangeAssignmentStatusRequest(
+                KnownIds.AssignmentStatusTypes.Requested,
+                KnownIds.ActivityRoleTypes.Participant
+            )
         );
 
         emailSender.Sent.Should().BeEmpty();

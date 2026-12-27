@@ -103,6 +103,12 @@ public sealed class DeleteOwnAccountCommandHandler(
             return Error.NotFound(ApplicationErrorCode.UserNotFound);
         }
 
-        return await secondFactor.VerifyLockedAsync(user, code, clock.UtcNow, ct);
+        return await secondFactor.VerifyLockedAsync(
+            user,
+            code,
+            SecondFactorPurpose.AccountDeletion,
+            clock.UtcNow,
+            ct
+        );
     }
 }

@@ -250,6 +250,27 @@ Equipo de Código Activo</value>
   <data name="emails.authenticatorSetupCode.ignoreNote" xml:space="preserve">
     <value>Si no has solicitado configurar una aplicación de autenticación, no introduzcas este código y restablece tu contraseña cuanto antes desde «¿Has olvidado tu contraseña?». Nunca compartas este código con nadie.</value>
   </data>
+  <data name="emails.permissionGrantCode.subject" xml:space="preserve">
+    <value>Confirma el cambio de permisos en Código Activo</value>
+  </data>
+  <data name="emails.permissionGrantCode.heading" xml:space="preserve">
+    <value>Confirma el cambio de permisos</value>
+  </data>
+  <data name="emails.permissionGrantCode.introText" xml:space="preserve">
+    <value>Hemos recibido una solicitud para dar un rol del equipo a otra cuenta, o para designar a la responsable de protección de datos, desde tu cuenta de Código Activo. Introduce este código para confirmarlo:</value>
+  </data>
+  <data name="emails.permissionGrantCode.introHtml" xml:space="preserve">
+    <value>Hemos recibido una solicitud para dar un rol del equipo a otra cuenta, o para designar a la responsable de protección de datos, desde tu cuenta de &lt;b&gt;Código Activo&lt;/b&gt;. Introduce este código para confirmarlo:</value>
+  </data>
+  <data name="emails.permissionGrantCode.expiryText" xml:space="preserve">
+    <value>El código caduca en {0} minutos y solo sirve una vez.</value>
+  </data>
+  <data name="emails.permissionGrantCode.expiryHtml" xml:space="preserve">
+    <value>El código caduca en &lt;b&gt;{0} minutos&lt;/b&gt; y solo sirve una vez.</value>
+  </data>
+  <data name="emails.permissionGrantCode.ignoreNote" xml:space="preserve">
+    <value>Si no has solicitado cambiar los permisos de nadie, no introduzcas este código y restablece tu contraseña cuanto antes desde «¿Has olvidado tu contraseña?». Nunca compartas este código con nadie.</value>
+  </data>
   <data name="emails.blockedDataConsultationCode.subject" xml:space="preserve">
     <value>Confirma la consulta de datos bloqueados en Código Activo</value>
   </data>

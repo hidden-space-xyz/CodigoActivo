@@ -12,11 +12,13 @@ namespace CodigoActivo.Application.Accounts.Commands;
 /// <param name="Email">Email of the account.</param>
 public sealed record ForgotPasswordCommand(
     [property: Required, EmailAddress, MaxLength(256)] string Email
-) : ICommand<Result>, IAccountLookupCommand;
+) : ICommand<Result>, IAccountLookupCommand, IUniformDurationCommand;
 
 /// <summary>
 /// Executes the command that emails a password reset link, replacing the previous one, to an
-/// account that has a password and is not a dependent.
+/// account that has a password, is verified and is not a dependent. Anyone can register an alias of
+/// someone else's mailbox, so an account nobody verified gets no link: it would spend the budget of
+/// that mailbox.
 /// </summary>
 /// <param name="users">Repository used to persist and retrieve users.</param>
 /// <param name="accountLock">Runs the issue of the code with the account locked.</param>
@@ -75,6 +77,7 @@ public sealed class ForgotPasswordCommandHandler(
     private bool MayIssue(User user)
     {
         return !string.IsNullOrEmpty(user.PasswordHash)
+            && !user.IsPendingVerification
             && !user.IsDependent
             && !user.PasswordResetCode.IsResendCoolingDown(
                 clock.UtcNow,

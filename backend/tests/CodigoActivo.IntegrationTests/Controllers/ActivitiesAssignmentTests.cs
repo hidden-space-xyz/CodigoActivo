@@ -420,7 +420,10 @@ public sealed class ActivitiesAssignmentTests(CodigoActivoWebAppFactory factory)
             KnownIds.ActivityRoleTypes.Participant
         );
         var client = await LoginAsAdminAsync();
-        var request = new ChangeAssignmentStatusRequest(KnownIds.AssignmentStatusTypes.Confirmed);
+        var request = new ChangeAssignmentStatusRequest(
+            KnownIds.AssignmentStatusTypes.Confirmed,
+            KnownIds.ActivityRoleTypes.Participant
+        );
 
         var response = await client.PatchJsonAsync(
             $"/api/activities/{activityId}/{TestSeedData.Users.MemberChildId}/change-status",
@@ -455,12 +458,50 @@ public sealed class ActivitiesAssignmentTests(CodigoActivoWebAppFactory factory)
     }
 
     [Fact]
+    public async Task ChangeStatusOfASignupSwappedForAnotherRoleSinceItWasReviewedReturnsConflict()
+    {
+        var (_, activityId) = await SeedActivityAsync();
+        var member = await LoginAsMemberAsync();
+        var admin = await LoginAsAdminAsync();
+        var signup = $"/api/activities/{activityId}/{TestSeedData.Users.MemberId}";
+        using var asParticipant = await member.PatchJsonAsync(
+            $"{signup}/assign",
+            new AssignRequest(KnownIds.ActivityRoleTypes.Participant),
+            Ct
+        );
+        using var left = await member.PatchJsonAsync($"{signup}/unassign", body: null, Ct);
+        using var asLeader = await member.PatchJsonAsync(
+            $"{signup}/assign",
+            new AssignRequest(KnownIds.ActivityRoleTypes.Leader),
+            Ct
+        );
+        asLeader.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        using var response = await admin.PatchJsonAsync(
+            $"{signup}/change-status",
+            new ChangeAssignmentStatusRequest(
+                KnownIds.AssignmentStatusTypes.Confirmed,
+                KnownIds.ActivityRoleTypes.Participant
+            ),
+            Ct
+        );
+
+        await response.ShouldBeConflictAsync(ErrorCode.ActivityAssignmentRoleChanged);
+        var stored = await FindAssignmentAsync(activityId, TestSeedData.Users.MemberId);
+        stored!.Role.Should().Be(ActivityRole.Leader);
+        stored.Status.Should().Be(AssignmentStatus.Requested);
+    }
+
+    [Fact]
     public async Task ChangeStatusAdminUpdatesAndPersistsStatus()
     {
         var (_, activityId) = await SeedActivityAsync();
         await SeedAssignmentAsync(activityId, TestSeedData.Users.MemberId);
         var client = await LoginAsAdminAsync();
-        var request = new ChangeAssignmentStatusRequest(KnownIds.AssignmentStatusTypes.Confirmed);
+        var request = new ChangeAssignmentStatusRequest(
+            KnownIds.AssignmentStatusTypes.Confirmed,
+            KnownIds.ActivityRoleTypes.Leader
+        );
 
         var response = await client.PatchJsonAsync(
             $"/api/activities/{activityId}/{TestSeedData.Users.MemberId}/change-status",
@@ -627,7 +668,7 @@ public sealed class ActivitiesAssignmentTests(CodigoActivoWebAppFactory factory)
         );
         using var statusResponse = await client.PatchJsonAsync(
             $"{signup}/change-status",
-            new ChangeAssignmentStatusRequest(Guid.NewGuid()),
+            new ChangeAssignmentStatusRequest(Guid.NewGuid(), KnownIds.ActivityRoleTypes.Leader),
             Ct
         );
 

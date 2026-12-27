@@ -1,4 +1,4 @@
-using CodigoActivo.Application.Accounts.Passwords;
+using CodigoActivo.Application.Accounts.SecondFactor;
 using CodigoActivo.Domain.Users;
 
 namespace CodigoActivo.Application.Users.Commands;
@@ -12,10 +12,14 @@ namespace CodigoActivo.Application.Users.Commands;
 /// Password of the signed-in initial administrator. Required to give a role; ignored when the
 /// user is left without one.
 /// </param>
+/// <param name="Code">
+/// Current second-factor code of the initial administrator, required and ignored like the password.
+/// </param>
 public sealed record SetStaffRoleCommand(
     UserId UserId,
     [property: EnumDataType(typeof(StaffRole))] StaffRole StaffRole,
-    [property: MaxLength(128)] string? CurrentPassword
+    [property: MaxLength(128)] string? CurrentPassword,
+    [property: MaxLength(16)] string? Code
 ) : ICommand<Result>;
 
 /// <summary>
@@ -26,12 +30,12 @@ public sealed record SetStaffRoleCommand(
 /// </summary>
 /// <param name="users">Repository used to persist and retrieve users.</param>
 /// <param name="currentUser">Person the use case runs for.</param>
-/// <param name="passwordAttempts">Guard that verifies, counts and locks account passwords.</param>
+/// <param name="permissionGrants">Guard that verifies both factors of the signed-in user.</param>
 /// <param name="clock">Clock used to obtain consistent application timestamps.</param>
 public sealed class SetStaffRoleCommandHandler(
     IUserRepository users,
     ICurrentUser currentUser,
-    PasswordAttemptGuard passwordAttempts,
+    PermissionGrantGuard permissionGrants,
     IClock clock
 ) : ICommandHandler<SetStaffRoleCommand, Result>
 {
@@ -46,6 +50,8 @@ public sealed class SetStaffRoleCommandHandler(
     /// administrator, <see cref="ApplicationErrorCode.UserSelfStaffRoleChangeForbidden"/> for the
     /// caller's own account, <see cref="ApplicationErrorCode.UserCurrentPasswordIncorrect"/> when
     /// giving a role with a wrong, missing or locked password,
+    /// <see cref="ApplicationErrorCode.TwoFactorCodeInvalid"/> or
+    /// <see cref="DomainErrorCode.TwoFactorLocked"/> when giving it without a valid code,
     /// <see cref="ApplicationErrorCode.UserNotFound"/>,
     /// <see cref="DomainErrorCode.UserDependentCannotHoldStaffRole"/>,
     /// <see cref="DomainErrorCode.UserPendingVerificationCannotHoldStaffRole"/>,
@@ -71,12 +77,17 @@ public sealed class SetStaffRoleCommandHandler(
             return Error.Forbidden(ApplicationErrorCode.UserSelfStaffRoleChangeForbidden);
         }
 
-        if (
-            command.StaffRole is not StaffRole.None
-            && !await passwordAttempts.VerifyActingUserAsync(command.CurrentPassword, ct)
-        )
+        if (command.StaffRole is not StaffRole.None)
         {
-            return Error.Validation(ApplicationErrorCode.UserCurrentPasswordIncorrect);
+            var verified = await permissionGrants.VerifyAsync(
+                command.CurrentPassword,
+                command.Code,
+                ct
+            );
+            if (verified.IsFailure)
+            {
+                return verified;
+            }
         }
 
         var user = await users.GetByIdAsync(command.UserId, ct);

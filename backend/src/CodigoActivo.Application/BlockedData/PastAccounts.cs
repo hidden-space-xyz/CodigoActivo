@@ -4,8 +4,9 @@ using CodigoActivo.Domain.Users;
 namespace CodigoActivo.Application.BlockedData;
 
 /// <summary>
-/// Past states of the accounts kept in the data history: every state each account had before a
-/// change or its erasure.
+/// What a search needs of the past states the accounts had before each change or their erasure. The
+/// states are read one after another and only the last one of each account is kept, since an
+/// account can have any number of them.
 /// </summary>
 internal sealed class PastAccounts
 {
@@ -17,11 +18,19 @@ internal sealed class PastAccounts
     /// Gathers the past states of the accounts from their history entries.
     /// </summary>
     /// <param name="entries">History entries of the accounts, oldest first.</param>
-    /// <returns>The past states by account.</returns>
-    public static PastAccounts From(IEnumerable<DataHistoryItem> entries)
+    /// <param name="criteria">
+    /// What the accounts are looked up by, or <see langword="null"/> when none is.
+    /// </param>
+    /// <param name="ct">Cancellation token used to stop the asynchronous operation.</param>
+    /// <returns>A task whose result contains the past of the accounts.</returns>
+    public static async Task<PastAccounts> FromAsync(
+        IAsyncEnumerable<DataHistoryItem> entries,
+        AccountCriteria? criteria,
+        CancellationToken ct
+    )
     {
         var past = new PastAccounts();
-        foreach (var entry in entries)
+        await foreach (var entry in entries.WithCancellation(ct))
         {
             if (
                 entry.Content is not { } content
@@ -37,7 +46,18 @@ internal sealed class PastAccounts
                 past.accounts[id] = account;
             }
 
-            account.States.Add(content.Values);
+            account.Last = content.Values;
+            account.Matches |= criteria?.Matches(content.Values) is true;
+            if (
+                Guid.TryParse(
+                    AccountCriteria.Text(content.Values, nameof(User.ParentId)),
+                    out var guardian
+                )
+            )
+            {
+                account.Guardians.Add(guardian);
+            }
+
             if (content.Operation == "Deleted")
             {
                 account.ErasedAt = entry.OccurredAt;
@@ -48,15 +68,12 @@ internal sealed class PastAccounts
     }
 
     /// <summary>
-    /// Lists the accounts with a past state that matches.
+    /// Lists the accounts with a past state that matches the criteria.
     /// </summary>
-    /// <param name="criteria">What the accounts are looked up by.</param>
     /// <returns>The identifiers of the accounts.</returns>
-    public IEnumerable<Guid> Matching(AccountCriteria criteria)
+    public IEnumerable<Guid> Matching()
     {
-        return accounts
-            .Where(account => account.Value.States.Exists(criteria.Matches))
-            .Select(account => account.Key);
+        return accounts.Where(account => account.Value.Matches).Select(account => account.Key);
     }
 
     /// <summary>
@@ -67,14 +84,7 @@ internal sealed class PastAccounts
     public IEnumerable<Guid> DependentsOf(IReadOnlySet<Guid> guardianIds)
     {
         return accounts
-            .Where(account =>
-                account.Value.States.Exists(state =>
-                    Guid.TryParse(
-                        AccountCriteria.Text(state, nameof(User.ParentId)),
-                        out var parent
-                    ) && guardianIds.Contains(parent)
-                )
-            )
+            .Where(account => account.Value.Guardians.Overlaps(guardianIds))
             .Select(account => account.Key);
     }
 
@@ -93,7 +103,7 @@ internal sealed class PastAccounts
     {
         if (accounts.TryGetValue(id, out var account))
         {
-            state = account.States[^1];
+            state = account.Last;
             erasedAt = account.ErasedAt;
             return true;
         }
@@ -105,7 +115,12 @@ internal sealed class PastAccounts
 
     private sealed class Account
     {
-        public List<IReadOnlyDictionary<string, JsonElement>> States { get; } = [];
+        public IReadOnlyDictionary<string, JsonElement> Last { get; set; } =
+            new Dictionary<string, JsonElement>();
+
+        public bool Matches { get; set; }
+
+        public HashSet<Guid> Guardians { get; } = [];
 
         public DateTimeOffset? ErasedAt { get; set; }
     }

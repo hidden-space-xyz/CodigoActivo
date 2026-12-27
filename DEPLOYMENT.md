@@ -66,13 +66,13 @@ encrypts), so keep Docker's data directory, `secrets/` and swap on an encrypted 
 
 ### Capacity and rate limits
 
-nginx allows 24,576 connections per worker, enough for 10,000 active client connections and their connections
-to the API, and 2,000 connections per IP (`web`'s open-file limit is raised to 65,536). It buffers each request
-body in `web`'s `/tmp`, a 256 MB tmpfs, before passing it to the API, and reuses up to 256 idle connections to
-it per worker, since opening one per request would run out of local ports at a few hundred requests per
-second. The API opens at most 90 PostgreSQL connections, plus the three of its log pool, under PostgreSQL's
-default of 100, leaving a few for administration. The request and credential rate limits of nginx and the API
-are in [SECURITY.md](SECURITY.md#rate-and-concurrency-limits).
+nginx allows 24,576 connections per worker and 20,000 requests at once in the whole server (`web`'s open-file
+limit is raised to 65,536). It buffers each request body in memory or in `web`'s `/tmp/client_temp`, a 512 MB
+tmpfs of its own, before passing it to the API, spools large responses to `/tmp`, a 256 MB tmpfs, and reuses up
+to 256 idle connections to the API per worker, since opening one per request would run out of local ports at a
+few hundred requests per second. The API opens at most 90 PostgreSQL connections, plus the three of its log
+pool, under PostgreSQL's default of 100, leaving a few for administration. The request, connection and
+credential limits of nginx and the API are in [SECURITY.md](SECURITY.md#rate-and-concurrency-limits).
 
 ## First production start
 
@@ -378,10 +378,11 @@ messages and manual email are also paced per recipient with the per-address budg
 [email guard](SECURITY.md#email-abuse-controls): a message over its recipient's share waits, without spending
 an attempt.
 
-A recipient whose address or mailbox is refused for good (5xx with enhanced status 5.1 or 5.2), a message too
-large or content that `DATA_PROTECTION_KEY` cannot decrypt is removed and logged. A failure that may pass is
-retried after 1, 5 and 30 minutes and then every hour: a recipient the server defers (4xx) or refuses for
-another reason (a relay's policy or quota), or any other reply to the message.
+A recipient whose address cannot be used in a message or is refused for good (5xx with enhanced status 5.1 or
+5.2), a message too large or content that `DATA_PROTECTION_KEY` cannot decrypt is removed and logged. A failure
+that may pass is retried after 1, 5 and 30 minutes and then every hour: a recipient the server defers (4xx) or
+refuses for another reason (a relay's policy or quota), or any other reply to the message. These never pause the
+delivery, because whoever registers an account chooses its address and its name.
 
 An unreachable server, a refused login or sender, a `421`, or three different messages in a row failing for an
 unknown cause (copies of one mailing count once) pause the whole delivery for 1, 2, 5, 10 and then 30 minutes,

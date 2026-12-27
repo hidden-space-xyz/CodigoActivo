@@ -29,13 +29,12 @@ public sealed class BlockedDataMinors(
         CancellationToken ct = default
     )
     {
-        var past = PastAccounts.From(
-            await history.ReadAboutAsync(
-                [accountId],
-                new DataHistoryPeriod(null, null, [nameof(User)], upTo),
-                ct
-            )
+        var entries = await history.ReadAboutAsync(
+            [accountId],
+            new DataHistoryPeriod(null, null, [nameof(User)], upTo),
+            ct
         );
+        var past = await PastAccounts.FromAsync(entries.ToAsyncEnumerable(), criteria: null, ct);
         var live = await executor.ToListAsync(
             readStore.Users.Where(u => u.ParentId == accountId).Select(u => u.Id),
             ct

@@ -47,8 +47,31 @@ describe('useAssignmentChanges', () => {
     await expectNotification(t('pages.admin.eventDetail.attendees.toast.statusUpdated'))
     expect(result.statusDialog.visible).toBe(false)
 
-    expect(bodies).toEqual([{ activityRoleTypeId: 'role-2' }, { assignmentStatusId: 'status-2' }])
+    expect(bodies).toEqual([
+      { activityRoleTypeId: 'role-2' },
+      { assignmentStatusId: 'status-2', activityRoleTypeId: signup().roleTypeId },
+    ])
     expect(invalidate).toHaveBeenCalledWith({ queryKey: eventReportKeys.stats('event-1') })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: eventReportKeys.attendees() })
+  })
+
+  it('closes and refreshes the attendees when the signup changed role since it was opened', async () => {
+    server.use(
+      http.patch('/api/activities/:activityId/:userId/change-status', () =>
+        apiError(409, 'ActivityAssignmentRoleChanged'),
+      ),
+    )
+    const { result, queryClient } = await mountComposable(() =>
+      useAssignmentChanges(() => 'event-1'),
+    )
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries')
+
+    result.openStatus(attendee, signup())
+    result.statusDialog.selectedId = 'status-2'
+    result.applyStatus()
+
+    await expectNotification(t('errors.ActivityAssignmentRoleChanged'))
+    expect(result.statusDialog.visible).toBe(false)
     expect(invalidate).toHaveBeenCalledWith({ queryKey: eventReportKeys.attendees() })
   })
 

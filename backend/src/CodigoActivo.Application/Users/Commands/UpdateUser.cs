@@ -183,7 +183,13 @@ public sealed class UpdateUserCommandHandler(
             async attempt =>
             {
                 var now = clock.UtcNow;
-                var verified = await secondFactor.VerifyLockedAsync(user, code, now, attempt);
+                var verified = await secondFactor.VerifyLockedAsync(
+                    user,
+                    code,
+                    SecondFactorPurpose.EmailChange,
+                    now,
+                    attempt
+                );
                 return verified.IsFailure
                     ? verified
                     : await emailChangeLinks.IssueAsync(user, change, now, attempt);

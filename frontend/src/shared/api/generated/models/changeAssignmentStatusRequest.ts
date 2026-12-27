@@ -7,4 +7,5 @@
 
 export interface ChangeAssignmentStatusRequest {
   assignmentStatusId: string;
+  activityRoleTypeId: string;
 }

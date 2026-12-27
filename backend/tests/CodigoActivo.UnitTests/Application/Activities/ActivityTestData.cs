@@ -200,7 +200,7 @@ internal static class ActivityTestData
         activity.RequestAssignment(UserId.From(userId), role, SignedUpAt);
         if (status is { } decided)
         {
-            activity.ChangeAssignmentStatus(UserId.From(userId), decided);
+            activity.ChangeAssignmentStatus(UserId.From(userId), role, decided);
         }
 
         activity.PullDomainEvents();

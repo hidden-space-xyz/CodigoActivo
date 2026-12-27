@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using CodigoActivo.Application.Abstractions.Email;
+using CodigoActivo.Application.Abstractions.Security;
 using CodigoActivo.Composition;
 using CodigoActivo.Domain.Common;
 using CodigoActivo.Infrastructure.Communication;
@@ -8,6 +9,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using NSubstitute;
 using Xunit;
 
 namespace CodigoActivo.UnitTests.Composition;
@@ -127,6 +129,7 @@ public sealed class EmailSenderWiringTests
 
         return new ServiceCollection()
             .AddLogging()
+            .AddSingleton(Substitute.For<IRequestOrigin>())
             .AddCodigoActivo(configuration)
             .BuildServiceProvider();
     }

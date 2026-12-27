@@ -292,11 +292,6 @@ public enum ApplicationErrorCode
     InvalidCredentials,
 
     /// <summary>
-    /// The account signing in with the right password has not confirmed its email yet.
-    /// </summary>
-    UserAccountPendingVerification,
-
-    /// <summary>
     /// The account of the signed-in user no longer exists when it is read; answered as
     /// unauthorized.
     /// </summary>

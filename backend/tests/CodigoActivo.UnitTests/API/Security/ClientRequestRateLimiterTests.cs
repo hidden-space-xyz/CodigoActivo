@@ -2,7 +2,9 @@ using System.Net;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
 using AwesomeAssertions;
+using CodigoActivo.API.Extensions;
 using CodigoActivo.API.Security;
+using CodigoActivo.Domain.Users;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.RateLimiting;
 using Xunit;
@@ -146,6 +148,47 @@ public sealed class ClientRequestRateLimiterTests
         return lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter)
             ? retryAfter
             : null;
+    }
+
+    [Fact]
+    public void LastingWritesShareADailyBudgetPerAccountWithoutAStaffRole()
+    {
+        using var sut = ClientRequestRateLimiter.CreateLastingWrites(2);
+        var member = Guid.NewGuid();
+        var editor = Guid.NewGuid();
+
+        var accepted = Enumerable
+            .Range(0, 5)
+            .Count(_ => sut.AttemptAcquire(LastingWrite(member)).IsAcquired);
+        var acceptedForStaff = Enumerable
+            .Range(0, 5)
+            .Count(_ => sut.AttemptAcquire(LastingWrite(editor, StaffRole.Editor)).IsAcquired);
+
+        accepted.Should().Be(2);
+        acceptedForStaff.Should().Be(5);
+        sut.AttemptAcquire(LastingWrite(Guid.NewGuid())).IsAcquired.Should().BeTrue();
+        sut.AttemptAcquire(NewContext(IPAddress.Loopback, member)).IsAcquired.Should().BeTrue();
+    }
+
+    private static DefaultHttpContext LastingWrite(
+        Guid userId,
+        StaffRole staffRole = StaffRole.None
+    )
+    {
+        var context = NewContext(IPAddress.Loopback, userId);
+        context.SetEndpoint(
+            new Endpoint(
+                _ => Task.CompletedTask,
+                new EndpointMetadataCollection(new LastingWriteAttribute()),
+                "test"
+            )
+        );
+        ((ClaimsIdentity)context.User.Identity!).AddClaims(
+            ClaimsPrincipalExtensions
+                .RolesOf(staffRole)
+                .Select(role => new Claim(ClaimTypes.Role, role))
+        );
+        return context;
     }
 
     private static DefaultHttpContext NewContext(

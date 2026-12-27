@@ -231,17 +231,31 @@ public class Activity : AuditableEntity<ActivityId>
     /// <see cref="AssignmentStatusChanged"/> when the status changes.
     /// </summary>
     /// <param name="userId">Identifier of the signed-up person.</param>
+    /// <param name="reviewedRole">
+    /// Role the signup had when it was reviewed: the person may have signed up again with another
+    /// one since.
+    /// </param>
     /// <param name="status">New status.</param>
     /// <returns>
-    /// The status the signup had before, or
-    /// <see cref="DomainErrorCode.ActivityAssignmentNotFound"/> when the person is not signed up.
+    /// The status the signup had before,
+    /// <see cref="DomainErrorCode.ActivityAssignmentNotFound"/> when the person is not signed up,
+    /// or <see cref="DomainErrorCode.ActivityAssignmentRoleChanged"/> when the role is another one.
     /// </returns>
-    public Result<AssignmentStatus> ChangeAssignmentStatus(UserId userId, AssignmentStatus status)
+    public Result<AssignmentStatus> ChangeAssignmentStatus(
+        UserId userId,
+        ActivityRole reviewedRole,
+        AssignmentStatus status
+    )
     {
         var assignment = AssignmentOf(userId);
         if (assignment is null)
         {
             return Error.NotFound(DomainErrorCode.ActivityAssignmentNotFound);
+        }
+
+        if (assignment.Role != reviewedRole)
+        {
+            return Error.Conflict(DomainErrorCode.ActivityAssignmentRoleChanged);
         }
 
         var previous = assignment.Status;

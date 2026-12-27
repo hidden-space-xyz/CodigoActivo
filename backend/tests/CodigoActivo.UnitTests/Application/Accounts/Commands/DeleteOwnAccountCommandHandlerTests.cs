@@ -57,7 +57,10 @@ public sealed class DeleteOwnAccountCommandHandlerTests
             {
                 LoginCode = new
                 {
-                    Hash = FakeOneTimeCodeHasher.Prefix + EmailCode,
+                    Hash = FakeOneTimeCodeHasher.HashOf(
+                        SecondFactorPurpose.AccountDeletion,
+                        EmailCode
+                    ),
                     ExpiresAt = clock.UtcNow.AddMinutes(5),
                 },
             }

@@ -40,6 +40,12 @@ public sealed class FakeSmtpServer : IAsyncDisposable
     public long? AdvertisedSize { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether the server announces SMTPUTF8, so the client checks and
+    /// sends international addresses.
+    /// </summary>
+    public bool AdvertisesUtf8 { get; init; }
+
+    /// <summary>
     /// Gets the reply to MAIL FROM instead of accepting the sender, such as a refusal.
     /// </summary>
     public string? MailReply { get; init; }
@@ -170,9 +176,10 @@ public sealed class FakeSmtpServer : IAsyncDisposable
             switch (verb)
             {
                 case "EHLO":
+                    var utf8 = AdvertisesUtf8 ? "250-SMTPUTF8\r\n" : string.Empty;
                     var size = AdvertisedSize is { } limit ? $"250-SIZE {limit}\r\n" : string.Empty;
                     await writer.ReplyAsync(
-                        $"250-localhost\r\n{size}250-AUTH PLAIN\r\n250 8BITMIME",
+                        $"250-localhost\r\n{size}{utf8}250-AUTH PLAIN\r\n250 8BITMIME",
                         ct
                     );
                     break;

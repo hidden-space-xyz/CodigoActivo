@@ -3,12 +3,14 @@ using AwesomeAssertions;
 using CodigoActivo.API.Accounts.Contracts;
 using CodigoActivo.API.Contracts;
 using CodigoActivo.API.Errors;
+using CodigoActivo.Application.Abstractions.Email;
 using CodigoActivo.Application.Accounts.Contracts;
 using CodigoActivo.Application.Common.Localization;
 using CodigoActivo.Application.Users.Contracts;
 using CodigoActivo.Domain.Common;
 using CodigoActivo.Domain.Users;
 using CodigoActivo.Infrastructure.Accounts;
+using CodigoActivo.Infrastructure.Communication;
 using CodigoActivo.IntegrationTests.Infrastructure;
 using Xunit;
 using ContractGender = CodigoActivo.Application.Abstractions.Querying.ReadModel.Gender;
@@ -710,7 +712,7 @@ public sealed class AuthControllerTests(CodigoActivoWebAppFactory factory)
     }
 
     [Fact]
-    public async Task LoginPendingUserVerificationRequiredReturnsForbidden()
+    public async Task LoginPendingUserWithTheRightPasswordAnswersLikeAWrongOne()
     {
         var client = CreateClient();
 
@@ -720,7 +722,7 @@ public sealed class AuthControllerTests(CodigoActivoWebAppFactory factory)
             Ct
         );
 
-        await response.ShouldBeForbiddenAsync(ErrorCode.UserAccountPendingVerification);
+        await response.ShouldBeUnauthorizedAsync(ErrorCode.InvalidCredentials);
     }
 
     [Fact]
@@ -1148,38 +1150,49 @@ public sealed class AuthControllerTests(CodigoActivoWebAppFactory factory)
     }
 
     [Fact]
-    public async Task ResetPasswordPendingUserChangesPasswordWithoutActivatingTheAccount()
+    public async Task ForgotPasswordOfAnAliasNobodyVerifiedLeavesTheOwnersResetBudgetAlone()
     {
-        var client = CreateClient();
-        var code = await RequestPasswordResetAsync(client, TestSeedData.PendingEmail);
-
-        using var reset = await client.PatchJsonAsync(
-            $"/api/auth/{TestSeedData.Users.PendingId}/reset-password",
-            new ResetPasswordRequest(code, "NuevaPass123!"),
+        const string Alias = "member+x@codigoactivo.test";
+        var host = Factory.WithEmailGuard(new EmailGuardOptions { RecipientBurst = 2 });
+        var client = host.CreateClient();
+        using var registered = await client.PostJsonAsync(
+            "/api/auth/register",
+            NewAdultRequest(email: Alias),
             Ct
         );
-        reset.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        registered.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        var stored = await FindAsync<User>(TestSeedData.Users.PendingId);
-        stored!.Status.Should().Be(UserStatus.Pending);
-        stored.PasswordHash.Should().Be(FakePasswordHasher.Prefix + "NuevaPass123!");
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            Factory.Clock.UtcNow += TimeSpan.FromSeconds(61);
+            using var alias = await client.PostJsonAsync(
+                "/api/auth/forgot-password",
+                new ForgotPasswordRequest(Alias),
+                Ct
+            );
+            alias.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        using var owner = await client.PostJsonAsync(
+            "/api/auth/forgot-password",
+            new ForgotPasswordRequest(TestSeedData.MemberEmail),
+            Ct
+        );
+
+        owner.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        Factory
+            .EmailSender.Sent.Where(message => message.Kind is EmailKind.AccessRecovery)
+            .Should()
+            .ContainSingle()
+            .Which.ToAddress.Should()
+            .Be(TestSeedData.MemberEmail);
     }
 
     [Fact]
-    public async Task ResetPasswordVerificationOtpAndResetCodeAreNotInterchangeable()
+    public async Task ResetPasswordTakesTheResetCodeAndNotTheVerificationOtp()
     {
         var client = CreateClient();
         var (userId, verificationOtp) = await RegisterPendingAdultAsync(client);
-        var resetCode = await RequestPasswordResetAsync(client, NewAdultEmail);
-        resetCode.Should().NotBe(verificationOtp);
-
-        using var verifyWithResetCode = await client.PatchJsonAsync(
-            $"/api/auth/{userId}/verify",
-            new VerifyRequest(resetCode),
-            Ct
-        );
-        await verifyWithResetCode.ShouldBeBadRequestAsync(ErrorCode.OtpInvalidOrExpired);
-
         using var resetWithVerificationOtp = await client.PatchJsonAsync(
             $"/api/auth/{userId}/reset-password",
             new ResetPasswordRequest(verificationOtp, "NuevaPass123!"),
@@ -1195,6 +1208,7 @@ public sealed class AuthControllerTests(CodigoActivoWebAppFactory factory)
             Ct
         );
         verify.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        var resetCode = await RequestPasswordResetAsync(client, NewAdultEmail);
 
         var reset = await client.PatchJsonAsync(
             $"/api/auth/{userId}/reset-password",

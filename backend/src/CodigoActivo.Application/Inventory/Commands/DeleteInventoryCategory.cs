@@ -33,7 +33,7 @@ public sealed class DeleteInventoryCategoryCommandHandler(IInventoryCategoryRepo
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        var category = await categories.GetByIdAsync(command.CategoryId, ct);
+        var category = await categories.GetWithEntryAsync(command.CategoryId, entryId: null, ct);
         if (category is null)
         {
             return Error.NotFound(ApplicationErrorCode.InventoryCategoryNotFound);

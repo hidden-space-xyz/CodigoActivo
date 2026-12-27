@@ -27,8 +27,17 @@ function textOf(id, cache) {
   return cache[id]
 }
 
-function find({ address, pattern, since }, cache) {
+/** The id of the newest message to `address`, for the `laterThan` of a request made after it. */
+export function newestMail(address) {
+  const [newest] = messagesTo(address)
+  return newest && newest.ID
+}
+
+function find({ address, pattern, since, laterThan }, cache) {
   for (const message of messagesTo(address)) {
+    if (message.ID === laterThan) {
+      return null
+    }
     if (Date.parse(message.Created) >= since - CREATED_TOLERANCE_MS) {
       const match = textOf(message.ID, cache).match(pattern)
       if (match) {
@@ -40,8 +49,9 @@ function find({ address, pattern, since }, cache) {
 }
 
 /**
- * Polls Mailpit until each request `{ address, pattern, since }` finds a message newer than `since`
- * and returns the groups of each pattern, in the order of the requests. Fails when one never comes.
+ * Polls Mailpit until each request `{ address, pattern, since, laterThan }` finds a message newer
+ * than `since`, and than the message `laterThan` when it names one, and returns the groups of each
+ * pattern, in the order of the requests. Fails when one never comes.
  */
 export function collectMail(requests) {
   const results = new Array(requests.length).fill(null)

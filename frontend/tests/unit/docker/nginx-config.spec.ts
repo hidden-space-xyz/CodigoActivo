@@ -244,6 +244,83 @@ describe('nginx forwarded protocol sanitisation', () => {
   })
 })
 
+describe('nginx request paths', () => {
+  const guard = findBlock(extractBlocks(defaultConf, 'if'), (block) =>
+    block.header.includes('$request_uri'),
+  )
+  const source = /~\* "(.+)"\)$/.exec(guard.header)?.[1]
+  if (!source) throw new Error(`unreadable path guard "${guard.header}"`)
+  const pattern = new RegExp(source, 'i')
+
+  it.each([
+    '/api/auth//../register',
+    '/api/auth/a%2Fb/../register',
+    '/api/auth/a%2fb',
+    '/api/x/%2E%2e/auth/register',
+    '/api/./auth/register',
+    '/api/auth/x/..?next=1',
+    '//api/auth/register',
+  ])('refuses %s, which the API could read as another path', (path) => {
+    expect(guard.ownStatements).toBe('return 400;')
+    expect(pattern.test(path)).toBe(true)
+  })
+
+  it.each([
+    '/',
+    '/api/auth/register',
+    '/api/events?sort=-title&next=/a//b/../c%2F',
+    '/.well-known/security.txt',
+    '/assets/index-a1b2.js',
+    '/reset-password',
+  ])('lets %s through', (path) => {
+    expect(pattern.test(path)).toBe(false)
+  })
+})
+
+describe('nginx request bodies', () => {
+  const [server] = extractBlocks(defaultConf, 'server')
+  if (!server) throw new Error('expected a server block')
+  const uploads = directChildren(server).filter(
+    (block) => statementsOf(block.ownStatements, 'client_max_body_size').length > 0,
+  )
+
+  it('takes large bodies only where files are uploaded', () => {
+    expect(onlyStatement(server.ownStatements, 'client_max_body_size')).toBe(
+      'client_max_body_size 2m;',
+    )
+    expect(uploads.map((block) => block.header)).toEqual([
+      'location ~* ^/api/(files|emails/(users|events)(/.+)?)/?$',
+    ])
+  })
+
+  it('lets no client fill the temporary files on its own', () => {
+    const kept = (block: NginxBlock) => {
+      const [, size] =
+        /(\d+)m;$/.exec(onlyStatement(block.ownStatements, 'client_max_body_size')) ?? []
+      const [, bodies] =
+        /(\d+);$/.exec(
+          onlyStatement(block.ownStatements, 'limit_conn codigoactivo_large_bodies_per_ip'),
+        ) ?? []
+      return Number(size) * Number(bodies)
+    }
+
+    expect([server, ...uploads].map(kept)).toEqual([40, 48])
+  })
+
+  it('counts a body as large unless its stated length fits in memory, and a request without one never', () => {
+    const block = mapBlock('$codigoactivo_large_body_client')
+    const small = mapKeyRegex(onlyRegexEntry(block))
+
+    expect(block.header).toContain('"$http_content_length$http_transfer_encoding"')
+    expect(mapValue(block, 'default')).toBe('$binary_remote_addr')
+    expect(mapValue(block, '')).toBe('')
+    expect(['0', '9999'].every((length) => small.test(length))).toBe(true)
+    expect(['16384', '12000000', 'chunked', '5chunked'].some((length) => small.test(length))).toBe(
+      false,
+    )
+  })
+})
+
 describe('nginx strict transport security', () => {
   const block = mapBlock('$codigoactivo_hsts')
 

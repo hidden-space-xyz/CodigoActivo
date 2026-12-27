@@ -863,7 +863,7 @@ public sealed class DemoDataSeeder(
                     : ResolveAssignmentStatus(globalIndex, slot);
             if (status != AssignmentStatus.Requested)
             {
-                activity.ChangeAssignmentStatus(userId, status);
+                activity.ChangeAssignmentStatus(userId, role, status);
             }
         }
     }

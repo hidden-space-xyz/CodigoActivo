@@ -15,7 +15,6 @@ public sealed class InventoryValues : IEquatable<InventoryValues>
     private InventoryValues(SortedDictionary<Guid, string> values)
     {
         this.values = values;
-        Json = Write(values);
     }
 
     /// <summary>
@@ -27,7 +26,7 @@ public sealed class InventoryValues : IEquatable<InventoryValues>
     /// Gets the JSON object the values are stored as: column identifiers as keys, in order, and
     /// the values as strings.
     /// </summary>
-    public string Json { get; }
+    public string Json => Write(values);
 
     /// <summary>
     /// Gets each value by the identifier of its column.
@@ -67,7 +66,7 @@ public sealed class InventoryValues : IEquatable<InventoryValues>
     /// <inheritdoc />
     public bool Equals(InventoryValues? other)
     {
-        return other is not null && string.Equals(Json, other.Json, StringComparison.Ordinal);
+        return other is not null && values.SequenceEqual(other.values);
     }
 
     /// <inheritdoc />
@@ -79,7 +78,13 @@ public sealed class InventoryValues : IEquatable<InventoryValues>
     /// <inheritdoc />
     public override int GetHashCode()
     {
-        return Json.GetHashCode(StringComparison.Ordinal);
+        var hash = new HashCode();
+        foreach (var value in values)
+        {
+            hash.Add(value);
+        }
+
+        return hash.ToHashCode();
     }
 
     internal static InventoryValues Of(IEnumerable<KeyValuePair<InventoryColumnId, string>> pairs)

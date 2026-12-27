@@ -30,16 +30,18 @@ public sealed class SecondFactorGuard(
     /// </summary>
     /// <param name="user">Account, locked and reloaded by the caller.</param>
     /// <param name="code">Code from the email or the authenticator application.</param>
+    /// <param name="purpose">What the code must have been emailed for.</param>
     /// <param name="now">Current timestamp.</param>
     /// <param name="ct">Cancellation token used to stop the asynchronous operation.</param>
     /// <returns>
     /// A task whose result is success, <see cref="DomainErrorCode.TwoFactorLocked"/> while the
     /// second factor is locked, or <see cref="ApplicationErrorCode.TwoFactorCodeInvalid"/> for a
-    /// wrong, expired or reused code.
+    /// wrong, expired or reused code, or one emailed for another purpose.
     /// </returns>
     public async Task<Result> VerifyLockedAsync(
         User user,
         string code,
+        SecondFactorPurpose purpose,
         DateTimeOffset now,
         CancellationToken ct = default
     )
@@ -59,7 +61,10 @@ public sealed class SecondFactorGuard(
             )
                 is { } matched
                 && user.Authenticator.Accepts(matched),
-            _ => otpValidator.IsCodeValid(code, user.LoginCode.UsableHash(now)),
+            _ => otpValidator.IsCodeValid(
+                SecondFactorCodes.For(purpose, code),
+                user.LoginCode.UsableHash(now)
+            ),
         };
 
         if (!accepted)

@@ -617,7 +617,11 @@ public sealed class DemoDataHistorySeeder(
 
         foreach (var person in people)
         {
-            activity.ChangeAssignmentStatus(person.Id, AssignmentStatus.Confirmed);
+            activity.ChangeAssignmentStatus(
+                person.Id,
+                ActivityRole.Participant,
+                AssignmentStatus.Confirmed
+            );
         }
 
         await replay.SaveAsync(

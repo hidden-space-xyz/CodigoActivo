@@ -317,10 +317,13 @@ describe('activity requests', () => {
       }),
     )
 
-    await changeAssignmentStatusRequest('activity-1', 'user-1', 'status-ok')
+    await changeAssignmentStatusRequest('activity-1', 'user-1', 'status-ok', 'role-1')
     await changeAssignmentRoleRequest('activity-1', 'user-1', 'role-2')
 
-    expect(bodies).toEqual([{ assignmentStatusId: 'status-ok' }, { activityRoleTypeId: 'role-2' }])
+    expect(bodies).toEqual([
+      { assignmentStatusId: 'status-ok', activityRoleTypeId: 'role-1' },
+      { activityRoleTypeId: 'role-2' },
+    ])
   })
 
   it('lists the roles, signup statuses and modalities of activities', async () => {

@@ -52,7 +52,10 @@ public sealed class BeginAuthenticatorSetupCommandHandlerTests
             {
                 LoginCode = new
                 {
-                    Hash = FakeOneTimeCodeHasher.Prefix + EmailCode,
+                    Hash = FakeOneTimeCodeHasher.HashOf(
+                        SecondFactorPurpose.AuthenticatorSetup,
+                        EmailCode
+                    ),
                     ExpiresAt = clock.UtcNow.AddMinutes(5),
                 },
             }

@@ -64,6 +64,11 @@ public enum ErrorCode
     ActivityAssignmentNotFound,
 
     /// <summary>
+    /// The signup no longer has the role whoever decides on it reviewed.
+    /// </summary>
+    ActivityAssignmentRoleChanged,
+
+    /// <summary>
     /// The start or the end of an activity is missing.
     /// </summary>
     ActivityScheduleRequired,
@@ -543,11 +548,6 @@ public enum ErrorCode
     /// password or locked by wrong passwords, all answered alike.
     /// </summary>
     InvalidCredentials,
-
-    /// <summary>
-    /// The account has not verified its email yet and cannot sign in.
-    /// </summary>
-    UserAccountPendingVerification,
 
     /// <summary>
     /// The account of the signed-in user, or of the login just completed, no longer exists when it

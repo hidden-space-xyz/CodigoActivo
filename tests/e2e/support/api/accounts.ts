@@ -1,14 +1,16 @@
+import { expect } from '@playwright/test'
 import type { RegisterRequest } from '@contract/registerRequest'
 import type { StaffRole } from '@contract/staffRole'
 import type { UserResponse } from '@contract/userResponse'
 import type { UserResponsePagedResult } from '@contract/userResponsePagedResult'
 
-import { PASSWORD } from '../config/environment'
+import { environment, PASSWORD } from '../config/environment'
 import { newMinor, newPerson, type Minor, type Person } from '../data/people'
 import {
   accountLinkParts,
   codeIn,
   linkIn,
+  RESEND_COOLDOWN_MS,
   SUBJECTS,
   type EmailQuery,
   type Mailbox,
@@ -188,26 +190,57 @@ export async function resetPassword(
   })
 }
 
-/** Gives `userId` a staff role; the initial administrator confirms with its own password. */
+/**
+ * Emails the initial administrator the code that confirms giving permissions, through `ask`, and
+ * returns it. While the code another worker asked for is unspent the API refuses a new one and
+ * `ask` must fail, so it asks until then.
+ */
+export async function permissionCode(mailbox: Mailbox, ask: () => Promise<void>): Promise<string> {
+  const query = { to: environment.initialAdminEmail, subject: SUBJECTS.permissionGrantCode }
+  let sentAfter = new Date()
+  let laterThan: string | undefined
+  await expect(async () => {
+    laterThan = await mailbox.newestId(query)
+    sentAfter = new Date()
+    await ask()
+  }).toPass({ intervals: [500], timeout: RESEND_COOLDOWN_MS + 5_000 })
+  return codeIn(await mailbox.waitFor({ ...query, sentAfter, laterThan }))
+}
+
+function askForPermissionCode(initialAdmin: ApiClient): () => Promise<void> {
+  return () =>
+    initialAdmin.post('/api/me/confirmation-code', {
+      currentPassword: PASSWORD,
+      purpose: 'PermissionGrant',
+    })
+}
+
+/** Gives `userId` a staff role; the initial administrator confirms with both its factors. */
 export async function grantStaffRole(
   initialAdmin: ApiClient,
+  mailbox: Mailbox,
   userId: string,
   staffRole: StaffRole,
 ): Promise<void> {
   await initialAdmin.patch(`/api/users/${userId}/staff-role`, {
     staffRole,
     currentPassword: PASSWORD,
+    code: await permissionCode(mailbox, askForPermissionCode(initialAdmin)),
   })
 }
 
 /**
- * Designates `userId` for data protection; the initial administrator confirms with its password.
+ * Designates `userId` for data protection; the initial administrator confirms with both its factors.
  */
 export async function designatePrivacyOfficer(
   initialAdmin: ApiClient,
+  mailbox: Mailbox,
   userId: string,
 ): Promise<void> {
-  await initialAdmin.post(`/api/users/${userId}/privacy-officer`, { currentPassword: PASSWORD })
+  await initialAdmin.post(`/api/users/${userId}/privacy-officer`, {
+    currentPassword: PASSWORD,
+    code: await permissionCode(mailbox, askForPermissionCode(initialAdmin)),
+  })
 }
 
 /** Changes the type of the account `userId`. */

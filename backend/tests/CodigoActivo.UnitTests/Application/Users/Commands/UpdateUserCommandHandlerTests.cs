@@ -104,7 +104,7 @@ public sealed class UpdateUserCommandHandlerTests
             {
                 LoginCode = new
                 {
-                    Hash = FakeOneTimeCodeHasher.Prefix + EmailCode,
+                    Hash = FakeOneTimeCodeHasher.HashOf(SecondFactorPurpose.EmailChange, EmailCode),
                     ExpiresAt = clock.UtcNow.AddMinutes(5),
                 },
             }

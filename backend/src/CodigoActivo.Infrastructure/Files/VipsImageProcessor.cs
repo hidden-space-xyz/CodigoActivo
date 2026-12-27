@@ -95,6 +95,11 @@ public sealed class VipsImageProcessor : IImageProcessor, IDisposable
 
     private Result<ProcessedImage> Process(byte[] upload)
     {
+        if (PngMetadata.IsExcessive(upload))
+        {
+            return Error.Validation(ApplicationErrorCode.FileUploadInvalidImage);
+        }
+
         try
         {
             using (

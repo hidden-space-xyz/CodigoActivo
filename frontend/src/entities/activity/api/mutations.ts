@@ -84,11 +84,16 @@ export const activityMutations = {
       mutationFn: (id: string) => deleteActivityRequest(id),
       meta: { invalidates: [activityKeys.all] },
     }),
-  /** Moves a signup to another status. */
+  /** Moves a signup to another status while it keeps the role it was reviewed with. */
   changeStatus: () =>
     mutationOptions({
-      mutationFn: ({ activityId, userId, statusId }: AssignmentVariables & { statusId: string }) =>
-        changeAssignmentStatusRequest(activityId, userId, statusId),
+      mutationFn: ({
+        activityId,
+        userId,
+        statusId,
+        roleId,
+      }: AssignmentVariables & { statusId: string; roleId: string }) =>
+        changeAssignmentStatusRequest(activityId, userId, statusId, roleId),
       meta: { invalidates: [activityKeys.all] },
     }),
   /** Moves a signup to another role. */

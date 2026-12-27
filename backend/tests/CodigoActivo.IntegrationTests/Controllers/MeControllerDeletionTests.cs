@@ -305,7 +305,7 @@ public sealed class MeControllerDeletionTests(CodigoActivoWebAppFactory factory)
     }
 
     [Fact]
-    public async Task DeletionCodeEmailNamesTheDeletionAndACodeOfAnotherChangeAlsoDeletes()
+    public async Task DeletionCodeEmailNamesTheDeletionAndACodeOfAnotherChangeDoesNotDelete()
     {
         await SeedParticipationAsync();
         var (client, _) = await SignedInMemberWithCodeAsync();
@@ -328,8 +328,23 @@ public sealed class MeControllerDeletionTests(CodigoActivoWebAppFactory factory)
             Factory.EmailSender.LastLoginCodeSentTo(TestSeedData.MemberEmail)
         );
 
-        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        (await FindAsync<User>(TestSeedData.Users.MemberId)).Should().BeNull();
+        await response.ShouldBeBadRequestAsync(ErrorCode.TwoFactorCodeInvalid);
+        (await FindAsync<User>(TestSeedData.Users.MemberId)).Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task CodeEmailedForALoginDoesNotDeleteTheAccount()
+    {
+        var client = await LoginAsMemberAsync();
+        await PassPasswordStepAsync(CreateClient(), TestSeedData.MemberCredentials);
+
+        using var response = await DeleteAsync(
+            client,
+            Factory.EmailSender.LastLoginCodeSentTo(TestSeedData.MemberEmail)
+        );
+
+        await response.ShouldBeBadRequestAsync(ErrorCode.TwoFactorCodeInvalid);
+        (await FindAsync<User>(TestSeedData.Users.MemberId)).Should().NotBeNull();
     }
 
     [Fact]

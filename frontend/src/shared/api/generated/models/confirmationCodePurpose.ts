@@ -12,4 +12,5 @@ export const ConfirmationCodePurpose = {
   AccountDeletion: 'AccountDeletion',
   EmailChange: 'EmailChange',
   AuthenticatorSetup: 'AuthenticatorSetup',
+  PermissionGrant: 'PermissionGrant',
 } as const;

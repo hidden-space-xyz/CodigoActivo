@@ -28,7 +28,7 @@ internal static class ApiServiceConfiguration
         builder.Services.AddCodigoActivo(builder.Configuration, builder.Environment.IsProduction());
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
-        builder.Services.AddScoped<IRequestOrigin, HttpRequestOrigin>();
+        builder.Services.AddSingleton<IRequestOrigin, HttpRequestOrigin>();
         builder.Services.AddScoped<SessionTicketValidator>();
         builder.Services.AddScoped<TwoFactorTicketValidator>();
 

@@ -139,6 +139,7 @@ describe('admin activity mutations', () => {
           activityId: 'act-1',
           userId: 'user-1',
           statusId: 'status-2',
+          roleId: 'role-1',
         }),
       (client: TestQueryClient) =>
         new MutationObserver(client, activityMutations.changeRole()).mutate({

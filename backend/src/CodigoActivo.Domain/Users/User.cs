@@ -379,6 +379,11 @@ public class User : AggregateRoot<UserId>
     public void ApplyProfileChange(ProfileChange change, DateTimeOffset now)
     {
         EnsurePlannedHere(change);
+        if (change.ChangesNothing)
+        {
+            return;
+        }
+
         var previousEmail = Email;
         if (change.NewEmail is not null)
         {

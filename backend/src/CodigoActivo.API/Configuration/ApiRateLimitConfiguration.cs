@@ -95,6 +95,7 @@ internal static class ApiRateLimitConfiguration
                 SecurityPolicies.FileUploads,
                 limits.FileUploadRequestsPerMinutePerUser
             ),
+            ClientRequestRateLimiter.CreateLastingWrites(limits.LastingWritesPerDayPerUser),
             EndpointConcurrencyLimiter.CreateForMarker<PasswordHashingAttribute>(
                 MaxConcurrentPasswordHashingRequests,
                 MaxQueuedPasswordHashingRequests

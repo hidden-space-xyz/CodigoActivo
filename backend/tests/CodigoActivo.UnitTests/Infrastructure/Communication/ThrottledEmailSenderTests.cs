@@ -1,10 +1,12 @@
 using AwesomeAssertions;
 using CodigoActivo.Application.Abstractions.Email;
+using CodigoActivo.Application.Abstractions.Security;
 using CodigoActivo.Infrastructure.Communication;
 using CodigoActivo.UnitTests.TestSupport;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Logging.Testing;
+using NSubstitute;
 using Xunit;
 
 namespace CodigoActivo.UnitTests.Infrastructure.Communication;
@@ -30,6 +32,7 @@ public sealed class ThrottledEmailSenderTests
             options,
             new SmtpOptions(),
             new TestClock(),
+            Substitute.For<IRequestOrigin>(),
             logger ?? NullLogger<ThrottledEmailSender>.Instance
         );
     }

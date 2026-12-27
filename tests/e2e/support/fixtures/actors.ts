@@ -12,7 +12,7 @@ import {
 import { ApiClient, type StorageState } from '../api/api-client'
 import type { UserTypeName } from '../api/catalogs'
 import { currentUser } from '../api/my-account'
-import { STATE_DIRECTORY } from '../config/environment'
+import { environment, STATE_DIRECTORY } from '../config/environment'
 import type { Mailbox } from '../mail/mailbox'
 
 /** Someone the tests act as: their account and a signed-in API session with its cookies. */
@@ -23,7 +23,7 @@ export interface Actor {
 }
 
 /** A shared account the setup project signed in, saved for the workers. */
-export type SharedActorName = 'initial-admin' | 'privacy-officer'
+export type SharedActorName = 'initial-admin' | 'privacy-officer' | `administrator-${number}`
 
 /**
  * How to create an account: what to register, its type and its staff role, which needs a member.
@@ -33,8 +33,6 @@ export interface ActorOptions extends Registration {
   readonly admin?: boolean
   readonly editor?: boolean
 }
-
-const TESTS_PER_ADMINISTRATOR = 5
 
 interface SavedActor {
   readonly account: Account
@@ -59,6 +57,11 @@ export async function accountOf(api: ApiClient, password: string): Promise<Accou
     password,
     dependents: [],
   }
+}
+
+/** The name the administrator at `index` of the shared ones is saved under. */
+export function administratorName(index: number): SharedActorName {
+  return `administrator-${index}`
 }
 
 /** Saves a signed-in shared actor for the workers. */
@@ -87,29 +90,34 @@ export async function actorFor(
 }
 
 /**
- * The administrators of a worker. The API limits the requests of each account per minute and the
- * tests of an administrator make many, so a new account takes over every few tests.
+ * The administrators the workers share, who take turns test by test because the API limits the
+ * requests of each account per minute. The setup project makes them once, since each new one spends
+ * a code of the initial administrator, whose address gets few per hour.
  */
 export class AdminRoster {
-  private current: Actor | undefined
-  private tests = 0
+  private constructor(
+    private readonly actors: readonly Actor[],
+    private turn: number,
+  ) {}
 
-  constructor(private readonly create: () => Promise<Actor>) {}
-
-  /** The administrator of the next test. */
-  async next(): Promise<Actor> {
-    if (!this.current || this.tests === TESTS_PER_ADMINISTRATOR) {
-      await this.dispose()
-      this.current = await this.create()
-      this.tests = 0
-    }
-    this.tests += 1
-    return this.current
+  /** Opens the sessions the setup project saved, starting with the turn of `worker`. */
+  static async open(clientAddress: string, worker: number): Promise<AdminRoster> {
+    const names = environment.administratorEmails.map((_, index) => administratorName(index))
+    const actors = await Promise.all(names.map((name) => loadActor(name, clientAddress)))
+    return new AdminRoster(actors, worker)
   }
 
-  /** Closes the session of the current administrator. */
+  /** The administrator of the next test. */
+  next(): Actor {
+    const actor = this.actors[this.turn % this.actors.length]
+    if (!actor) throw new Error('The setup project saved no administrator')
+    this.turn += 1
+    return actor
+  }
+
+  /** Closes the sessions of the administrators. */
   async dispose(): Promise<void> {
-    await this.current?.api.dispose()
+    await Promise.all(this.actors.map((actor) => actor.api.dispose()))
   }
 }
 
@@ -127,7 +135,7 @@ export async function createAccount(
   if (options.type && options.type !== 'participant') {
     await changeUserType(initialAdmin.api, account.id, options.type)
   }
-  if (options.admin) await grantStaffRole(initialAdmin.api, account.id, 'Administrator')
-  else if (options.editor) await grantStaffRole(initialAdmin.api, account.id, 'Editor')
+  if (options.admin) await grantStaffRole(initialAdmin.api, mailbox, account.id, 'Administrator')
+  else if (options.editor) await grantStaffRole(initialAdmin.api, mailbox, account.id, 'Editor')
   return account
 }

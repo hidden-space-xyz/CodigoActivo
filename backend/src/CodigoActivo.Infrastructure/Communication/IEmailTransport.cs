@@ -20,13 +20,15 @@ public enum EmailDeliveryFailure
     MessageRejected,
 
     /// <summary>
-    /// The server asked to try this recipient again later, such as with greylisting; the message is
-    /// retried later and the rest of the delivery goes on.
+    /// The server did not take this message now, because of its recipient or its content, such as
+    /// with greylisting or a policy that refuses it; the message is retried later and the rest of
+    /// the delivery goes on. It is never blamed on the server: whoever registers an account chooses
+    /// both.
     /// </summary>
-    RecipientDeferred,
+    Deferred,
 
     /// <summary>
-    /// The send failed for a reason that may pass and is not known to be the recipient's; the
+    /// The send failed for a reason that may pass and is not known to be the message's; the
     /// message is retried later, and several in a row are blamed on the server.
     /// </summary>
     Transient,

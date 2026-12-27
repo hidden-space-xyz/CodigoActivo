@@ -1,7 +1,9 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 
+import { permissionCode } from '../../api/accounts'
 import { escapeRegExp } from '../../data/formats'
 import { fullName, type Named } from '../../data/people'
+import type { Mailbox } from '../../mail/mailbox'
 import { DataTable } from '../../ui/data-table'
 import { AdminShell } from '../admin-shell'
 
@@ -32,6 +34,16 @@ export class UsersAdminPage {
   async open(): Promise<void> {
     await new AdminShell(this.page).open('admin-users')
     await this.table.expectSettled()
+  }
+
+  /** Asks for the emailed code in `dialog`, whose password is already typed, and types it. */
+  async typePermissionCode(dialog: Locator, mailbox: Mailbox): Promise<void> {
+    const code = await permissionCode(mailbox, async () => {
+      const answer = this.page.waitForResponse('**/api/me/confirmation-code')
+      await dialog.getByTestId('admin-password-send-code').click()
+      expect((await answer).ok(), 'the code was sent').toBe(true)
+    })
+    await dialog.getByTestId('admin-password-code').fill(code)
   }
 
   /** Searches the list by name. */

@@ -92,7 +92,13 @@ public sealed class CompleteLoginCommandHandler(
             return Error.Unauthorized(ApplicationErrorCode.TwoFactorChallengeExpired);
         }
 
-        var verified = await secondFactor.VerifyLockedAsync(user, command.Code, now, ct);
+        var verified = await secondFactor.VerifyLockedAsync(
+            user,
+            command.Code,
+            SecondFactorPurpose.Login,
+            now,
+            ct
+        );
         if (verified.IsFailure)
         {
             return verified.Error!;

@@ -16,6 +16,11 @@ public enum DomainErrorCode
     ActivityAssignmentNotFound,
 
     /// <summary>
+    /// The signup no longer has the role whoever decides on it reviewed.
+    /// </summary>
+    ActivityAssignmentRoleChanged,
+
+    /// <summary>
     /// The start or the end of an activity is missing.
     /// </summary>
     ActivityScheduleRequired,

@@ -13,6 +13,7 @@ export const SUBJECTS = {
   accountDeletionCode: 'Confirma la eliminación de tu cuenta de Código Activo',
   emailChangeCode: 'Confirma el cambio de correo de tu cuenta de Código Activo',
   authenticatorSetupCode: 'Confirma la configuración de una app de autenticación en Código Activo',
+  permissionGrantCode: 'Confirma el cambio de permisos en Código Activo',
   blockedDataCode: 'Confirma la consulta de datos bloqueados en Código Activo',
   blockedDataConsultation: 'Se ha abierto una consulta de datos bloqueados',
   securityAlert: 'Cambio de seguridad en tu cuenta de Código Activo',
@@ -34,6 +35,7 @@ export interface EmailQuery {
   readonly subject: string
   readonly sentAfter: Date
   readonly reusedAfter?: Date
+  readonly laterThan?: string | undefined
 }
 
 interface MailpitSummary {
@@ -77,7 +79,8 @@ export class Mailbox {
    * Waits for the newest message to `to` whose subject starts with `subject` and that arrived after
    * `sentAfter`. When the API may reuse a code it sent shortly before instead of sending a new one,
    * `reusedAfter` accepts, once a few seconds pass without a new message, one that arrived after
-   * it. A message a scheduled job sends gets a longer `timeout` than the delivery of the outbox.
+   * it. `laterThan` leaves out the message `newestId` found before, however recent, so a code asked
+   * for right after another is not mistaken for it. A message a scheduled job sends gets a longer `timeout` than the delivery of the outbox.
    */
   async waitFor(query: EmailQuery, timeout = DELIVERY_TIMEOUT_MS): Promise<Email> {
     const started = Date.now()
@@ -118,6 +121,12 @@ export class Mailbox {
     return resent
   }
 
+  /** The id of the newest message to `to` whose subject starts with `subject`, if there is one. */
+  async newestId(query: Pick<EmailQuery, 'to' | 'subject'>): Promise<string | undefined> {
+    const messages = await this.search(query)
+    return messages[0]?.ID
+  }
+
   /** Whether any message to `to` with that subject arrived after `sentAfter`. */
   async received(query: EmailQuery): Promise<boolean> {
     return (await this.newest(query, undefined)) !== undefined
@@ -133,16 +142,10 @@ export class Mailbox {
     reusedAfter: Date | undefined,
   ): Promise<Email | undefined> {
     const after = (reusedAfter ?? query.sentAfter).getTime() - CLOCK_SKEW_MS
-    const response = await this.http.get('/api/v1/search', {
-      params: { query: `to:"${query.to}"`, limit: 50 },
-    })
-    expect(response.ok(), 'Mailpit search').toBe(true)
-    const { messages } = (await response.json()) as MailpitSearch
-    const match = (messages ?? []).find(
-      (message) =>
-        message.Subject.startsWith(query.subject) && Date.parse(message.Created) >= after,
-    )
-    if (!match) return undefined
+    const [match] = await this.search(query)
+    if (!match || match.ID === query.laterThan || Date.parse(match.Created) < after) {
+      return undefined
+    }
     const detail = await this.http.get(`/api/v1/message/${match.ID}`)
     expect(detail.ok(), 'Mailpit message').toBe(true)
     const message = (await detail.json()) as MailpitMessage
@@ -151,6 +154,15 @@ export class Mailbox {
       text: message.Text,
       attachments: (message.Attachments ?? []).map((attachment) => attachment.FileName),
     }
+  }
+
+  private async search(query: Pick<EmailQuery, 'to' | 'subject'>): Promise<MailpitSummary[]> {
+    const response = await this.http.get('/api/v1/search', {
+      params: { query: `to:"${query.to}"`, limit: 50 },
+    })
+    expect(response.ok(), 'Mailpit search').toBe(true)
+    const { messages } = (await response.json()) as MailpitSearch
+    return (messages ?? []).filter((message) => message.Subject.startsWith(query.subject))
   }
 }
 

@@ -30,8 +30,38 @@ export async function takeOver(api: ApiClient, mailbox: Mailbox, email: string):
 }
 
 /**
- * Has the initial administrator make `email` a member and an administrator and designate it for
- * data protection, registering it first when nobody has it, and signs it in on `api`.
+ * Has the initial administrator make `email` a member and an administrator, registering it first
+ * when nobody has it, and returns its id and whether it is designated for data protection.
+ */
+async function ensureAdministrator(
+  initialAdmin: ApiClient,
+  api: ApiClient,
+  mailbox: Mailbox,
+  email: string,
+): Promise<{ id: string; isPrivacyOfficer: boolean }> {
+  const existing = await findUser(initialAdmin, email)
+  const id = existing?.id ?? (await registerAccount(api, mailbox, { label: 'admin', email })).id
+  if (!existing?.staffRole) {
+    await changeUserType(initialAdmin, id, 'member')
+    await grantStaffRole(initialAdmin, mailbox, id, 'Administrator')
+  }
+  return { id, isPrivacyOfficer: existing?.isPrivacyOfficer ?? false }
+}
+
+/** Signs `email` in on `api`, making it an administrator first when it is not one yet. */
+export async function takeOverAdministrator(
+  initialAdmin: ApiClient,
+  api: ApiClient,
+  mailbox: Mailbox,
+  email: string,
+): Promise<Account> {
+  await ensureAdministrator(initialAdmin, api, mailbox, email)
+  return takeOver(api, mailbox, email)
+}
+
+/**
+ * Signs `email` in on `api`, making it an administrator and designating it for data protection
+ * first when it is not the privacy officer yet.
  */
 export async function takeOverPrivacyOfficer(
   initialAdmin: ApiClient,
@@ -39,12 +69,7 @@ export async function takeOverPrivacyOfficer(
   mailbox: Mailbox,
   email: string,
 ): Promise<Account> {
-  const existing = await findUser(initialAdmin, email)
-  const id = existing?.id ?? (await registerAccount(api, mailbox, { label: 'officer', email })).id
-  if (!existing?.isPrivacyOfficer) {
-    await changeUserType(initialAdmin, id, 'member')
-    await grantStaffRole(initialAdmin, id, 'Administrator')
-    await designatePrivacyOfficer(initialAdmin, id)
-  }
+  const { id, isPrivacyOfficer } = await ensureAdministrator(initialAdmin, api, mailbox, email)
+  if (!isPrivacyOfficer) await designatePrivacyOfficer(initialAdmin, mailbox, id)
   return takeOver(api, mailbox, email)
 }

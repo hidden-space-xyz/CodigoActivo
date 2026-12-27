@@ -5,8 +5,8 @@ namespace CodigoActivo.Domain.Users;
 /// <summary>
 /// Email an account logs in with and is reached at: trimmed and lowercase, with a single
 /// <c>@</c> that is neither its first nor its last character, and no whitespace, control
-/// character or address separator such as a comma or angle bracket, so a mail transport reads it
-/// as exactly one mailbox.
+/// character, address separator such as a comma or angle bracket, or empty part between dots, so a
+/// mail transport reads it as exactly one mailbox.
 /// </summary>
 public sealed record EmailAddress
 {
@@ -43,10 +43,15 @@ public sealed record EmailAddress
             return Error.Validation(DomainErrorCode.UserEmailInvalid);
         }
 
-        var at = normalized.IndexOf('@', StringComparison.Ordinal);
-        return at > 0 && at != normalized.Length - 1 && at == normalized.LastIndexOf('@')
+        var sides = normalized.Split('@');
+        return sides.Length == 2 && Array.TrueForAll(sides, HasNoEmptyPart)
             ? new EmailAddress(normalized)
             : Error.Validation(DomainErrorCode.UserEmailInvalid);
+    }
+
+    private static bool HasNoEmptyPart(string side)
+    {
+        return !side.Split('.').Contains(string.Empty);
     }
 
     /// <summary>

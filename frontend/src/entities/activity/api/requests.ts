@@ -176,14 +176,20 @@ export async function deleteActivityRequest(id: string): Promise<void> {
   await deleteApiActivitiesActivityId(id)
 }
 
-/** Moves a user's signup to another status, such as confirmed or denied. */
+/**
+ * Moves a user's signup to another status, such as confirmed or denied. `roleId` is the role the
+ * decision is about: the API refuses it with `ActivityAssignmentRoleChanged` when the person has
+ * signed up again with another one.
+ */
 export async function changeAssignmentStatusRequest(
   activityId: string,
   userId: string,
   statusId: string,
+  roleId: string,
 ): Promise<void> {
   await patchApiActivitiesActivityIdUserIdChangeStatus(activityId, userId, {
     assignmentStatusId: statusId,
+    activityRoleTypeId: roleId,
   })
 }
 

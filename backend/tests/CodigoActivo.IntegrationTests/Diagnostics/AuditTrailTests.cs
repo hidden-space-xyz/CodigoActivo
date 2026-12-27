@@ -72,7 +72,8 @@ public sealed class AuditTrailTests(CodigoActivoWebAppFactory factory)
             $"/api/users/{TestSeedData.Users.MemberId}/staff-role",
             new SetStaffRoleRequest(
                 CodigoActivo.Application.Abstractions.Querying.ReadModel.StaffRole.Administrator,
-                TestSeedData.Password
+                TestSeedData.Password,
+                await PermissionCodeAsync(client)
             ),
             Ct
         );

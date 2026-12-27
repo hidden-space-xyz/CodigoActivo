@@ -1,4 +1,5 @@
 using CodigoActivo.Application.Abstractions.Querying.ReadModel;
+using CodigoActivo.Application.Accounts.SecondFactor;
 using CodigoActivo.Application.Common.Catalogs;
 using CodigoActivo.Domain.Common;
 using CodigoActivo.Domain.Users;
@@ -101,7 +102,7 @@ internal static class AuthTestData
             new
             {
                 LoginCode = new OneTimeCode(
-                    FakeOneTimeCodeHasher.Prefix + code,
+                    FakeOneTimeCodeHasher.HashOf(SecondFactorPurpose.Login, code),
                     expiresAt ?? clock.UtcNow.AddMinutes(5),
                     lastSentAt ?? clock.UtcNow.AddMinutes(-2)
                 ),

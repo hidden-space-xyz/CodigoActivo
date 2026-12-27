@@ -80,6 +80,7 @@ public sealed class CodigoActivoWebAppFactory : WebApplicationFactory<Program>, 
             RecipientPerDay = Unbounded,
             AnonymousBurst = Unbounded,
             AnonymousPerHour = Unbounded,
+            ClientPerDay = Unbounded,
         };
     }
 
@@ -95,6 +96,7 @@ public sealed class CodigoActivoWebAppFactory : WebApplicationFactory<Program>, 
             SingleRecipientEmailRequestsPerMinutePerUser = Unbounded,
             BulkEmailRequestsPerMinutePerUser = Unbounded,
             FileUploadRequestsPerMinutePerUser = Unbounded,
+            LastingWritesPerDayPerUser = Unbounded,
         };
     }
 

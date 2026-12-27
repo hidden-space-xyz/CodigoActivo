@@ -280,17 +280,30 @@ public record HouseholdAssignmentRequest(
 /// Contains the client-supplied data used to change the status of a signup.
 /// </summary>
 /// <param name="AssignmentStatusId">Identifier of the new signup status.</param>
-public record ChangeAssignmentStatusRequest([property: JsonRequired] Guid AssignmentStatusId)
-    : IValidatableObject
+/// <param name="ActivityRoleTypeId">
+/// Identifier of the role shown when the decision was made, refused when the signup has another.
+/// </param>
+public record ChangeAssignmentStatusRequest(
+    [property: JsonRequired] Guid AssignmentStatusId,
+    [property: JsonRequired] Guid ActivityRoleTypeId
+) : IValidatableObject
 {
     /// <inheritdoc />
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        return CatalogIdentifiers.Check(
-            CatalogIds.AssignmentStatuses,
-            AssignmentStatusId,
-            nameof(AssignmentStatusId)
-        );
+        return
+        [
+            .. CatalogIdentifiers.Check(
+                CatalogIds.AssignmentStatuses,
+                AssignmentStatusId,
+                nameof(AssignmentStatusId)
+            ),
+            .. CatalogIdentifiers.Check(
+                CatalogIds.ActivityRoles,
+                ActivityRoleTypeId,
+                nameof(ActivityRoleTypeId)
+            ),
+        ];
     }
 
     /// <summary>
@@ -304,6 +317,7 @@ public record ChangeAssignmentStatusRequest([property: JsonRequired] Guid Assign
         return new ChangeAssignmentStatusCommand(
             activityId,
             userId,
+            CatalogIds.ActivityRoles.ValueOf(ActivityRoleTypeId),
             CatalogIds.AssignmentStatuses.ValueOf(AssignmentStatusId)
         );
     }

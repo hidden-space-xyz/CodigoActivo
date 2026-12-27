@@ -77,7 +77,8 @@ public sealed class AuditCommandDecoratorTests
             new SetStaffRoleCommand(
                 target,
                 StaffRole.Administrator,
-                CurrentPassword: "secret-password"
+                CurrentPassword: "secret-password",
+                Code: "482913"
             ),
             _ => Result.Success()
         );

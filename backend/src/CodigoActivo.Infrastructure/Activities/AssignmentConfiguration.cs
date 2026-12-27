@@ -26,7 +26,8 @@ public class AssignmentConfiguration : IEntityTypeConfiguration<Assignment>
         builder
             .Property(x => x.Role)
             .HasConversion(new CatalogConverter<ActivityRole>(CatalogIds.ActivityRoles))
-            .HasColumnName("activity_role_type_id");
+            .HasColumnName("activity_role_type_id")
+            .IsConcurrencyToken();
         builder
             .Property(x => x.Status)
             .HasConversion(new CatalogConverter<AssignmentStatus>(CatalogIds.AssignmentStatuses))

@@ -111,6 +111,7 @@ public class UsersController : ApiControllerBase
     /// <param name="ct">Cancellation token used to stop the asynchronous operation.</param>
     /// <returns>An HTTP response containing the user, or an error response.</returns>
     [HttpPut("{userId:guid}")]
+    [LastingWrite]
     [AllowOnlySelf(AdministratorsAllowed = false)]
     [EnableRateLimiting(SecurityPolicies.Credentials)]
     [PasswordHashing]
@@ -139,6 +140,7 @@ public class UsersController : ApiControllerBase
     /// <param name="ct">Cancellation token used to stop the asynchronous operation.</param>
     /// <returns>A 204 response, or an error response.</returns>
     [HttpDelete("{userId:guid}")]
+    [LastingWrite]
     [AllowOnlySelf]
     public async Task<IActionResult> DeleteAsync(
         Guid userId,
@@ -178,8 +180,8 @@ public class UsersController : ApiControllerBase
 
     /// <summary>
     /// Designates the account for data protection, the only one that consults the blocked data;
-    /// only the initial administrator does, with its password, so the endpoint shares the
-    /// credential rate limits. The account designated until now stops being designated.
+    /// only the initial administrator does, with its password and second factor, so the endpoint
+    /// shares the credential rate limits. The account designated until now stops being designated.
     /// </summary>
     /// <param name="userId">Identifier of the account designated from now on.</param>
     /// <param name="request">Validated client request data.</param>
@@ -235,6 +237,7 @@ public class UsersController : ApiControllerBase
     /// <param name="ct">Cancellation token used to stop the asynchronous operation.</param>
     /// <returns>A 201 response with the dependent and its location, or an error response.</returns>
     [HttpPost("{userId:guid}/children")]
+    [LastingWrite]
     [AllowOnlySelf(AdministratorsAllowed = false)]
     [ProducesResponseType<UserResponse>(StatusCodes.Status201Created)]
     public async Task<ActionResult<UserResponse>> AddChildAsync(

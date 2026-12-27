@@ -176,26 +176,33 @@ export class AttendeesTab {
     return this.attendee(name).getByTestId('event-attendee-signup').filter({ hasText: activity })
   }
 
-  /** Opens the status change of a signup, picks `status` and applies it. */
-  async changeStatus(name: string, activity: string, status: SignupStatusName): Promise<void> {
-    await this.change(name, activity, 'status', CATALOG.signupStatuses[status])
+  /** Opens the status change of a signup with `role`, picks `status` and applies it. */
+  async changeStatus(
+    name: string,
+    activity: string,
+    role: RoleName,
+    status: SignupStatusName,
+  ): Promise<void> {
+    const reviewed = `${activity} (${ROLE_LABELS[role]})`
+    await this.change(name, activity, reviewed, 'status', CATALOG.signupStatuses[status])
   }
 
   /** Opens the role change of a signup, picks `role` and applies it. */
   async changeRole(name: string, activity: string, role: RoleName): Promise<void> {
-    await this.change(name, activity, 'role', CATALOG.roles[role])
+    await this.change(name, activity, activity, 'role', CATALOG.roles[role])
   }
 
   private async change(
     name: string,
     activity: string,
+    context: string,
     kind: 'role' | 'status',
     option: string,
   ): Promise<void> {
     await this.signup(name, activity).getByTestId(`event-attendee-change-${kind}`).click()
     const dialog = this.page.getByTestId(`event-attendees-${kind}-dialog`)
     await expect(dialog.getByTestId('assignment-change-dialog-context')).toHaveText(
-      t('pages.admin.eventDetail.attendees.dialogContext', { name, activity }),
+      t('pages.admin.eventDetail.attendees.dialogContext', { name, activity: context }),
     )
     await chooseOption(dialog.getByTestId('assignment-change-dialog-select'), option)
     await dialog.getByTestId('assignment-change-dialog-apply').click()

@@ -373,7 +373,7 @@ public sealed class CompleteLoginCommandHandlerTests
             {
                 LoginCode = new
                 {
-                    Hash = FakeOneTimeCodeHasher.Prefix + "123456",
+                    Hash = FakeOneTimeCodeHasher.HashOf(SecondFactorPurpose.Login, "123456"),
                     ExpiresAt = clock.UtcNow.AddMinutes(5),
                 },
             }

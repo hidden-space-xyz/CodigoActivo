@@ -430,7 +430,11 @@ public sealed class ActivityTests
         var activity = NewActivity();
         var userId = Guid.NewGuid();
         activity.RequestAssignment(UserId.From(userId), ActivityRole.Participant, Now);
-        activity.ChangeAssignmentStatus(UserId.From(userId), AssignmentStatus.Confirmed);
+        activity.ChangeAssignmentStatus(
+            UserId.From(userId),
+            ActivityRole.Participant,
+            AssignmentStatus.Confirmed
+        );
         var signup = activity.AssignmentOf(UserId.From(userId));
 
         var changed = activity.ChangeAssignmentRole(UserId.From(userId), ActivityRole.Leader);
@@ -482,10 +486,12 @@ public sealed class ActivityTests
 
         var fromRequested = activity.ChangeAssignmentStatus(
             UserId.From(userId),
+            ActivityRole.Participant,
             AssignmentStatus.Confirmed
         );
         var fromConfirmed = activity.ChangeAssignmentStatus(
             UserId.From(userId),
+            ActivityRole.Participant,
             AssignmentStatus.Denied
         );
 
@@ -495,12 +501,30 @@ public sealed class ActivityTests
     }
 
     [Fact]
+    public void ChangeAssignmentStatusRoleOtherThanTheReviewedOneReturnsConflict()
+    {
+        var activity = NewActivity();
+        var userId = UserId.New();
+        activity.RequestAssignment(userId, ActivityRole.Leader, Now);
+
+        var changed = activity.ChangeAssignmentStatus(
+            userId,
+            ActivityRole.Participant,
+            AssignmentStatus.Confirmed
+        );
+
+        changed.ShouldFail(ErrorKind.Conflict, DomainErrorCode.ActivityAssignmentRoleChanged);
+        activity.AssignmentOf(userId)!.Status.Should().Be(AssignmentStatus.Requested);
+    }
+
+    [Fact]
     public void ChangeAssignmentStatusPersonNotSignedUpReturnsNotFound()
     {
         var activity = NewActivity();
 
         var changed = activity.ChangeAssignmentStatus(
             UserId.From(Guid.NewGuid()),
+            ActivityRole.Participant,
             AssignmentStatus.Confirmed
         );
 

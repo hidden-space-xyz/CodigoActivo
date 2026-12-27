@@ -46,6 +46,23 @@ public sealed class SortMapTests
     }
 
     [Fact]
+    public void ApplyMoreKeysThanAPageSortsByKeepsOnlyTheFirstTwo()
+    {
+        var rows = Rows(new Row(1, 0, 2, "x"), new Row(1, 0, 1, "y"));
+        var map = FullMap().Add("id", r => r.Id).Add("name", r => r.Name);
+
+        var query = map.Apply(rows.AsQueryable(), "a,unknown,-b,name,-id");
+
+        OrderingCalls(query.Expression)
+            .Should()
+            .Equal(
+                nameof(Queryable.OrderBy),
+                nameof(Queryable.ThenByDescending),
+                nameof(Queryable.ThenBy)
+            );
+    }
+
+    [Fact]
     public void ApplySeveralTieBreakersAppliesThemInTheOrderAdded()
     {
         var rows = Rows(new Row(1, 2, 2, "x"), new Row(1, 1, 3, "y"), new Row(1, 1, 1, "z"));

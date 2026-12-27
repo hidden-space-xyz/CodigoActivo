@@ -1,6 +1,7 @@
 using CodigoActivo.API.Attributes;
 using CodigoActivo.API.Controllers.Abstractions;
 using CodigoActivo.API.Participation.Contracts;
+using CodigoActivo.API.Security;
 using CodigoActivo.Application.Abstractions.Messaging;
 using CodigoActivo.Application.Abstractions.Querying;
 using CodigoActivo.Application.Participation.Commands;
@@ -60,6 +61,7 @@ public class EventRatingsController : ApiControllerBase
     /// <param name="ct">Cancellation token used to stop the asynchronous operation.</param>
     /// <returns>A 204 response, or an error response.</returns>
     [HttpPut("{eventId:guid}/rating")]
+    [LastingWrite]
     [Authorize]
     public async Task<IActionResult> SaveRatingAsync(
         Guid eventId,
@@ -79,6 +81,7 @@ public class EventRatingsController : ApiControllerBase
     /// <param name="ct">Cancellation token used to stop the asynchronous operation.</param>
     /// <returns>A 204 response, or an error response.</returns>
     [HttpDelete("{eventId:guid}/rating")]
+    [LastingWrite]
     [Authorize]
     public async Task<IActionResult> DeleteRatingAsync(
         Guid eventId,

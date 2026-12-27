@@ -242,7 +242,7 @@ export class ContentSeeder {
     status: SignupStatusName = 'confirmed',
   ): Promise<void> {
     await signUp(api, activity, userId, role)
-    if (status !== 'requested') await this.decide(activity, userId, status)
+    if (status !== 'requested') await this.decide(activity, userId, role, status)
   }
 
   /** Moves an activity to `startsAt`–`endsAt` as an administrator, keeping its signups. */
@@ -304,14 +304,16 @@ export class ContentSeeder {
     return update(eventEndsAt)
   }
 
-  /** Confirms or denies the signup of `userId`. */
+  /** Confirms or denies the signup of `userId` with `role`. */
   async decide(
     activity: ActivityResponse,
     userId: string,
+    role: RoleName,
     status: SignupStatusName,
   ): Promise<void> {
     await this.admin.patch(`/api/activities/${activity.id}/${userId}/change-status`, {
       assignmentStatusId: CATALOG.signupStatuses[status],
+      activityRoleTypeId: CATALOG.roles[role],
     })
   }
 

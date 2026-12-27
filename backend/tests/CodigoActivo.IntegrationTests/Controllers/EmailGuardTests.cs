@@ -109,7 +109,7 @@ public sealed class EmailGuardTests(CodigoActivoWebAppFactory factory)
 
             using var response = await admin.PatchJsonAsync(
                 url,
-                new ChangeAssignmentStatusRequest(statusId),
+                new ChangeAssignmentStatusRequest(statusId, KnownIds.ActivityRoleTypes.Participant),
                 Ct
             );
             response.StatusCode.Should().Be(HttpStatusCode.OK);

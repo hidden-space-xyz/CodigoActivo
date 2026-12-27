@@ -58,7 +58,8 @@ public sealed class LoginCodeIssuerTests
         var code = email.Code;
         code.Should().MatchRegex("^[0-9]{6}$");
         emailSender.Sent.Should().ContainSingle().Which.ToAddress.Should().Be("ana@test.com");
-        user.LoginCode.Hash.Should().Be(FakeOneTimeCodeHasher.Prefix + code);
+        user.LoginCode.Hash.Should()
+            .Be(FakeOneTimeCodeHasher.HashOf(SecondFactorPurpose.Login, code!));
         user.LoginCode.ExpiresAt.Should().Be(clock.UtcNow.AddMinutes(7));
         user.LoginCode.LastSentAt.Should().Be(clock.UtcNow);
     }
@@ -114,6 +115,7 @@ public sealed class LoginCodeIssuerTests
     [InlineData(ConfirmationCodePurpose.AccountDeletion)]
     [InlineData(ConfirmationCodePurpose.EmailChange)]
     [InlineData(ConfirmationCodePurpose.AuthenticatorSetup)]
+    [InlineData(ConfirmationCodePurpose.PermissionGrant)]
     public async Task IssueConfirmationAsyncEmailsTheCodeOfItsPurposeAndStoresOnlyItsHash(
         ConfirmationCodePurpose purpose
     )
@@ -136,7 +138,7 @@ public sealed class LoginCodeIssuerTests
         var code = email.Code;
         code.Should().MatchRegex("^[0-9]{6}$");
         emailSender.Sent.Should().ContainSingle().Which.ToAddress.Should().Be("ana@test.com");
-        user.LoginCode.Hash.Should().Be(FakeOneTimeCodeHasher.Prefix + code);
+        user.LoginCode.Hash.Should().Be(FakeOneTimeCodeHasher.HashOf(purpose, code!));
         user.LoginCode.ExpiresAt.Should().Be(clock.UtcNow.AddMinutes(7));
         user.LoginCode.LastSentAt.Should().Be(clock.UtcNow);
     }
@@ -158,7 +160,13 @@ public sealed class LoginCodeIssuerTests
         email.Recipient.Should().Be(new EmailRecipient("ana@test.com", "Ana"));
         email.Lifetime.Should().Be(TimeSpan.FromMinutes(7));
         emailSender.Sent.Should().ContainSingle().Which.ToAddress.Should().Be("ana@test.com");
-        user.LoginCode.Hash.Should().Be(FakeOneTimeCodeHasher.Prefix + email.Code);
+        user.LoginCode.Hash.Should()
+            .Be(
+                FakeOneTimeCodeHasher.HashOf(
+                    SecondFactorPurpose.BlockedDataConsultation,
+                    email.Code!
+                )
+            );
         user.LoginCode.ExpiresAt.Should().Be(clock.UtcNow.AddMinutes(7));
     }
 

@@ -53,6 +53,7 @@ internal static class AccountsRegistration
         services.AddScoped<AccountLock>();
         services.AddScoped<PasswordAttemptGuard>();
         services.AddScoped<SecondFactorGuard>();
+        services.AddScoped<PermissionGrantGuard>();
         services.AddScoped<OtpValidator>();
         services.AddScoped<LoginCodeIssuer>();
         services.AddScoped<EmailChangeLinkIssuer>();

@@ -42,12 +42,16 @@ public sealed class AddInventoryEntryCommandHandler(IInventoryCategoryRepository
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        var category = await categories.GetByIdAsync(command.CategoryId, ct);
+        var category = await categories.GetWithEntryAsync(command.CategoryId, entryId: null, ct);
         if (category is null)
         {
             return Error.NotFound(ApplicationErrorCode.InventoryCategoryNotFound);
         }
 
-        return category.AddEntry(command.Quantity, command.Values);
+        return category.AddEntry(
+            command.Quantity,
+            command.Values,
+            await categories.CountEntriesAsync(command.CategoryId, ct)
+        );
     }
 }

@@ -46,13 +46,17 @@ const {
   staffRoleDialog,
   staffRoleError,
   openStaffRole,
+  requestStaffRoleCode,
   saveStaffRole,
   settingStaffRole,
   officerDialog,
   officerError,
   openPrivacyOfficer,
+  requestOfficerCode,
   designatePrivacyOfficer,
   designatingOfficer,
+  usesAuthenticator,
+  sendingCode,
   resetDialog,
   resetError,
   mayResetTwoFactor,
@@ -468,6 +472,9 @@ const staffRoleOptions = computed(() =>
       :user="staffRoleUser"
       :saving="settingStaffRole"
       :error="staffRoleError"
+      :authenticator="usesAuthenticator"
+      :sending-code="sendingCode"
+      @request-code="requestStaffRoleCode"
       @submit="saveStaffRole"
     />
 
@@ -483,6 +490,10 @@ const staffRoleOptions = computed(() =>
       width="min(460px, 92vw)"
       :saving="designatingOfficer"
       :error="officerError"
+      with-code
+      :authenticator="usesAuthenticator"
+      :sending-code="sendingCode"
+      @request-code="requestOfficerCode"
       @submit="designatePrivacyOfficer"
     />
 

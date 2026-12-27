@@ -27,10 +27,11 @@ export interface UpdateProfileInput {
   code: string | null
 }
 
-/** Change of the own account that an emailed confirmation code authorizes. */
-type ConfirmationCodePurpose = 'AccountDeletion' | 'EmailChange' | 'AuthenticatorSetup'
+/** Change that an emailed confirmation code authorizes, and nothing else. */
+type ConfirmationCodePurpose =
+  'AccountDeletion' | 'EmailChange' | 'AuthenticatorSetup' | 'PermissionGrant'
 
-/** Values needed to email the code that confirms a change of the own account. */
+/** Values needed to email the code that confirms a change. */
 export interface ConfirmationCodeInput {
   /** Current password, verified before any code is emailed. */
   currentPassword: string

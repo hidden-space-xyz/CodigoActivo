@@ -1,4 +1,4 @@
-using CodigoActivo.Application.Accounts.Passwords;
+using CodigoActivo.Application.Accounts.SecondFactor;
 using CodigoActivo.Domain.Users;
 
 namespace CodigoActivo.Application.Users.Commands;
@@ -8,9 +8,11 @@ namespace CodigoActivo.Application.Users.Commands;
 /// </summary>
 /// <param name="UserId">Identifier of the account designated from now on.</param>
 /// <param name="CurrentPassword">Password of the signed-in initial administrator.</param>
+/// <param name="Code">Current second-factor code of the initial administrator.</param>
 public sealed record DesignatePrivacyOfficerCommand(
     UserId UserId,
-    [property: MaxLength(128)] string? CurrentPassword
+    [property: MaxLength(128)] string? CurrentPassword,
+    [property: MaxLength(16)] string? Code
 ) : ICommand<Result>;
 
 /// <summary>
@@ -21,13 +23,13 @@ public sealed record DesignatePrivacyOfficerCommand(
 /// </summary>
 /// <param name="users">Repository used to persist and retrieve users.</param>
 /// <param name="currentUser">Person the use case runs for.</param>
-/// <param name="passwordAttempts">Guard that verifies, counts and locks account passwords.</param>
+/// <param name="permissionGrants">Guard that verifies both factors of the signed-in user.</param>
 /// <param name="uow">Unit of work that saves the release before the designation.</param>
 /// <param name="clock">Clock used to obtain consistent application timestamps.</param>
 public sealed class DesignatePrivacyOfficerCommandHandler(
     IUserRepository users,
     ICurrentUser currentUser,
-    PasswordAttemptGuard passwordAttempts,
+    PermissionGrantGuard permissionGrants,
     IUnitOfWork uow,
     IClock clock
 ) : ICommandHandler<DesignatePrivacyOfficerCommand, Result>
@@ -41,7 +43,9 @@ public sealed class DesignatePrivacyOfficerCommandHandler(
     /// A task whose result reports success, also when the account was already designated;
     /// <see cref="ApplicationErrorCode.SuperAdministratorOnly"/> when the caller is not the initial
     /// administrator, <see cref="ApplicationErrorCode.UserCurrentPasswordIncorrect"/> for a wrong,
-    /// missing or locked password, <see cref="ApplicationErrorCode.UserNotFound"/>,
+    /// missing or locked password, <see cref="ApplicationErrorCode.TwoFactorCodeInvalid"/> or
+    /// <see cref="DomainErrorCode.TwoFactorLocked"/> without a valid code,
+    /// <see cref="ApplicationErrorCode.UserNotFound"/>,
     /// <see cref="DomainErrorCode.UserDependentCannotHoldStaffRole"/>,
     /// <see cref="DomainErrorCode.UserPendingVerificationCannotHoldStaffRole"/>,
     /// <see cref="DomainErrorCode.UserStaffRoleRequiresMember"/> or
@@ -60,9 +64,14 @@ public sealed class DesignatePrivacyOfficerCommandHandler(
             return Error.Forbidden(ApplicationErrorCode.SuperAdministratorOnly);
         }
 
-        if (!await passwordAttempts.VerifyActingUserAsync(command.CurrentPassword, ct))
+        var verified = await permissionGrants.VerifyAsync(
+            command.CurrentPassword,
+            command.Code,
+            ct
+        );
+        if (verified.IsFailure)
         {
-            return Error.Validation(ApplicationErrorCode.UserCurrentPasswordIncorrect);
+            return verified;
         }
 
         var user = await users.GetByIdAsync(command.UserId, ct);

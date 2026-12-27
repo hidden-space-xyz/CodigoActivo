@@ -54,7 +54,7 @@ public sealed class RecordingEmailSender : IEmailTransport, IEmailSender
         if (FailingRecipients.Contains(message.ToAddress))
         {
             throw new EmailDeliveryException(
-                EmailDeliveryFailure.RecipientDeferred,
+                EmailDeliveryFailure.Deferred,
                 "The SMTP server rejected the message: RecipientNotAccepted (450)",
                 null
             );

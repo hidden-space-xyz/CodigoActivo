@@ -10,4 +10,6 @@ export interface SetStaffRoleRequest {
   staffRole: StaffRole;
   /** @nullable */
   currentPassword?: string | null;
+  /** @nullable */
+  code?: string | null;
 }

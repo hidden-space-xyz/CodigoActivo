@@ -16,7 +16,7 @@ public sealed class EmailDeliveryPacer(SmtpOptions smtp, EmailGuardOptions guard
 {
     private const double MinutesPerHour = 60;
 
-    private readonly RecipientBudgets recipients = new(guard, clock.UtcNow);
+    private readonly RecipientBudgets recipients = new(guard, guard.Recipient, clock.UtcNow);
     private readonly int perMinute = Math.Max(smtp.MaxPerMinute, 1);
 
     private TokenBucket provider = TokenBucket.Full(Math.Max(smtp.MaxPerMinute, 1), clock.UtcNow);

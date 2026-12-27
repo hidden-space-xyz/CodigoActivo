@@ -313,6 +313,37 @@ public sealed class CommandScope : ICommandScope
 }
 
 /// <summary>
+/// Keeps the commands marked <see cref="IUniformDurationCommand"/> from answering before
+/// <see cref="UniformDurationOptions.Minimum"/>. Registered outside every other decorator, so the
+/// time covers the commit and the audit entry.
+/// </summary>
+/// <typeparam name="TCommand">Type of command handled.</typeparam>
+/// <typeparam name="TResult">Result type of the command.</typeparam>
+/// <param name="inner">Decorated handler.</param>
+/// <param name="options">Shortest time to answer.</param>
+public sealed class UniformDurationCommandDecorator<TCommand, TResult>(
+    ICommandHandler<TCommand, TResult> inner,
+    UniformDurationOptions options
+) : ICommandHandler<TCommand, TResult>
+    where TCommand : ICommand<TResult>
+    where TResult : Result
+{
+    /// <inheritdoc />
+    public async Task<TResult> HandleAsync(TCommand command, CancellationToken ct = default)
+    {
+        if (command is not IUniformDurationCommand)
+        {
+            return await inner.HandleAsync(command, ct);
+        }
+
+        var minimum = Task.Delay(options.Minimum, ct);
+        var result = await inner.HandleAsync(command, ct);
+        await minimum;
+        return result;
+    }
+}
+
+/// <summary>
 /// Warns when a command takes longer than <see cref="UseCaseTiming.SlowThreshold"/>.
 /// </summary>
 /// <typeparam name="TCommand">Type of command handled.</typeparam>

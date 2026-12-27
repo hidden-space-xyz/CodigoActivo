@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using CodigoActivo.API.Accounts.Contracts;
 using CodigoActivo.Application.Accounts.Contracts;
+using CodigoActivo.Application.Accounts.SecondFactor;
 using CodigoActivo.Application.Users.Contracts;
 using CodigoActivo.Domain.Files;
 using CodigoActivo.Domain.TermsDocuments;
@@ -107,6 +108,25 @@ public abstract class IntegrationTestBase(CodigoActivoWebAppFactory factory)
         }
 
         return (await response.ReadJsonAsync<UserResponse>(Ct))!;
+    }
+
+    protected async Task<string> PermissionCodeAsync(
+        HttpClient client,
+        string address = TestSeedData.AdminEmail
+    )
+    {
+        using var requested = await client.PostJsonAsync(
+            "/api/me/confirmation-code",
+            new ConfirmationCodeRequest(
+                TestSeedData.Password,
+                ConfirmationCodePurpose.PermissionGrant
+            ),
+            Ct
+        );
+        requested.EnsureSuccessStatusCode();
+        var code = Factory.EmailSender.LastLoginCodeSentTo(address);
+        Factory.EmailSender.ForgetLoginCodes();
+        return code;
     }
 
     protected Task<HttpClient> LoginAsAdminAsync()

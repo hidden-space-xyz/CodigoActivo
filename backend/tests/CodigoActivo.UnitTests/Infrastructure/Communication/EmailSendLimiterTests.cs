@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using AwesomeAssertions;
 using CodigoActivo.Application.Abstractions.Email;
 using CodigoActivo.Infrastructure.Communication;
@@ -191,6 +192,65 @@ public sealed class EmailSendLimiterTests
             .Count(i => Consume(limiter, Address("spray", i)) is EmailLimitScope.None);
 
         granted.Should().Be(30);
+    }
+
+    [Fact]
+    public void TryConsumeRegistrationFloodLeavesResetsAndLoginCodesTheirPartOfTheDay()
+    {
+        var clock = new TestClock();
+        var smtp = new SmtpOptions { MaxPerDay = 100 };
+        var limiter = new EmailSendLimiter(new EmailGuardOptions(), smtp, clock);
+
+        var accepted = Enumerable
+            .Range(0, 100)
+            .Count(index =>
+                limiter.TryConsume(EmailKind.AccountVerification, Address("new", index)).Scope
+                is EmailLimitScope.None
+            );
+
+        accepted.Should().Be(20, "registrations may take a fifth of the daily limit at once");
+        limiter
+            .TryConsume(EmailKind.AccountVerification, Recipient)
+            .Scope.Should()
+            .Be(EmailLimitScope.Global);
+        limiter
+            .TryConsume(EmailKind.AccessRecovery, Recipient)
+            .Scope.Should()
+            .Be(EmailLimitScope.None);
+        limiter
+            .TryConsume(EmailKind.TwoFactorCode, Recipient)
+            .Scope.Should()
+            .Be(EmailLimitScope.None);
+    }
+
+    [Fact]
+    public void TryConsumeClientOverItsDailyBudgetIsRefusedWithoutSpendingThatOfTheAddress()
+    {
+        var options = Options();
+        options.ClientPerDay = 2;
+        var limiter = Limiter(options, new TestClock());
+        var client = IPAddress.Parse("203.0.113.5");
+
+        for (var index = 0; index < 2; index++)
+        {
+            limiter
+                .TryConsume(EmailKind.TwoFactorCode, Address("account", index), client)
+                .Scope.Should()
+                .Be(EmailLimitScope.None);
+        }
+
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            limiter
+                .TryConsume(EmailKind.TwoFactorCode, Recipient, client)
+                .Scope.Should()
+                .Be(EmailLimitScope.Client);
+        }
+
+        limiter
+            .TryConsume(EmailKind.TwoFactorCode, Recipient, IPAddress.Parse("203.0.113.6"))
+            .Scope.Should()
+            .Be(EmailLimitScope.None);
     }
 
     [Fact]

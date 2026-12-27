@@ -41,6 +41,7 @@ const TYPE_TITLE = 'pages.admin.users.typeDialog.header'
 const EMAIL_TITLE = 'features.sendEmail.header'
 const STAFF_ROLE_TITLE = 'pages.admin.users.staffRole.header'
 const OFFICER_TITLE = 'pages.admin.users.privacyOfficer.header'
+const SEND_CODE = 'pages.admin.users.adminPassword.sendCode'
 const RESET_2FA_TITLE = 'pages.admin.users.resetTwoFactor.header'
 const CHANGE_TYPE = 'pages.admin.users.actions.changeType'
 const SEND_EMAIL = 'pages.admin.users.actions.sendEmail'
@@ -496,10 +497,15 @@ describe('admin users page', () => {
     expect(document.body.querySelectorAll('.el-notification')).toHaveLength(0)
   })
 
-  it('changes the cargo of another account with the password, and removes it without one', async () => {
+  it('changes the cargo of another account with the password and the emailed code, and removes it without them', async () => {
     serveUsers([ada, grace])
     const requests: unknown[] = []
+    const codes: unknown[] = []
     server.use(
+      http.post('/api/me/confirmation-code', async ({ request }) => {
+        codes.push(await request.json())
+        return new HttpResponse(null, { status: 204 })
+      }),
       http.patch('/api/users/:userId/staff-role', async ({ request, params }) => {
         requests.push({ id: params.userId, body: await request.json() })
         return new HttpResponse(null, { status: 204 })
@@ -513,6 +519,10 @@ describe('admin users page', () => {
     staffRoleSelect().vm.$emit('update:modelValue', 'Editor')
     await flushPromises()
     await typeInto('#staff-role-password', 'Str0ngPass!23')
+    await click(findButton(t(SEND_CODE), dialog))
+    await expectNotification(t('pages.admin.users.toasts.codeSent'))
+    expect(codes).toEqual([{ currentPassword: 'Str0ngPass!23', purpose: 'PermissionGrant' }])
+    await typeInto('#staff-role-password-code', '482913')
     await click(findButton(t('pages.admin.users.staffRole.confirm'), dialog))
     await expectNotification(t('pages.admin.users.toasts.staffRoleChanged'))
     await vi.waitFor(() => expect(isDialogOpen(t(STAFF_ROLE_TITLE))).toBe(false))
@@ -526,8 +536,11 @@ describe('admin users page', () => {
 
     await vi.waitFor(() => expect(requests).toHaveLength(2))
     expect(requests).toEqual([
-      { id: 'user-1', body: { staffRole: 'Editor', currentPassword: 'Str0ngPass!23' } },
-      { id: 'user-3', body: { staffRole: 'None', currentPassword: null } },
+      {
+        id: 'user-1',
+        body: { staffRole: 'Editor', currentPassword: 'Str0ngPass!23', code: '482913' },
+      },
+      { id: 'user-3', body: { staffRole: 'None', currentPassword: null, code: null } },
     ])
   })
 
@@ -547,6 +560,7 @@ describe('admin users page', () => {
     staffRoleSelect().vm.$emit('update:modelValue', 'Administrator')
     await flushPromises()
     await typeInto('#staff-role-password', 'wrong-password')
+    await typeInto('#staff-role-password-code', '482913')
     await click(findButton(t('pages.admin.users.staffRole.confirm'), dialog))
 
     await vi.waitFor(() =>
@@ -573,6 +587,7 @@ describe('admin users page', () => {
     const designated: unknown[] = []
     let meCalls = 0
     server.use(
+      http.post('/api/me/confirmation-code', () => apiError(400, 'UserCurrentPasswordIncorrect')),
       http.post('/api/users/:userId/privacy-officer', async ({ request, params }) => {
         designated.push({ id: params.userId, body: await request.json() })
         return new HttpResponse(null, { status: 204 })
@@ -592,16 +607,24 @@ describe('admin users page', () => {
       t('pages.admin.users.privacyOfficer.message', { fullName: 'Ada Lovelace' }),
     )
     await typeInto('#privacy-officer-password', 'Str0ngPass!23')
+    await click(findButton(t(SEND_CODE), dialog))
+    await vi.waitFor(() =>
+      expect(dialog.textContent).toContain(t('errors.UserCurrentPasswordIncorrect')),
+    )
+    await typeInto('#privacy-officer-password-code', '482913')
     await click(findButton(t('pages.admin.users.privacyOfficer.confirm'), dialog))
 
     await expectNotification(t('pages.admin.users.toasts.privacyOfficerDesignated'))
-    expect(designated).toEqual([{ id: 'user-1', body: { currentPassword: 'Str0ngPass!23' } }])
+    expect(designated).toEqual([
+      { id: 'user-1', body: { currentPassword: 'Str0ngPass!23', code: '482913' } },
+    ])
     await vi.waitFor(() => expect(sessionOf(queryClient).isPrivacyOfficer).toBe(false))
     expect(meCalls).toBe(1)
     await vi.waitFor(() => expect(isDialogOpen(t(OFFICER_TITLE))).toBe(false))
 
     await chooseRowAction(wrapper, 0, DESIGNATE_OFFICER)
     await typeInto('#privacy-officer-password', 'Str0ngPass!23')
+    await typeInto('#privacy-officer-password-code', '482913')
     await click(findButton(t('pages.admin.users.privacyOfficer.confirm'), dialog))
     await vi.waitFor(() => expect(designated).toHaveLength(2))
     await flushPromises()

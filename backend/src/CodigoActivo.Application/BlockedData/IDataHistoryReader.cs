@@ -21,7 +21,7 @@ public interface IDataHistoryReader
     /// <param name="upTo">Latest moment read.</param>
     /// <param name="ct">Cancellation token used to stop the asynchronous operation.</param>
     /// <returns>A task whose result is the entries, oldest first.</returns>
-    public Task<IReadOnlyList<DataHistoryItem>> ReadEntityAsync(
+    public IAsyncEnumerable<DataHistoryItem> ReadEntityAsync(
         string entity,
         DateTimeOffset upTo,
         CancellationToken ct = default

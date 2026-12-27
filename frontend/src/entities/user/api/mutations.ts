@@ -23,25 +23,34 @@ export const userMutations = {
         changeUserTypeRequest(id, userTypeId),
       meta: { invalidates: [userKeys.all] },
     }),
-  /** Gives a staff role with the superadministrator's password, or removes it without one. */
+  /** Gives a staff role with both factors of the superadministrator, or removes it without them. */
   setStaffRole: () =>
     mutationOptions({
       mutationFn: ({
         id,
         staffRole,
         currentPassword,
+        code,
       }: {
         id: string
         staffRole: StaffRole
         currentPassword: string | null
-      }) => setUserStaffRoleRequest(id, staffRole, currentPassword),
+        code: string | null
+      }) => setUserStaffRoleRequest(id, staffRole, currentPassword, code),
       meta: { invalidates: [userKeys.all] },
     }),
-  /** Moves the data protection designation to a user with the superadministrator's password. */
+  /** Moves the data protection designation to a user with both factors of the superadministrator. */
   designatePrivacyOfficer: () =>
     mutationOptions({
-      mutationFn: ({ id, currentPassword }: { id: string; currentPassword: string }) =>
-        designatePrivacyOfficerRequest(id, currentPassword),
+      mutationFn: ({
+        id,
+        currentPassword,
+        code,
+      }: {
+        id: string
+        currentPassword: string
+        code: string
+      }) => designatePrivacyOfficerRequest(id, currentPassword, code),
       meta: { invalidates: [userKeys.all] },
     }),
   /** Returns a user's second factor to email with the signed-in admin's password. */

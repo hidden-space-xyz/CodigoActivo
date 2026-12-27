@@ -45,7 +45,7 @@ describe('AdminPasswordDialog', () => {
     await typeInto('#reset-two-factor-password', 'Str0ngPass!23')
     await click(findButton(CONFIRM, dialog))
 
-    expect(wrapper.emitted('submit')).toEqual([['Str0ngPass!23']])
+    expect(wrapper.emitted('submit')).toEqual([['Str0ngPass!23', '']])
   })
 
   it('links the password error to the input so screen readers announce it', async () => {
@@ -84,6 +84,6 @@ describe('AdminPasswordDialog', () => {
     expect(dialog.querySelector('#reset-two-factor-password')).toBeNull()
     await click(findButton(CONFIRM, dialog))
 
-    expect(wrapper.emitted('submit')).toEqual([['']])
+    expect(wrapper.emitted('submit')).toEqual([['', '']])
   })
 })

@@ -136,6 +136,10 @@ public class InventoryCategory : AggregateRoot<InventoryCategoryId>
     /// <param name="values">
     /// Value of each other column as written by a client; a blank value leaves the column empty.
     /// </param>
+    /// <param name="stored">
+    /// Entries the category holds, when they are not loaded; <see langword="null"/> counts the
+    /// loaded ones.
+    /// </param>
     /// <returns>
     /// The identifier of the new entry;
     /// <see cref="DomainErrorCode.InventoryEntryLimitReached"/> when the category already holds
@@ -144,10 +148,11 @@ public class InventoryCategory : AggregateRoot<InventoryCategoryId>
     /// </returns>
     public Result<InventoryEntryId> AddEntry(
         int? quantity,
-        IReadOnlyDictionary<InventoryColumnId, string> values
+        IReadOnlyDictionary<InventoryColumnId, string> values,
+        int? stored = null
     )
     {
-        if (entries.Count >= MaxEntries)
+        if ((stored ?? entries.Count) >= MaxEntries)
         {
             return Error.Conflict(DomainErrorCode.InventoryEntryLimitReached);
         }
@@ -178,7 +183,7 @@ public class InventoryCategory : AggregateRoot<InventoryCategoryId>
     /// Success; <see cref="DomainErrorCode.InventoryEntryNotFound"/>;
     /// <see cref="DomainErrorCode.InventoryEntryValueInvalid"/> when a value does not suit its
     /// column, names no column of the category, or a quantity is given out of range or without a
-    /// quantity column; or <see cref="DomainErrorCode.InventoryEntryValueRequired"/> when a
+    /// quantity column, or the values together pass <see cref="InventoryEntry.MaxTextLength"/>; or <see cref="DomainErrorCode.InventoryEntryValueRequired"/> when a
     /// required column is left empty.
     /// </returns>
     public Result UpdateEntry(
@@ -341,6 +346,11 @@ public class InventoryCategory : AggregateRoot<InventoryCategoryId>
             {
                 read.Add(new KeyValuePair<InventoryColumnId, string>(columnId, written));
             }
+        }
+
+        if (read.Sum(value => value.Value.Length) > InventoryEntry.MaxTextLength)
+        {
+            return Error.Validation(DomainErrorCode.InventoryEntryValueInvalid);
         }
 
         var candidate = InventoryValues.Of(read);

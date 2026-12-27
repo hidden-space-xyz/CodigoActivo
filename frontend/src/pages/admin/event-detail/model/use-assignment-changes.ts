@@ -1,9 +1,9 @@
 import { reactive } from 'vue'
-import { useMutation } from '@tanstack/vue-query'
+import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { useI18n } from 'vue-i18n'
 
 import { activityMutations } from '@/entities/activity'
-import { alsoInvalidates } from '@/shared/api'
+import { alsoInvalidates, hasErrorCode } from '@/shared/api'
 import { useCrudFeedback } from '@/shared/lib/feedback'
 
 import { eventReportKeys } from '../api/queries'
@@ -29,12 +29,14 @@ function closedDialog(): AssignmentChangeDialog {
 /**
  * Role and status changes of the signups listed in an event's attendees tab. Each dialog opens on
  * the signup's current value; applying a change reports it with a toast, closes the dialog and
- * refreshes the event's counts and attendees. Call it in `setup`.
+ * refreshes the event's counts and attendees. A status refused because the person has signed up
+ * again with another role also closes the dialog and refreshes them. Call it in `setup`.
  *
  * @param eventId - Getter so the refreshed counts follow route changes.
  */
 export function useAssignmentChanges(eventId: () => string) {
   const { t } = useI18n()
+  const queryClient = useQueryClient()
   const feedback = useCrudFeedback()
 
   const reports = () => [eventReportKeys.stats(eventId()), eventReportKeys.attendees()] as const
@@ -82,15 +84,29 @@ export function useAssignmentChanges(eventId: () => string) {
   function applyStatus(): void {
     const { target, selectedId } = statusDialog
     if (!target || !selectedId) return
+    const close = () => {
+      statusDialog.visible = false
+    }
+    const outcome = feedback.outcome(
+      t('pages.admin.eventDetail.attendees.toast.statusUpdated'),
+      close,
+    )
     statusChange.mutate(
       {
         activityId: target.assignment.activityId,
         userId: target.attendee.userId,
         statusId: selectedId,
+        roleId: target.assignment.roleTypeId,
       },
-      feedback.outcome(t('pages.admin.eventDetail.attendees.toast.statusUpdated'), () => {
-        statusDialog.visible = false
-      }),
+      {
+        ...outcome,
+        onError: (failure) => {
+          outcome.onError(failure)
+          if (!hasErrorCode(failure, 'ActivityAssignmentRoleChanged')) return
+          close()
+          void queryClient.invalidateQueries({ queryKey: eventReportKeys.attendees() })
+        },
+      },
     )
   }
 

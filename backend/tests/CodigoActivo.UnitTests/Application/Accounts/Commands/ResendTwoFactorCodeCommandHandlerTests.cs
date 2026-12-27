@@ -178,7 +178,8 @@ public sealed class ResendTwoFactorCodeCommandHandlerTests
         emailSender.Sent.Should().ContainSingle();
         var code = email.Code;
         code.Should().NotBe("111111");
-        user.LoginCode.Hash.Should().Be(FakeOneTimeCodeHasher.Prefix + code);
+        user.LoginCode.Hash.Should()
+            .Be(FakeOneTimeCodeHasher.HashOf(SecondFactorPurpose.Login, code));
         user.LoginCode.LastSentAt.Should().Be(clock.UtcNow);
     }
 
@@ -205,6 +206,7 @@ public sealed class ResendTwoFactorCodeCommandHandlerTests
         var result = await ResendAsync(user.Id.Value);
 
         result.ShouldFail(ErrorKind.Conflict, ApplicationErrorCode.TwoFactorResendCooldownActive);
-        user.LoginCode.Hash.Should().Be(FakeOneTimeCodeHasher.Prefix + "111111");
+        user.LoginCode.Hash.Should()
+            .Be(FakeOneTimeCodeHasher.HashOf(SecondFactorPurpose.Login, "111111"));
     }
 }

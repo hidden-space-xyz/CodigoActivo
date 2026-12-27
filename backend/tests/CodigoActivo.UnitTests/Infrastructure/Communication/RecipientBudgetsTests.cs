@@ -11,7 +11,7 @@ public sealed class RecipientBudgetsTests
     [Fact]
     public void RefundSpentMessageLetsTheAddressSendItAgain()
     {
-        var budgets = new RecipientBudgets(new EmailGuardOptions { RecipientBurst = 1 }, Now);
+        var budgets = new RecipientBudgets(new EmailGuardOptions(), new MailBudget(1, 10, 50), Now);
         budgets.TrySpend("ana@example.test", Now).Allowed.Should().BeTrue();
         budgets.TrySpend("ana@example.test", Now).Allowed.Should().BeFalse();
 
@@ -23,7 +23,7 @@ public sealed class RecipientBudgetsTests
     [Fact]
     public void RefundUntrackedAddressStartsNoBudget()
     {
-        var budgets = new RecipientBudgets(new EmailGuardOptions(), Now);
+        var budgets = new RecipientBudgets(new EmailGuardOptions(), new MailBudget(1, 10, 50), Now);
 
         budgets.Refund("ana@example.test", Now);
 

@@ -217,8 +217,7 @@ public sealed class EmailOutboxDeliverer(
             await DropAsync(message, ex.Failure, ex);
             return Outcome.Continue;
         }
-        catch (EmailDeliveryException ex)
-            when (ex.Failure is EmailDeliveryFailure.RecipientDeferred)
+        catch (EmailDeliveryException ex) when (ex.Failure is EmailDeliveryFailure.Deferred)
         {
             if (paced)
             {

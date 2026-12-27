@@ -11,6 +11,11 @@ namespace CodigoActivo.Application.Logs;
 public interface ILogEntryReader
 {
     /// <summary>
+    /// Most entries <see cref="ListAccountAuditAsync"/> returns.
+    /// </summary>
+    public const int MaxAccountEntries = 10_000;
+
+    /// <summary>
     /// Lists the diagnostic log entries that match the criteria, without their exceptions.
     /// </summary>
     /// <param name="criteria">Filters, sort and page.</param>
@@ -50,8 +55,8 @@ public interface ILogEntryReader
     );
 
     /// <summary>
-    /// Lists, oldest first, every entry the audit log still holds that the account ran signed in or
-    /// that names the account or one of the given people as its main or related entity, such as a
+    /// Lists, oldest first, the latest <see cref="MaxAccountEntries"/> entries the audit log still
+    /// holds that the account ran signed in or that names the account or one of the given people as its main or related entity, such as a
     /// login, which runs before there is a session, or an administrator's change.
     /// </summary>
     /// <param name="userId">Identifier of the account.</param>

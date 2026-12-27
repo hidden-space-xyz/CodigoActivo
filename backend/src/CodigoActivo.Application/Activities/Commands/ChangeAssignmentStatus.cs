@@ -8,10 +8,12 @@ namespace CodigoActivo.Application.Activities.Commands;
 /// </summary>
 /// <param name="ActivityId">Identifier of the activity.</param>
 /// <param name="UserId">Identifier of the person.</param>
+/// <param name="ReviewedRole">Role of the signup the decision is about.</param>
 /// <param name="Status">New status.</param>
 public sealed record ChangeAssignmentStatusCommand(
     ActivityId ActivityId,
     UserId UserId,
+    ActivityRole ReviewedRole,
     AssignmentStatus Status
 ) : ICommand<Result>, IRoutineCommand;
 
@@ -30,9 +32,10 @@ public sealed class ChangeAssignmentStatusCommandHandler(IActivityRepository act
     /// <param name="command">Command containing the operation input.</param>
     /// <param name="ct">Cancellation token used to stop the asynchronous operation.</param>
     /// <returns>
-    /// A task whose result reports success, or
+    /// A task whose result reports success,
     /// <see cref="DomainErrorCode.ActivityAssignmentNotFound"/> when the activity or the signup is
-    /// missing.
+    /// missing, or <see cref="DomainErrorCode.ActivityAssignmentRoleChanged"/> when the signup no
+    /// longer has the reviewed role.
     /// </returns>
     public async Task<Result> HandleAsync(
         ChangeAssignmentStatusCommand command,
@@ -47,6 +50,10 @@ public sealed class ChangeAssignmentStatusCommandHandler(IActivityRepository act
             return Error.NotFound(DomainErrorCode.ActivityAssignmentNotFound);
         }
 
-        return activity.ChangeAssignmentStatus(command.UserId, command.Status);
+        return activity.ChangeAssignmentStatus(
+            command.UserId,
+            command.ReviewedRole,
+            command.Status
+        );
     }
 }

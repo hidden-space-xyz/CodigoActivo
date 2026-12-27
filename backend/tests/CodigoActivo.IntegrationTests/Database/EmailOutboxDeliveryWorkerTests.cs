@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using CodigoActivo.Application.Abstractions.Email;
+using CodigoActivo.Application.Abstractions.Security;
 using CodigoActivo.Infrastructure.Communication;
 using CodigoActivo.IntegrationTests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -63,6 +64,7 @@ public sealed class EmailOutboxDeliveryWorkerTests(CodigoActivoWebAppFactory fac
             guard,
             smtp,
             Factory.Clock,
+            Factory.Services.GetRequiredService<IRequestOrigin>(),
             NullLogger<ThrottledEmailSender>.Instance
         );
 

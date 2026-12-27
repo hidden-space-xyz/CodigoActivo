@@ -130,9 +130,9 @@ test.describe('data protection', () => {
     pageAs,
     initialAdmin,
     privacyOfficer,
-    accounts,
+    admin: successor,
+    mailbox,
   }) => {
-    const successor = await accounts.actor({ label: 'successor', type: 'member', admin: true })
     const page = await pageAs(initialAdmin)
     const users = new UsersAdminPage(page)
     await users.open()
@@ -145,13 +145,14 @@ test.describe('data protection', () => {
     const dialog = page.getByTestId('privacy-officer-dialog')
     const password = dialog.getByTestId('admin-password-input')
     await password.fill(`${PASSWORD}-wrong`)
-    await dialog.getByTestId('form-dialog-save').click()
+    await dialog.getByTestId('admin-password-send-code').click()
     await expect(dialog.getByTestId('admin-password-error')).toHaveText(
       t('errors.UserCurrentPasswordIncorrect'),
     )
 
     try {
       await password.fill(PASSWORD)
+      await users.typePermissionCode(dialog, mailbox)
       await dialog.getByTestId('form-dialog-save').click()
 
       await expect(
@@ -165,7 +166,7 @@ test.describe('data protection', () => {
       await formerArchive.open()
       await expect(formerArchive.openConsultation).toBeHidden()
     } finally {
-      await designatePrivacyOfficer(initialAdmin.api, privacyOfficer.account.id)
+      await designatePrivacyOfficer(initialAdmin.api, mailbox, privacyOfficer.account.id)
     }
   })
 })

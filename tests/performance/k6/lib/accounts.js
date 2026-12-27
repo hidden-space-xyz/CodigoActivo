@@ -1,7 +1,14 @@
 import { fail, sleep } from 'k6'
 import { ADMIN_EMAIL, DEMO_EMAIL_DOMAIN, PASSWORD } from './config.js'
 import { body, clientIp, parallel, Session } from './http.js'
-import { collectMail, LOGIN_CODE, RESET_LINK, VERIFICATION_LINK, waitForMail } from './mail.js'
+import {
+  collectMail,
+  LOGIN_CODE,
+  newestMail,
+  RESET_LINK,
+  VERIFICATION_LINK,
+  waitForMail,
+} from './mail.js'
 import { registration } from './data.js'
 
 const ADMIN_PACE_SECONDS = 0.25
@@ -63,6 +70,19 @@ export function bootstrapAdmin() {
   return admin
 }
 
+function permissionCode(admin) {
+  const laterThan = newestMail(ADMIN_EMAIL)
+  const since = Date.now()
+  admin.session.post('/api/me/confirmation-code', {
+    json: { currentPassword: PASSWORD, purpose: 'PermissionGrant' },
+    expect: [204],
+  })
+  const [[code]] = collectMail([
+    { address: ADMIN_EMAIL, pattern: LOGIN_CODE, since, laterThan },
+  ])
+  return code
+}
+
 /** Registers, verifies and signs in one account per spec, with the type and staff role it asks. */
 export function register(specs, admin) {
   const since = Date.now()
@@ -90,9 +110,10 @@ export function register(specs, admin) {
     })
     sleep(ADMIN_PACE_SECONDS)
     if (grantAdmin) {
+      const code = permissionCode(admin)
       admin.session.patch('/api/users/{userId}/staff-role', {
         route: { userId: id },
-        json: { staffRole: 'Administrator', currentPassword: PASSWORD },
+        json: { staffRole: 'Administrator', currentPassword: PASSWORD, code },
         expect: [204],
       })
     }

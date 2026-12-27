@@ -73,7 +73,7 @@ public sealed class SmtpEmailSender(SmtpOptions options, SmtpServerLimits server
     {
         var mime = new MimeMessage();
         mime.From.Add(new MailboxAddress(options.FromName, options.FromAddress));
-        mime.To.Add(new MailboxAddress(message.ToName, message.ToAddress));
+        mime.To.Add(ParseRecipient(message));
         mime.Subject = message.Subject;
         AddOneClickUnsubscribe(mime, message.OneClickUnsubscribeUrl);
 
@@ -104,6 +104,27 @@ public sealed class SmtpEmailSender(SmtpOptions options, SmtpServerLimits server
 
         mime.Body = builder.ToMessageBody();
         return mime;
+    }
+
+    private static MailboxAddress ParseRecipient(EmailMessage message)
+    {
+        try
+        {
+            return new MailboxAddress(message.ToName, message.ToAddress);
+        }
+        catch (ParseException)
+        {
+            throw UnusableRecipient();
+        }
+    }
+
+    private static EmailDeliveryException UnusableRecipient()
+    {
+        return new EmailDeliveryException(
+            EmailDeliveryFailure.RecipientRejected,
+            "The address of the recipient cannot be used in a message.",
+            null
+        );
     }
 
     private static void AddOneClickUnsubscribe(MimeMessage mime, string? url)
@@ -140,11 +161,10 @@ public sealed class SmtpEmailSender(SmtpOptions options, SmtpServerLimits server
 
     /// <summary>
     /// Tells whose fault a command the server rejected was, from the command and its status: a
-    /// recipient whose address or mailbox is refused for good (enhanced status 5.1 or 5.2) or that
-    /// is refused for now is the recipient's, a message too large is the message's, a refused
-    /// sender or a closed service (421) is the server's, and anything else, such as a recipient
-    /// refused by the relay's policy or quota or a message deferred or refused after its content,
-    /// may pass.
+    /// recipient whose address or mailbox is refused for good (enhanced status 5.1 or 5.2) is the
+    /// recipient's, a message too large is the message's, a refused sender or a closed service (421)
+    /// is the server's, any other refusal of a recipient or of a message after its content only
+    /// defers that message, and anything else may pass.
     /// </summary>
     /// <param name="exception">Rejection reported by MailKit.</param>
     /// <returns>
@@ -159,10 +179,10 @@ public sealed class SmtpEmailSender(SmtpOptions options, SmtpServerLimits server
             (SmtpErrorCode.SenderNotAccepted, _) => EmailDeliveryFailure.ServerUnavailable,
             (SmtpErrorCode.RecipientNotAccepted, >= 500)
                 when RefusesTheAddress(exception.Message) => EmailDeliveryFailure.RecipientRejected,
-            (SmtpErrorCode.RecipientNotAccepted, >= 500) => EmailDeliveryFailure.Transient,
-            (SmtpErrorCode.RecipientNotAccepted, _) => EmailDeliveryFailure.RecipientDeferred,
             (SmtpErrorCode.MessageNotAccepted, MessageTooLarge) =>
                 EmailDeliveryFailure.MessageRejected,
+            (SmtpErrorCode.RecipientNotAccepted or SmtpErrorCode.MessageNotAccepted, _) =>
+                EmailDeliveryFailure.Deferred,
             _ => EmailDeliveryFailure.Transient,
         };
 
@@ -228,6 +248,10 @@ public sealed class SmtpEmailSender(SmtpOptions options, SmtpServerLimits server
             catch (SmtpCommandException ex)
             {
                 throw Classify(ex);
+            }
+            catch (SmtpUtf8AddressException)
+            {
+                throw UnusableRecipient();
             }
             catch (OperationCanceledException ex) when (ct.IsCancellationRequested)
             {

@@ -73,6 +73,10 @@ const activityOptions = computed(() =>
 const typeOptions = computed(() => toSelectOptions(userTypes.data.value))
 const roleOptions = computed(() => toSelectOptions(roles.data.value))
 const statusOptions = computed(() => toSelectOptions(statuses.data.value))
+const statusActivityTitle = computed(() => {
+  const { activityTitle = '', roleName = '' } = statusDialog.target?.assignment ?? {}
+  return roleName ? `${activityTitle} (${roleName})` : activityTitle
+})
 
 const {
   visible: emailDialogVisible,
@@ -405,7 +409,7 @@ function hasConflicts(attendee: EventAttendee): boolean {
       v-model:selected="statusDialog.selectedId"
       :title="$t('pages.admin.eventDetail.attendees.changeStatus')"
       :attendee-name="statusDialog.target ? fullName(statusDialog.target.attendee) : ''"
-      :activity-title="statusDialog.target?.assignment.activityTitle ?? ''"
+      :activity-title="statusActivityTitle"
       :label="$t('common.status')"
       input-id="attendee-status"
       :placeholder="$t('pages.admin.eventDetail.attendees.selectStatus')"

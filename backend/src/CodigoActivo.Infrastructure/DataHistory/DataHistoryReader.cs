@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text.Json;
 using CodigoActivo.Application.BlockedData;
@@ -34,19 +35,22 @@ public sealed class DataHistoryReader(
         ];
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<DataHistoryItem>> ReadEntityAsync(
+    public async IAsyncEnumerable<DataHistoryItem> ReadEntityAsync(
         string entity,
         DateTimeOffset upTo,
-        CancellationToken ct = default
+        [EnumeratorCancellation] CancellationToken ct = default
     )
     {
-        var entries = await context
+        var entries = context
             .DataHistory.AsNoTracking()
             .Where(entry => entry.Entity == entity && entry.OccurredAt <= upTo)
             .OrderBy(entry => entry.OccurredAt)
             .ThenBy(entry => entry.Id)
-            .ToListAsync(ct);
-        return [.. entries.Select(Read)];
+            .AsAsyncEnumerable();
+        await foreach (var entry in entries.WithCancellation(ct))
+        {
+            yield return Read(entry);
+        }
     }
 
     /// <inheritdoc />

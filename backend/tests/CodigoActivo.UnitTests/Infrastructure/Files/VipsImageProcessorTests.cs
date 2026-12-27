@@ -1,3 +1,6 @@
+using System.Buffers.Binary;
+using System.IO.Compression;
+using System.Text;
 using AwesomeAssertions;
 using CodigoActivo.Application.Common.Errors;
 using CodigoActivo.Application.Files;
@@ -65,6 +68,73 @@ public sealed class VipsImageProcessorTests : IDisposable
     {
         await using var content = new MemoryStream(upload, writable: false);
         return await sut.ProcessAsync(content, TestContext.Current.CancellationToken);
+    }
+
+    private static byte[] PngWithCompressedTexts(int count)
+    {
+        using var solid = Solid(20, 20, 1, 2, 3);
+        var png = solid.PngsaveBuffer(keep: Enums.ForeignKeep.None);
+        const int HeaderEnd = 33;
+        using var content = new MemoryStream();
+        content.Write(png.AsSpan(0, HeaderEnd));
+        for (var index = 0; index < count; index++)
+        {
+            content.Write(CompressedText($"k{index}"));
+        }
+
+        content.Write(png.AsSpan(HeaderEnd));
+        return content.ToArray();
+    }
+
+    private static byte[] CompressedText(string keyword)
+    {
+        using var data = new MemoryStream();
+        data.Write(Encoding.Latin1.GetBytes($"zTXt{keyword}\0\0"));
+        using (var deflate = new ZLibStream(data, CompressionLevel.Optimal, leaveOpen: true))
+        {
+            deflate.Write(new byte[1000]);
+        }
+
+        var chunk = new byte[data.Length + 8];
+        BinaryPrimitives.WriteInt32BigEndian(chunk, (int)data.Length - 4);
+        data.ToArray().CopyTo(chunk, 4);
+        BinaryPrimitives.WriteUInt32BigEndian(
+            chunk.AsSpan(chunk.Length - 4),
+            Crc32(data.ToArray())
+        );
+        return chunk;
+    }
+
+    private static uint Crc32(ReadOnlySpan<byte> data)
+    {
+        var crc = uint.MaxValue;
+        foreach (var value in data)
+        {
+            crc ^= value;
+            for (var bit = 0; bit < 8; bit++)
+            {
+                crc = (crc & 1) is 1 ? (crc >> 1) ^ 0xEDB88320 : crc >> 1;
+            }
+        }
+
+        return ~crc;
+    }
+
+    [Theory]
+    [InlineData(8, true)]
+    [InlineData(9, false)]
+    public async Task ProcessAsyncPngWithMoreCompressedTextThanAnEditorWritesIsRefused(
+        int texts,
+        bool accepted
+    )
+    {
+        var result = await ProcessResultAsync(PngWithCompressedTexts(texts));
+
+        result.IsSuccess.Should().Be(accepted);
+        if (!accepted)
+        {
+            result.ShouldFail(ErrorKind.Validation, ApplicationErrorCode.FileUploadInvalidImage);
+        }
     }
 
     [Fact]

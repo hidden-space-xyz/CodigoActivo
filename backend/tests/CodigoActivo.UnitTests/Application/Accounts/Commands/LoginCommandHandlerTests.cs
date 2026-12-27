@@ -210,13 +210,13 @@ public sealed class LoginCommandHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsyncPendingVerificationReturnsForbidden()
+    public async Task HandleAsyncPendingVerificationAnswersLikeAWrongPassword()
     {
         Returns(NewUser(statusId: KnownIds.UserStatusTypes.Pending));
 
         var result = await LoginAsync();
 
-        result.ShouldFail(ErrorKind.Forbidden, ApplicationErrorCode.UserAccountPendingVerification);
+        result.ShouldFail(ErrorKind.Unauthorized, ApplicationErrorCode.InvalidCredentials);
         emailSender.Sent.Should().BeEmpty();
         await AssertNotSavedAsync();
     }
@@ -237,7 +237,8 @@ public sealed class LoginCommandHandlerTests
         email.Recipient.Should().Be(new EmailRecipient("ana@test.com", "Ana"));
         email.Lifetime.Should().Be(twoFactor.ChallengeLifetime);
         emailSender.Sent.Should().ContainSingle();
-        user.LoginCode.Hash.Should().Be(FakeOneTimeCodeHasher.Prefix + email.Code);
+        user.LoginCode.Hash.Should()
+            .Be(FakeOneTimeCodeHasher.HashOf(SecondFactorPurpose.Login, email.Code!));
         user.LoginCode.ExpiresAt.Should().Be(clock.UtcNow + twoFactor.ChallengeLifetime);
         user.LoginCode.LastSentAt.Should().Be(clock.UtcNow);
         user.LastLoginAt.Should().BeNull("the login only completes after the second factor");
@@ -257,7 +258,8 @@ public sealed class LoginCommandHandlerTests
 
         result.IsSuccess.Should().BeTrue();
         emailSender.Sent.Should().BeEmpty();
-        user.LoginCode.Hash.Should().Be(FakeOneTimeCodeHasher.Prefix + "654321");
+        user.LoginCode.Hash.Should()
+            .Be(FakeOneTimeCodeHasher.HashOf(SecondFactorPurpose.Login, "654321"));
     }
 
     [Fact]
@@ -271,7 +273,8 @@ public sealed class LoginCommandHandlerTests
 
         result.IsSuccess.Should().BeTrue();
         emailSender.Sent.Should().ContainSingle();
-        user.LoginCode.Hash.Should().NotBe(FakeOneTimeCodeHasher.Prefix + "654321");
+        user.LoginCode.Hash.Should()
+            .NotBe(FakeOneTimeCodeHasher.HashOf(SecondFactorPurpose.Login, "654321"));
     }
 
     [Fact]

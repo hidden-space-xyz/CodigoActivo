@@ -11,6 +11,12 @@ public class InventoryEntry : Entity<InventoryEntryId>
     /// </summary>
     public const int MaxQuantity = 1_000_000;
 
+    /// <summary>
+    /// Most characters the values of an entry hold together, which bounds what loading a full
+    /// category costs.
+    /// </summary>
+    public const int MaxTextLength = 8000;
+
     private InventoryEntry() { }
 
     internal InventoryEntry(InventoryCategoryId categoryId, int? quantity, InventoryValues values)

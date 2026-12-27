@@ -3,6 +3,7 @@ using CodigoActivo.API.Users.Contracts;
 using CodigoActivo.Application.Abstractions.Email;
 using CodigoActivo.Application.Abstractions.Persistence;
 using CodigoActivo.Application.Accounts.Notifications;
+using CodigoActivo.Application.Accounts.SecondFactor;
 using CodigoActivo.Application.Common.Errors;
 using CodigoActivo.Application.Users.Commands;
 using CodigoActivo.Application.Users.Contracts;
@@ -40,6 +41,7 @@ public sealed class SetStaffRoleCommandHandlerTests
             typeId: KnownIds.UserTypes.Member
         );
         Persisted.Overwrite(initialAdmin, new { PasswordHash = hasher.Hash(ActingPassword) });
+        PermissionGrants.ReceivesCode(initialAdmin, clock);
         currentUser.Id = initialAdmin.Id;
         events = new CommittedEvents(
             new AccountSecurityNotifications(
@@ -55,7 +57,7 @@ public sealed class SetStaffRoleCommandHandlerTests
         sut = new SetStaffRoleCommandHandler(
             users,
             currentUser,
-            PasswordGuards.Create(hasher, uow, clock, users: users, currentUser: currentUser),
+            PermissionGrants.Guard(users, currentUser, hasher, uow, clock),
             clock
         );
     }
@@ -63,11 +65,14 @@ public sealed class SetStaffRoleCommandHandlerTests
     private Task<Result> HandleAsync(
         Guid userId,
         StaffRoleContract staffRole,
-        string? currentPassword = null
+        string? currentPassword = null,
+        string? code = PermissionGrants.Code
     )
     {
         return sut.HandleAsync(
-            new SetStaffRoleRequest(staffRole, currentPassword).ToCommand(UserId.From(userId)),
+            new SetStaffRoleRequest(staffRole, currentPassword, code).ToCommand(
+                UserId.From(userId)
+            ),
             TestContext.Current.CancellationToken
         );
     }
@@ -109,6 +114,43 @@ public sealed class SetStaffRoleCommandHandlerTests
         await AssertNotSavedAsync();
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("000000")]
+    public async Task HandleAsyncMissingOrWrongCodeGivesNoRole(string? code)
+    {
+        var user = NewUser();
+        users.FindReturns(initialAdmin, user);
+
+        var result = await HandleAsync(
+            user.Id.Value,
+            StaffRoleContract.Administrator,
+            ActingPassword,
+            code
+        );
+
+        result.ShouldFail(ErrorKind.Validation, ApplicationErrorCode.TwoFactorCodeInvalid);
+        initialAdmin.TwoFactorLockout.FailedAttempts.Should().Be(1);
+        user.StaffRole.Should().Be(StaffRole.None);
+    }
+
+    [Fact]
+    public async Task HandleAsyncCodeEmailedForALoginGivesNoRole()
+    {
+        PermissionGrants.ReceivesCode(initialAdmin, clock, SecondFactorPurpose.Login);
+        var user = NewUser();
+        users.FindReturns(initialAdmin, user);
+
+        var result = await HandleAsync(
+            user.Id.Value,
+            StaffRoleContract.Administrator,
+            ActingPassword
+        );
+
+        result.ShouldFail(ErrorKind.Validation, ApplicationErrorCode.TwoFactorCodeInvalid);
+        user.StaffRole.Should().Be(StaffRole.None);
+    }
+
     [Fact]
     public async Task HandleAsyncUserMissingReturnsNotFound()
     {
@@ -117,7 +159,6 @@ public sealed class SetStaffRoleCommandHandlerTests
         var result = await HandleAsync(Guid.NewGuid(), StaffRoleContract.Editor, ActingPassword);
 
         result.ShouldFail(ErrorKind.NotFound, ApplicationErrorCode.UserNotFound);
-        await AssertNotSavedAsync();
     }
 
     [Theory]
@@ -163,6 +204,7 @@ public sealed class SetStaffRoleCommandHandlerTests
         var user = NewUser(typeId: KnownIds.UserTypes.Member);
         users.FindReturns(initialAdmin, user);
         clock.UtcNow = new DateTimeOffset(2026, 11, 1, 0, 0, 0, TimeSpan.Zero);
+        PermissionGrants.ReceivesCode(initialAdmin, clock);
 
         var result = await HandleAsync(user.Id.Value, requested, ActingPassword);
 
@@ -228,7 +270,7 @@ public sealed class SetStaffRoleCommandHandlerTests
         var result = await HandleAsync(user.Id.Value, StaffRoleContract.Editor, ActingPassword);
 
         result.IsSuccess.Should().BeTrue();
-        await AssertNotSavedAsync();
+        user.UpdatedAt.Should().BeNull();
         await events.PublishAsync(user);
         emailSender.Sent.Should().BeEmpty("an unchanged role is not a security event to report");
     }

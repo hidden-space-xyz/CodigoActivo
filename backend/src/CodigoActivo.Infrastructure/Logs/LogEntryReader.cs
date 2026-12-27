@@ -232,8 +232,9 @@ public sealed class LogEntryReader(CodigoActivoReadDbContext context, IQueryExec
 
         var entries = await executor.ToListAsync(
             source
-                .OrderBy(entry => entry.OccurredAt)
-                .ThenBy(entry => entry.Id)
+                .OrderByDescending(entry => entry.OccurredAt)
+                .ThenByDescending(entry => entry.Id)
+                .Take(ILogEntryReader.MaxAccountEntries)
                 .Select(entry => new
                 {
                     entry.OccurredAt,
@@ -247,19 +248,23 @@ public sealed class LogEntryReader(CodigoActivoReadDbContext context, IQueryExec
         );
         return
         [
-            .. entries.Select(entry =>
-            {
-                var ranBySelf = entry.ActorType == AuditActorType.User && entry.ActorId == userId;
-                var ranByAnother = entry.ActorType == AuditActorType.User && !ranBySelf;
-                return new AccountAuditEntryResponse(
-                    entry.OccurredAt,
-                    entry.Action,
-                    entry.Outcome,
-                    entry.ActorType,
-                    ranBySelf,
-                    ranByAnother ? null : entry.ClientIp?.ToString()
-                );
-            }),
+            .. entries
+                .AsEnumerable()
+                .Reverse()
+                .Select(entry =>
+                {
+                    var ranBySelf =
+                        entry.ActorType == AuditActorType.User && entry.ActorId == userId;
+                    var ranByAnother = entry.ActorType == AuditActorType.User && !ranBySelf;
+                    return new AccountAuditEntryResponse(
+                        entry.OccurredAt,
+                        entry.Action,
+                        entry.Outcome,
+                        entry.ActorType,
+                        ranBySelf,
+                        ranByAnother ? null : entry.ClientIp?.ToString()
+                    );
+                }),
         ];
     }
 

@@ -101,7 +101,13 @@ public sealed class BeginAuthenticatorSetupCommandHandler(
         }
 
         var now = clock.UtcNow;
-        var verified = await secondFactor.VerifyLockedAsync(user, code, now, ct);
+        var verified = await secondFactor.VerifyLockedAsync(
+            user,
+            code,
+            SecondFactorPurpose.AuthenticatorSetup,
+            now,
+            ct
+        );
         if (verified.IsFailure)
         {
             return verified.Error!;

@@ -38,11 +38,13 @@ describe('userMutations', () => {
           id: 'u1',
           staffRole: 'None',
           currentPassword: null,
+          code: null,
         }),
       (client: ReturnType<typeof createTestQueryClient>) =>
         new MutationObserver(client, userMutations.designatePrivacyOfficer()).mutate({
           id: 'u1',
           currentPassword: 'Str0ngPass!23',
+          code: '482913',
         }),
       (client: ReturnType<typeof createTestQueryClient>) =>
         new MutationObserver(client, userMutations.resetTwoFactor()).mutate({

@@ -86,13 +86,17 @@ public sealed class SearchBlockedDataCommandHandler(
             return consultation.Error!;
         }
 
-        var past = PastAccounts.From(await history.ReadEntityAsync(nameof(User), now, ct));
         var criteria = AccountCriteria.Parse(command.Query);
+        var past = await PastAccounts.FromAsync(
+            history.ReadEntityAsync(nameof(User), now, ct),
+            criteria,
+            ct
+        );
         var liveFound = await executor.ToListAsync(
             criteria.Filter(readStore.Users).Select(u => u.Id),
             ct
         );
-        var found = liveFound.Concat(past.Matching(criteria)).ToHashSet();
+        var found = liveFound.Concat(past.Matching()).ToHashSet();
         var guardians = found.ToList();
         var liveDependents = await executor.ToListAsync(
             readStore

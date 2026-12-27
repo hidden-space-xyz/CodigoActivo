@@ -239,6 +239,21 @@ public sealed class SmtpEmailSenderTests
         server.Messages.Should().BeEmpty();
     }
 
+    [Theory]
+    [InlineData(".ana@example.test")]
+    [InlineData("ana@b..test")]
+    [InlineData("n\u0303a@example.test")]
+    public async Task SendAsyncAddressTheTransportCannotUseIsTheRecipientsFault(string address)
+    {
+        await using var server = new FakeSmtpServer { AdvertisesUtf8 = true };
+
+        var act = () => SendOneAsync(Options(server), Message(address), Timeout());
+
+        var thrown = (await act.Should().ThrowAsync<EmailDeliveryException>()).Which;
+        thrown.Failure.Should().Be(EmailDeliveryFailure.RecipientRejected);
+        thrown.ToString().Should().NotContain(address);
+    }
+
     [Fact]
     public async Task SendAsyncRejectedRecipientIsTheRecipientsFaultWithoutTheAddress()
     {
@@ -254,9 +269,9 @@ public sealed class SmtpEmailSenderTests
     [Theory]
     [InlineData("550 5.1.1 User unknown", EmailDeliveryFailure.RecipientRejected)]
     [InlineData("550 5.2.1 Mailbox disabled", EmailDeliveryFailure.RecipientRejected)]
-    [InlineData("554 5.7.1 Relay access denied", EmailDeliveryFailure.Transient)]
-    [InlineData("550 5.4.5 Daily sending quota exceeded", EmailDeliveryFailure.Transient)]
-    [InlineData("550 Requested action not taken", EmailDeliveryFailure.Transient)]
+    [InlineData("554 5.7.1 Relay access denied", EmailDeliveryFailure.Deferred)]
+    [InlineData("550 5.4.5 Daily sending quota exceeded", EmailDeliveryFailure.Deferred)]
+    [InlineData("550 Requested action not taken", EmailDeliveryFailure.Deferred)]
     public async Task SendAsyncRecipientRefusedForGoodIsTheRecipientsFaultOnlyForABadAddress(
         string reply,
         EmailDeliveryFailure expected
@@ -276,8 +291,8 @@ public sealed class SmtpEmailSenderTests
     }
 
     [Theory]
-    [InlineData(null, "451 4.7.1 Try again later", EmailDeliveryFailure.Transient)]
-    [InlineData(null, "554 5.7.1 Content rejected", EmailDeliveryFailure.Transient)]
+    [InlineData(null, "451 4.7.1 Try again later", EmailDeliveryFailure.Deferred)]
+    [InlineData(null, "554 5.7.1 Content rejected", EmailDeliveryFailure.Deferred)]
     [InlineData(null, "552 5.3.4 Message too big", EmailDeliveryFailure.MessageRejected)]
     [InlineData("451 4.3.0 Busy", null, EmailDeliveryFailure.Transient)]
     public async Task SendAsyncMessageDeferredOrRefusedMayPassUnlessTooLarge(
@@ -368,7 +383,7 @@ public sealed class SmtpEmailSenderTests
         var act = () => SendOneAsync(Options(server), Message("later@example.test"), Timeout());
 
         var thrown = (await act.Should().ThrowAsync<EmailDeliveryException>()).Which;
-        thrown.Failure.Should().Be(EmailDeliveryFailure.RecipientDeferred);
+        thrown.Failure.Should().Be(EmailDeliveryFailure.Deferred);
         thrown.ToString().Should().NotContain("later@example.test");
     }
 

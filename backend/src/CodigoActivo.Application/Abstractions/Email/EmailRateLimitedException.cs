@@ -16,6 +16,11 @@ public enum EmailLimitScope
     Recipient,
 
     /// <summary>
+    /// The daily quota of the client whose request sends the code.
+    /// </summary>
+    Client,
+
+    /// <summary>
     /// The budget shared by the mail anyone can ask for.
     /// </summary>
     Global,

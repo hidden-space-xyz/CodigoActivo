@@ -1,6 +1,7 @@
 using CodigoActivo.API.Attributes;
 using CodigoActivo.API.Controllers.Abstractions;
 using CodigoActivo.API.Events.Contracts;
+using CodigoActivo.API.Security;
 using CodigoActivo.Application.Abstractions.Messaging;
 using CodigoActivo.Application.Abstractions.Querying;
 using CodigoActivo.Application.Activities.Contracts;
@@ -176,6 +177,7 @@ public class EventsController : ApiControllerBase
     /// <param name="ct">Cancellation token used to stop the asynchronous operation.</param>
     /// <returns>A 204 response, or an error response.</returns>
     [HttpPost("{eventId:guid}/terms/decisions/{userId:guid}/{termsDocumentId:guid}/withdraw")]
+    [LastingWrite]
     [AllowOnlySelf]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<ActionResult> WithdrawTermsConsentAsync(

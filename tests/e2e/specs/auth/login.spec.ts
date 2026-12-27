@@ -103,7 +103,7 @@ test.describe('login', () => {
 
     await login.submitPassword({ email: person.email, password: PASSWORD })
 
-    await expect(login.error).toHaveText(t('errors.UserAccountPendingVerification'))
+    await expect(login.error).toHaveText(t('pages.login.error'))
   })
 
   test('five wrong passwords lock the account and a password reset unlocks it', async ({

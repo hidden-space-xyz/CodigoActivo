@@ -47,7 +47,7 @@ public sealed partial class FakeEmailSender : IEmailTransport
             if (failingRecipients.Contains(message.ToAddress))
             {
                 throw new EmailDeliveryException(
-                    EmailDeliveryFailure.RecipientDeferred,
+                    EmailDeliveryFailure.Deferred,
                     "The fake SMTP server deferred a configured recipient.",
                     null
                 );

@@ -1,6 +1,14 @@
 namespace CodigoActivo.Infrastructure.Communication;
 
 /// <summary>
+/// Represents the limits of one budget.
+/// </summary>
+/// <param name="Burst">Messages allowed at once, the capacity of the hourly bucket.</param>
+/// <param name="PerHour">Messages the hourly bucket gets back per hour.</param>
+/// <param name="PerDay">Capacity of the daily bucket, which it gets back over 24 hours.</param>
+public readonly record struct MailBudget(int Burst, int PerHour, int PerDay);
+
+/// <summary>
 /// Represents the outcome of <see cref="RecipientBudgets.TrySpend"/>.
 /// </summary>
 /// <param name="Allowed">Whether the message may go to the address now.</param>
@@ -14,15 +22,20 @@ namespace CodigoActivo.Infrastructure.Communication;
 public readonly record struct RecipientSpend(bool Allowed, TimeSpan RetryAfter, bool Saturated);
 
 /// <summary>
-/// Keeps an hourly and a daily token bucket per address key, with the limits of
-/// <see cref="EmailGuardOptions"/>, behind a lock of its own. Budgets that are full again are
+/// Keeps an hourly and a daily token bucket per key, a mailbox or the address of a client, behind a
+/// lock of its own. Budgets that are full again are
 /// dropped every <see cref="EmailGuardOptions.SweepInterval"/>, and at most
 /// <see cref="EmailGuardOptions.MaxTrackedRecipients"/> are held: a new address past that is let
 /// through untracked and reported.
 /// </summary>
-/// <param name="options">Per-recipient limits and the bounds of the tracking.</param>
+/// <param name="options">Bounds of the tracking.</param>
+/// <param name="limits">Limits of the budget of each key.</param>
 /// <param name="startedAt">Time the budgets start from.</param>
-public sealed class RecipientBudgets(EmailGuardOptions options, DateTimeOffset startedAt)
+public sealed class RecipientBudgets(
+    EmailGuardOptions options,
+    MailBudget limits,
+    DateTimeOffset startedAt
+)
 {
     private const double HoursPerDay = 24;
 
@@ -67,23 +80,19 @@ public sealed class RecipientBudgets(EmailGuardOptions options, DateTimeOffset s
                 }
 
                 state = new RecipientState(
-                    TokenBucket.Full(options.RecipientBurst, now),
-                    TokenBucket.Full(options.RecipientPerDay, now)
+                    TokenBucket.Full(limits.Burst, now),
+                    TokenBucket.Full(limits.PerDay, now)
                 );
                 budgets[key] = state;
             }
 
-            state.Hourly = state.Hourly.Refill(
-                now,
-                options.RecipientBurst,
-                options.RecipientPerHour
-            );
-            state.Daily = state.Daily.Refill(now, options.RecipientPerDay, DailyRefill);
+            state.Hourly = state.Hourly.Refill(now, limits.Burst, limits.PerHour);
+            state.Daily = state.Daily.Refill(now, limits.PerDay, DailyRefill);
 
             if (state.Hourly.Tokens < 1 || state.Daily.Tokens < 1)
             {
                 var wait = Max(
-                    state.Hourly.TimeUntilOne(options.RecipientPerHour),
+                    state.Hourly.TimeUntilOne(limits.PerHour),
                     state.Daily.TimeUntilOne(DailyRefill)
                 );
                 return new RecipientSpend(false, wait, Saturated: false);
@@ -112,15 +121,15 @@ public sealed class RecipientBudgets(EmailGuardOptions options, DateTimeOffset s
             }
 
             state.Hourly = state
-                .Hourly.Refill(now, options.RecipientBurst, options.RecipientPerHour)
-                .GiveBack(options.RecipientBurst);
+                .Hourly.Refill(now, limits.Burst, limits.PerHour)
+                .GiveBack(limits.Burst);
             state.Daily = state
-                .Daily.Refill(now, options.RecipientPerDay, DailyRefill)
-                .GiveBack(options.RecipientPerDay);
+                .Daily.Refill(now, limits.PerDay, DailyRefill)
+                .GiveBack(limits.PerDay);
         }
     }
 
-    private double DailyRefill => options.RecipientPerDay / HoursPerDay;
+    private double DailyRefill => limits.PerDay / HoursPerDay;
 
     private void SweepIfDue(DateTimeOffset now)
     {
@@ -136,10 +145,10 @@ public sealed class RecipientBudgets(EmailGuardOptions options, DateTimeOffset s
         List<string>? stale = null;
         foreach (var (key, state) in budgets)
         {
-            var hourly = state.Hourly.Refill(now, options.RecipientBurst, options.RecipientPerHour);
-            var daily = state.Daily.Refill(now, options.RecipientPerDay, DailyRefill);
+            var hourly = state.Hourly.Refill(now, limits.Burst, limits.PerHour);
+            var daily = state.Daily.Refill(now, limits.PerDay, DailyRefill);
 
-            if (hourly.IsFull(options.RecipientBurst) && daily.IsFull(options.RecipientPerDay))
+            if (hourly.IsFull(limits.Burst) && daily.IsFull(limits.PerDay))
             {
                 (stale ??= []).Add(key);
             }

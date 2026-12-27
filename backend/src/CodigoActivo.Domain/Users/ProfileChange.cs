@@ -50,6 +50,18 @@ public sealed class ProfileChange
     /// </summary>
     public bool ReplacesPhones { get; }
 
+    /// <summary>
+    /// Gets a value indicating whether the account already holds everything the change states.
+    /// </summary>
+    internal bool ChangesNothing =>
+        !ReplacesContact
+        && FirstName == Account.FirstName
+        && LastName == Account.LastName
+        && Gender == Account.Gender
+        && NationalId == Account.NationalId
+        && NewsConsent == Account.NewsConsent
+        && BirthDate == Account.BirthDate;
+
     internal User Account { get; }
 
     internal string FirstName { get; }

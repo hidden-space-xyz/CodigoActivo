@@ -92,15 +92,15 @@ describe('user requests', () => {
       http.post('/api/users/u1/two-factor/reset', record),
     )
 
-    await setUserStaffRoleRequest('u1', 'Editor', 'Str0ngPass!23')
-    await setUserStaffRoleRequest('u1', 'None', null)
-    await designatePrivacyOfficerRequest('u1', 'Str0ngPass!23')
+    await setUserStaffRoleRequest('u1', 'Editor', 'Str0ngPass!23', '482913')
+    await setUserStaffRoleRequest('u1', 'None', null, null)
+    await designatePrivacyOfficerRequest('u1', 'Str0ngPass!23', '482913')
     await resetUserTwoFactorRequest('u1', 'Str0ngPass!23')
 
     expect(bodies).toEqual([
-      { staffRole: 'Editor', currentPassword: 'Str0ngPass!23' },
-      { staffRole: 'None', currentPassword: null },
-      { currentPassword: 'Str0ngPass!23' },
+      { staffRole: 'Editor', currentPassword: 'Str0ngPass!23', code: '482913' },
+      { staffRole: 'None', currentPassword: null, code: null },
+      { currentPassword: 'Str0ngPass!23', code: '482913' },
       { currentPassword: 'Str0ngPass!23' },
     ])
   })

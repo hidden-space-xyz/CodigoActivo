@@ -1,7 +1,7 @@
 namespace CodigoActivo.Infrastructure.Communication;
 
 /// <summary>
-/// Defines the per-recipient budgets and the budget of mail anyone can ask for. The email guard,
+/// Defines the per-recipient and per-client budgets and those of mail anyone can ask for. The email guard,
 /// the <see cref="EmailSendLimiter"/> that <see cref="ThrottledEmailSender"/> applies before
 /// storing a code, spends them; the outbox deliverer paces notices and administrator-written mail
 /// with the same per-recipient budgets. The values are fixed in code, and every API process keeps
@@ -41,6 +41,30 @@ public sealed class EmailGuardOptions
     public int AnonymousPerHour { get; set; } = 1000;
 
     /// <summary>
+    /// Gets or sets how much of the daily limit of the SMTP provider, in percent, registrations may
+    /// spend at once and get back per day. Password resets have as much of their own, so a flood of
+    /// either leaves the other, the notices and the login codes their part of the day.
+    /// </summary>
+    public int AnonymousDailyPercent { get; set; } = 20;
+
+    /// <summary>
+    /// Gets or sets how many codes the requests of one client address may have emailed at once and
+    /// get back per day, whatever their kind and recipient. It is sized for a venue where about 100
+    /// people log in behind one address.
+    /// </summary>
+    public int ClientPerDay { get; set; } = 150;
+
+    /// <summary>
+    /// Gets the budget of each recipient address.
+    /// </summary>
+    public MailBudget Recipient => new(RecipientBurst, RecipientPerHour, RecipientPerDay);
+
+    /// <summary>
+    /// Gets the budget of each client address, which only its daily limit bounds.
+    /// </summary>
+    public MailBudget Client => new(ClientPerDay, ClientPerDay, ClientPerDay);
+
+    /// <summary>
     /// Gets or sets how many address budgets each limiter keeps in memory. Once it holds this many,
     /// a new address is not limited on its own and the guard reports
     /// <see cref="EmailGuardAlert.TrackingSaturated"/>.
@@ -71,5 +95,15 @@ public sealed class EmailGuardOptions
     {
         var half = (int)Math.Min(int.MaxValue, Math.Max(providerPerMinute, 1) * 60L / 2);
         return (Math.Min(AnonymousBurst, half), Math.Min(AnonymousPerHour, half));
+    }
+
+    /// <summary>
+    /// Gets the daily budget of registrations, and that of password resets, for a provider.
+    /// </summary>
+    /// <param name="providerPerDay">Messages the SMTP provider accepts per day.</param>
+    /// <returns>The capacity of each daily budget, at least one message.</returns>
+    public int AnonymousPerDay(int providerPerDay)
+    {
+        return Math.Max(1, (int)(providerPerDay * (long)AnonymousDailyPercent / 100));
     }
 }

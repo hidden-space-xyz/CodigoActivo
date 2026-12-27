@@ -2,6 +2,7 @@ using CodigoActivo.Application.Abstractions.Auditing;
 using CodigoActivo.Application.Abstractions.Messaging;
 using CodigoActivo.Application.Common.Messaging;
 using CodigoActivo.Application.Common.Validation;
+using CodigoActivo.Composition.Configuration;
 using CodigoActivo.Infrastructure.Caching;
 using CodigoActivo.Infrastructure.Messaging;
 using Microsoft.Extensions.DependencyInjection;
@@ -56,11 +57,13 @@ public static class UseCaseRegistration
         services.AddScoped<AuditWriter>();
         services.AddScoped<ICommandScope, CommandScope>();
         services.AddHostedService<ScheduledJobsWorker>();
+        services.AddFixedOptions<UniformDurationOptions>();
 
         services.Decorate(typeof(ICommandHandler<,>), typeof(UnitOfWorkCommandDecorator<,>));
         services.Decorate(typeof(ICommandHandler<,>), typeof(ValidationCommandDecorator<,>));
         services.Decorate(typeof(ICommandHandler<,>), typeof(AuditCommandDecorator<,>));
         services.Decorate(typeof(ICommandHandler<,>), typeof(LoggingCommandDecorator<,>));
+        services.Decorate(typeof(ICommandHandler<,>), typeof(UniformDurationCommandDecorator<,>));
         services.Decorate(typeof(IQueryHandler<,>), typeof(CachingQueryDecorator<,>));
         services.Decorate(typeof(IQueryHandler<,>), typeof(ValidationQueryDecorator<,>));
         services.Decorate(typeof(IQueryHandler<,>), typeof(AuditQueryDecorator<,>));

@@ -9,6 +9,8 @@ namespace CodigoActivo.Application.Common.Querying;
 /// <typeparam name="T">Type of the rows sorted.</typeparam>
 public sealed class SortMap<T>
 {
+    private const int MaxTerms = 2;
+
     private readonly Dictionary<string, LambdaExpression> selectors = new(
         StringComparer.OrdinalIgnoreCase
     );
@@ -58,9 +60,9 @@ public sealed class SortMap<T>
 
     /// <summary>
     /// Orders the rows by the known keys of the client, or by the defaults when it names none, and
-    /// then by the tie-breakers. Unknown keys are ignored, and only the first occurrence of each
-    /// known key is kept, so the client cannot grow the ordering, and with it the expression tree
-    /// EF Core walks recursively, beyond one term per key.
+    /// then by the tie-breakers. Unknown keys are ignored, and only the first <see cref="MaxTerms"/>
+    /// distinct known ones are kept: EF Core compiles a query for each different ordering, so a
+    /// client that could name every key in any order would make every request compile one.
     /// </summary>
     /// <param name="source">Rows to order.</param>
     /// <param name="sort">
@@ -75,6 +77,7 @@ public sealed class SortMap<T>
         var terms = ParseAll(sort)
             .Where(term => selectors.ContainsKey(term.Key))
             .DistinctBy(term => term.Key, StringComparer.OrdinalIgnoreCase)
+            .Take(MaxTerms)
             .ToList();
         if (terms.Count is 0)
         {

@@ -70,7 +70,7 @@ test.describe('event attendees admin', () => {
     const name = fullName(participant.account)
     const sentAfter = new Date()
 
-    await attendees.changeStatus(name, activity.title, 'confirmed')
+    await attendees.changeStatus(name, activity.title, 'participant', 'confirmed')
 
     await expect(
       notification(page, t('pages.admin.eventDetail.attendees.toast.statusUpdated')),
@@ -103,7 +103,7 @@ test.describe('event attendees admin', () => {
     const name = fullName(member.account)
     const sentAfter = new Date()
 
-    await attendees.changeStatus(name, activity.title, 'denied')
+    await attendees.changeStatus(name, activity.title, 'volunteer', 'denied')
 
     await expect(attendees.signup(name, activity.title)).toContainText(STATUS_LABELS.denied)
     const email = await mailbox.waitFor({
@@ -116,7 +116,7 @@ test.describe('event attendees admin', () => {
       { activityId: activity.id, status: { name: STATUS_LABELS.denied } },
     ])
 
-    await attendees.changeStatus(name, activity.title, 'requested')
+    await attendees.changeStatus(name, activity.title, 'volunteer', 'requested')
 
     await expect(attendees.signup(name, activity.title)).toContainText(STATUS_LABELS.requested)
     expect(await assignedActivities(member.api, event.id)).toMatchObject([

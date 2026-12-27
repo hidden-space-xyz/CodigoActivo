@@ -1,3 +1,4 @@
+using System.Net;
 using CodigoActivo.Application.Abstractions.Email;
 using CodigoActivo.Application.Abstractions.Time;
 using CodigoActivo.Infrastructure.Diagnostics;
@@ -18,22 +19,29 @@ public readonly record struct EmailSendDecision(EmailLimitScope Scope, EmailGuar
 
 /// <summary>
 /// Enforces the email guard on the codes, the only mail limited before it is stored: an hourly and
-/// a daily budget per normalized address, and a budget shared by the mail anyone can ask for, the
-/// verification, email-in-use and password-reset mail, which second-factor codes never spend.
-/// Second-factor codes and password reset links also have address budgets of their own, so
-/// flooding an address with registrations never stops its owner from receiving a login code or
-/// recovering the account. The budgets live in memory behind a lock.
+/// a daily budget per normalized address, a daily budget per client address, and a budget shared by
+/// the mail anyone can ask for, the verification, email-in-use and password-reset mail, which
+/// second-factor codes never spend. Registrations and password resets are also bounded per day,
+/// each on their own. Second-factor codes and password reset links have address budgets of their
+/// own too, so flooding an address with registrations never stops its owner from receiving a login
+/// code or recovering the account. The budgets live in memory behind a lock.
 /// </summary>
 /// <param name="options">Limits applied, and the interval that spaces repeated alerts.</param>
-/// <param name="smtp">SMTP provider pace, which caps the anonymous budget at half of it.</param>
+/// <param name="smtp">
+/// SMTP provider pace and daily limit, which cap the budgets of mail anyone can ask for.
+/// </param>
 /// <param name="clock">Clock used to obtain consistent application timestamps.</param>
 public sealed class EmailSendLimiter(EmailGuardOptions options, SmtpOptions smtp, IClock clock)
 {
     private const string TwoFactorPrefix = "2fa:";
     private const string AccessRecoveryPrefix = "reset:";
+    private const double HoursPerDay = 24;
 
     private readonly Lock gate = new();
-    private readonly RecipientBudgets recipients = new(options, clock.UtcNow);
+    private readonly RecipientBudgets recipients = new(options, options.Recipient, clock.UtcNow);
+    private readonly RecipientBudgets clients = new(options, options.Client, clock.UtcNow);
+    private readonly int anonymousPerDay = options.AnonymousPerDay(smtp.MaxPerDay);
+    private readonly Dictionary<EmailKind, TokenBucket> daily = [];
     private readonly (int Burst, int PerHour) anonymousBudget = options.AnonymousBudget(
         smtp.MaxPerMinute
     );
@@ -53,18 +61,22 @@ public sealed class EmailSendLimiter(EmailGuardOptions options, SmtpOptions smtp
     public int TrackedRecipients => recipients.Count;
 
     /// <summary>
-    /// Checks the anonymous budget, for the kinds that spend it, and then the hourly and daily
-    /// budgets of the address, and spends one message from each when all of them allow it. A denial
-    /// spends nothing. A new address while <see cref="EmailGuardOptions.MaxTrackedRecipients"/>
-    /// budgets are held spends the anonymous budget only.
+    /// Checks the anonymous budgets, for the kinds that spend them, then the budget of the client and
+    /// then those of the address, and spends one message from each when all of them allow it. A
+    /// denial spends nothing, except that a client also pays for what an address refuses. A new
+    /// address while <see cref="EmailGuardOptions.MaxTrackedRecipients"/> budgets are held is not
+    /// limited on its own.
     /// </summary>
     /// <param name="kind">Email category whose limits are applied.</param>
     /// <param name="address">Recipient address, reduced with <see cref="NormalizeKey"/>.</param>
+    /// <param name="client">
+    /// Address of the client whose request sends the code, or <see langword="null"/> outside one.
+    /// </param>
     /// <returns>
     /// The decision, with <see cref="EmailLimitScope.None"/> when the message was counted, or the
     /// scope that denied it, and the alert to log, if any.
     /// </returns>
-    public EmailSendDecision TryConsume(EmailKind kind, string address)
+    public EmailSendDecision TryConsume(EmailKind kind, string address, IPAddress? client = null)
     {
         var now = clock.UtcNow;
         var twoFactor = kind is EmailKind.TwoFactorCode;
@@ -75,7 +87,10 @@ public sealed class EmailSendLimiter(EmailGuardOptions options, SmtpOptions smtp
             if (!twoFactor)
             {
                 anonymous = anonymous.Refill(now, anonymousBudget.Burst, anonymousBudget.PerHour);
-                if (anonymous.Tokens < 1)
+                daily[kind] = daily
+                    .GetValueOrDefault(kind, TokenBucket.Full(anonymousPerDay, now))
+                    .Refill(now, anonymousPerDay, anonymousPerDay / HoursPerDay);
+                if (anonymous.Tokens < 1 || daily[kind].Tokens < 1)
                 {
                     return new EmailSendDecision(
                         EmailLimitScope.Global,
@@ -84,6 +99,11 @@ public sealed class EmailSendLimiter(EmailGuardOptions options, SmtpOptions smtp
                             : EmailGuardAlert.None
                     );
                 }
+            }
+
+            if (client is not null && !clients.TrySpend(client.ToString(), now).Allowed)
+            {
+                return new EmailSendDecision(EmailLimitScope.Client, EmailGuardAlert.None);
             }
 
             var spend = recipients.TrySpend(key, now);
@@ -95,6 +115,7 @@ public sealed class EmailSendLimiter(EmailGuardOptions options, SmtpOptions smtp
             if (!twoFactor)
             {
                 anonymous = anonymous.Consume();
+                daily[kind] = daily[kind].Consume();
             }
 
             return new EmailSendDecision(

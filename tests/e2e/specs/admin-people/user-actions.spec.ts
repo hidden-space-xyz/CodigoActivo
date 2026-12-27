@@ -40,6 +40,7 @@ test.describe('admin user actions', () => {
     pageAs,
     initialAdmin,
     accounts,
+    mailbox,
   }) => {
     const person = await accounts.actor({ label: 'granted', type: 'member' })
     const page = await pageAs(initialAdmin)
@@ -52,7 +53,7 @@ test.describe('admin user actions', () => {
     await chooseOption(dialog.getByTestId('staff-role-dialog-role'), 'Administrator')
     const password = dialog.getByTestId('admin-password-input')
     await password.fill(`${PASSWORD}-wrong`)
-    await dialog.getByTestId('form-dialog-save').click()
+    await dialog.getByTestId('admin-password-send-code').click()
 
     await expect(dialog.getByTestId('admin-password-error')).toHaveText(
       t('errors.UserCurrentPasswordIncorrect'),
@@ -60,6 +61,7 @@ test.describe('admin user actions', () => {
     await expect(password).toHaveAttribute('aria-invalid', 'true')
 
     await password.fill(PASSWORD)
+    await users.typePermissionCode(dialog, mailbox)
     await dialog.getByTestId('form-dialog-save').click()
 
     await expect(notification(page, t('pages.admin.users.toasts.staffRoleChanged'))).toBeVisible()
@@ -72,7 +74,7 @@ test.describe('admin user actions', () => {
     await expect(new SiteHeader(personPage).admin).toBeVisible()
   })
 
-  test('only a member may get a cargo', async ({ pageAs, initialAdmin, accounts }) => {
+  test('only a member may get a cargo', async ({ pageAs, initialAdmin, accounts, mailbox }) => {
     const account = await accounts.create({ label: 'not-member' })
     const page = await pageAs(initialAdmin)
     const users = new UsersAdminPage(page)
@@ -83,6 +85,7 @@ test.describe('admin user actions', () => {
     const dialog = page.getByTestId('staff-role-dialog')
     await chooseOption(dialog.getByTestId('staff-role-dialog-role'), 'Editor')
     await dialog.getByTestId('admin-password-input').fill(PASSWORD)
+    await users.typePermissionCode(dialog, mailbox)
     await dialog.getByTestId('form-dialog-save').click()
 
     await expect(notification(page, t('errors.UserStaffRoleRequiresMember'))).toBeVisible()

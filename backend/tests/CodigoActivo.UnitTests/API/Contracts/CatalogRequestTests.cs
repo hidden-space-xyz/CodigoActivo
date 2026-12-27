@@ -75,7 +75,8 @@ public sealed class CatalogRequestTests
             new HouseholdAssignmentRequest(Guid.NewGuid(), Unknown),
             new ActivityRoleCapacityRequest(Unknown, 1),
             new ChangeAssignmentRoleRequest(Unknown),
-            new ChangeAssignmentStatusRequest(Unknown),
+            new ChangeAssignmentStatusRequest(Unknown, KnownIds.ActivityRoleTypes.Participant),
+            new ChangeAssignmentStatusRequest(KnownIds.AssignmentStatusTypes.Confirmed, Unknown),
             ActivityRequest(Unknown),
             ResourceRequest(Unknown),
             UpdateActivity(Unknown),
@@ -91,7 +92,10 @@ public sealed class CatalogRequestTests
             new HouseholdAssignmentRequest(Guid.NewGuid(), KnownIds.ActivityRoleTypes.Leader),
             new ActivityRoleCapacityRequest(KnownIds.ActivityRoleTypes.Volunteer, 1),
             new ChangeAssignmentRoleRequest(KnownIds.ActivityRoleTypes.Leader),
-            new ChangeAssignmentStatusRequest(KnownIds.AssignmentStatusTypes.Confirmed),
+            new ChangeAssignmentStatusRequest(
+                KnownIds.AssignmentStatusTypes.Confirmed,
+                KnownIds.ActivityRoleTypes.Participant
+            ),
             ActivityRequest(KnownIds.ActivityModalityTypes.Presencial),
             ResourceRequest(KnownIds.ResourceTypes.External),
             UpdateActivity(KnownIds.ActivityModalityTypes.Presencial),
@@ -142,10 +146,20 @@ public sealed class CatalogRequestTests
             .ToCommand(activityId, userId)
             .Role.Should()
             .Be(ActivityRole.Volunteer);
-        new ChangeAssignmentStatusRequest(KnownIds.AssignmentStatusTypes.Confirmed)
+        new ChangeAssignmentStatusRequest(
+            KnownIds.AssignmentStatusTypes.Confirmed,
+            KnownIds.ActivityRoleTypes.Leader
+        )
             .ToCommand(activityId, userId)
-            .Status.Should()
-            .Be(AssignmentStatus.Confirmed);
+            .Should()
+            .Be(
+                new ChangeAssignmentStatusCommand(
+                    activityId,
+                    userId,
+                    ActivityRole.Leader,
+                    AssignmentStatus.Confirmed
+                )
+            );
     }
 
     [Fact]

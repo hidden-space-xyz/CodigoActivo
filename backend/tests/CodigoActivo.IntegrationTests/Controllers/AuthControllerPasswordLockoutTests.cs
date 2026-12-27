@@ -281,7 +281,7 @@ public sealed class AuthControllerPasswordLockoutTests(CodigoActivoWebAppFactory
             new LoginRequest(TestSeedData.PendingEmail, TestSeedData.Password),
             Ct
         );
-        await refused.ShouldBeForbiddenAsync(ErrorCode.UserAccountPendingVerification);
+        await refused.ShouldBeUnauthorizedAsync(ErrorCode.InvalidCredentials);
 
         var stored = await FindAsync<User>(TestSeedData.Users.PendingId);
         stored!.PasswordLockout.FailedAttempts.Should().Be(0);

@@ -287,6 +287,39 @@ public sealed class InventoryCategoryTests
             .ShouldFail(ErrorKind.Validation, DomainErrorCode.InventoryEntryValueInvalid);
     }
 
+    [Fact]
+    public void AddEntryTextOfAllItsColumnsTogetherTooLongReturnsValueInvalid()
+    {
+        const int Columns = (InventoryEntry.MaxTextLength / InventoryColumn.LongTextMaxLength) + 1;
+        var names = Enumerable.Range(0, Columns).Select(index => $"Texto {index}").ToList();
+        var category = Category([
+            .. names.Select(name => Column(name, InventoryColumnType.LongText)),
+        ]);
+        var full = new string('a', InventoryColumn.LongTextMaxLength);
+
+        var tooLong = category.AddEntry(
+            null,
+            Values([.. names.Select(name => (Named(category, name), full))])
+        );
+        var longest = category.AddEntry(
+            null,
+            Values([.. names.Skip(1).Select(name => (Named(category, name), full))])
+        );
+
+        tooLong.ShouldFail(ErrorKind.Validation, DomainErrorCode.InventoryEntryValueInvalid);
+        longest.IsSuccess.Should().BeTrue();
+    }
+
+    [Fact]
+    public void AddEntryCountsTheEntriesThatAreNotLoaded()
+    {
+        var category = Category(Column("Valor", InventoryColumnType.Text));
+
+        category
+            .AddEntry(null, Values(), stored: InventoryCategory.MaxEntries)
+            .ShouldFail(ErrorKind.Conflict, DomainErrorCode.InventoryEntryLimitReached);
+    }
+
     [Theory]
     [InlineData(InventoryColumnType.Text, InventoryColumn.TextMaxLength)]
     [InlineData(InventoryColumnType.LongText, InventoryColumn.LongTextMaxLength)]

@@ -109,6 +109,36 @@ public static class AppStrings
         Get("emails.authenticatorSetupCode.subject");
 
     /// <summary>
+    /// Gets the heading of the email with the code that confirms giving permissions.
+    /// </summary>
+    public static string EmailsPermissionGrantCodeHeading =>
+        Get("emails.permissionGrantCode.heading");
+
+    /// <summary>
+    /// Gets the closing note of the email with the code that confirms giving permissions.
+    /// </summary>
+    public static string EmailsPermissionGrantCodeIgnoreNote =>
+        Get("emails.permissionGrantCode.ignoreNote");
+
+    /// <summary>
+    /// Gets the HTML introduction of the email with the code that confirms giving permissions.
+    /// </summary>
+    public static string EmailsPermissionGrantCodeIntroHtml =>
+        Get("emails.permissionGrantCode.introHtml");
+
+    /// <summary>
+    /// Gets the plain-text introduction of the email with the code that confirms giving permissions.
+    /// </summary>
+    public static string EmailsPermissionGrantCodeIntroText =>
+        Get("emails.permissionGrantCode.introText");
+
+    /// <summary>
+    /// Gets the subject of the email with the code that confirms giving permissions.
+    /// </summary>
+    public static string EmailsPermissionGrantCodeSubject =>
+        Get("emails.permissionGrantCode.subject");
+
+    /// <summary>
     /// Gets the button label of the email that confirms an activity signup.
     /// </summary>
     public static string EmailsActivityDecisionConfirmedButtonLabel =>
@@ -830,6 +860,26 @@ public static class AppStrings
     public static string EmailsAuthenticatorSetupCodeExpiryText(int minutes)
     {
         return Format("emails.authenticatorSetupCode.expiryText", minutes);
+    }
+
+    /// <summary>
+    /// Formats the HTML lifetime of the code that confirms giving permissions.
+    /// </summary>
+    /// <param name="minutes">Minutes the code stays valid.</param>
+    /// <returns>The generated text.</returns>
+    public static string EmailsPermissionGrantCodeExpiryHtml(int minutes)
+    {
+        return Format("emails.permissionGrantCode.expiryHtml", minutes);
+    }
+
+    /// <summary>
+    /// Formats the plain-text lifetime of the code that confirms giving permissions.
+    /// </summary>
+    /// <param name="minutes">Minutes the code stays valid.</param>
+    /// <returns>The generated text.</returns>
+    public static string EmailsPermissionGrantCodeExpiryText(int minutes)
+    {
+        return Format("emails.permissionGrantCode.expiryText", minutes);
     }
 
     /// <summary>

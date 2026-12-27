@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 namespace CodigoActivo.Infrastructure.Users;
 
 /// <summary>
-/// Stores and loads accounts. Accounts are only deleted through the account erasure, which keeps
+/// Stores and loads accounts. Set are only deleted through the account erasure, which keeps
 /// its data history.
 /// </summary>
 /// <param name="context">Database context used for persistence.</param>
@@ -19,12 +19,10 @@ public class UserRepository(CodigoActivoDbContext context, UnitOfWork unitOfWork
     : AggregateRepository<User>(context),
         IUserRepository
 {
-    private IQueryable<User> Accounts => Set.Include(user => user.NewsConsentChanges);
-
     /// <inheritdoc />
     public Task<User?> GetByIdAsync(UserId id, CancellationToken ct = default)
     {
-        return Accounts.FirstOrDefaultAsync(user => user.Id == id, ct);
+        return Set.FirstOrDefaultAsync(user => user.Id == id, ct);
     }
 
     /// <inheritdoc />
@@ -33,19 +31,19 @@ public class UserRepository(CodigoActivoDbContext context, UnitOfWork unitOfWork
         CancellationToken ct = default
     )
     {
-        return await Accounts.Where(user => ids.Contains(user.Id)).ToListAsync(ct);
+        return await Set.Where(user => ids.Contains(user.Id)).ToListAsync(ct);
     }
 
     /// <inheritdoc />
     public Task<User?> GetByEmailAsync(EmailAddress email, CancellationToken ct = default)
     {
-        return Accounts.FirstOrDefaultAsync(user => user.Email == email, ct);
+        return Set.FirstOrDefaultAsync(user => user.Email == email, ct);
     }
 
     /// <inheritdoc />
     public Task<User?> GetPrivacyOfficerAsync(CancellationToken ct = default)
     {
-        return Accounts.FirstOrDefaultAsync(user => user.IsPrivacyOfficer, ct);
+        return Set.FirstOrDefaultAsync(user => user.IsPrivacyOfficer, ct);
     }
 
     /// <inheritdoc />
@@ -60,7 +58,7 @@ public class UserRepository(CodigoActivoDbContext context, UnitOfWork unitOfWork
         CancellationToken ct = default
     )
     {
-        return await Accounts.Where(user => user.ParentId == guardianId).ToListAsync(ct);
+        return await Set.Where(user => user.ParentId == guardianId).ToListAsync(ct);
     }
 
     /// <inheritdoc />
@@ -69,8 +67,9 @@ public class UserRepository(CodigoActivoDbContext context, UnitOfWork unitOfWork
         CancellationToken ct = default
     )
     {
-        return await Accounts
-            .Where(user => user.Status == UserStatus.Pending && user.CreatedAt <= cutoff)
+        return await Set.Where(user =>
+                user.Status == UserStatus.Pending && user.CreatedAt <= cutoff
+            )
             .OrderBy(user => user.CreatedAt)
             .ToListAsync(ct);
     }
@@ -81,8 +80,7 @@ public class UserRepository(CodigoActivoDbContext context, UnitOfWork unitOfWork
         CancellationToken ct = default
     )
     {
-        return await Accounts
-            .Where(user =>
+        return await Set.Where(user =>
                 user.EmailChange.ExpiresAt <= now || user.Authenticator.PendingExpiresAt <= now
             )
             .ToListAsync(ct);
@@ -94,8 +92,9 @@ public class UserRepository(CodigoActivoDbContext context, UnitOfWork unitOfWork
         CancellationToken ct = default
     )
     {
-        return await Accounts
-            .Where(user => user.Status == UserStatus.Dependent && user.BirthDate <= latestBirthDate)
+        return await Set.Where(user =>
+                user.Status == UserStatus.Dependent && user.BirthDate <= latestBirthDate
+            )
             .OrderBy(user => user.BirthDate)
             .ThenBy(user => user.Id)
             .ToListAsync(ct);

@@ -125,6 +125,7 @@ function signupDecisions(session, fixtures, round) {
     route: { activityId, userId: member.id },
     json: {
       assignmentStatusId: round % 2 ? LOOKUPS.statuses.requested : LOOKUPS.statuses.confirmed,
+      activityRoleTypeId: LOOKUPS.roles.participant,
     },
   })
   refreshAttendees(session, eventId)

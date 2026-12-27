@@ -49,27 +49,30 @@ export async function changeUserTypeRequest(id: string, userTypeId: string): Pro
 
 /**
  * Gives a user another staff role; only the superadministrator may, and never their own. Any staff
- * role but `None` requires the caller's `currentPassword` (the API rejects it with
- * `UserCurrentPasswordIncorrect` otherwise); removing the staff role ignores it.
+ * role but `None` requires the caller's `currentPassword` and a current `code` of their second
+ * factor (the API rejects them with `UserCurrentPasswordIncorrect` or `TwoFactorCodeInvalid`
+ * otherwise); removing the staff role ignores both.
  */
 export async function setUserStaffRoleRequest(
   id: string,
   staffRole: StaffRole,
   currentPassword: string | null,
+  code: string | null,
 ): Promise<void> {
-  await patchApiUsersUserIdStaffRole(id, { staffRole, currentPassword })
+  await patchApiUsersUserIdStaffRole(id, { staffRole, currentPassword, code })
 }
 
 /**
  * Designates a user as the data protection officer, which the account that held it stops being;
- * only the superadministrator may, with their `currentPassword`, and designating themselves takes
- * the designation back.
+ * only the superadministrator may, with their `currentPassword` and a current `code` of their second
+ * factor, and designating themselves takes the designation back.
  */
 export async function designatePrivacyOfficerRequest(
   id: string,
   currentPassword: string,
+  code: string,
 ): Promise<void> {
-  await postApiUsersUserIdPrivacyOfficer(id, { currentPassword })
+  await postApiUsersUserIdPrivacyOfficer(id, { currentPassword, code })
 }
 
 /**

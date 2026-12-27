@@ -118,6 +118,15 @@ internal static class ExpiringEmail
                 AppStrings.EmailsAuthenticatorSetupCodeExpiryHtml,
                 AppStrings.EmailsAuthenticatorSetupCodeIgnoreNote
             ),
+            ConfirmationCodePurpose.PermissionGrant => new(
+                AppStrings.EmailsPermissionGrantCodeSubject,
+                AppStrings.EmailsPermissionGrantCodeHeading,
+                AppStrings.EmailsPermissionGrantCodeIntroText,
+                AppStrings.EmailsPermissionGrantCodeIntroHtml,
+                AppStrings.EmailsPermissionGrantCodeExpiryText,
+                AppStrings.EmailsPermissionGrantCodeExpiryHtml,
+                AppStrings.EmailsPermissionGrantCodeIgnoreNote
+            ),
             _ => throw new ArgumentOutOfRangeException(
                 nameof(purpose),
                 purpose,

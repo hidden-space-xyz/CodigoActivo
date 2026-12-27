@@ -169,6 +169,27 @@ public sealed class EmailOutboxDelivererTests
         store.Messages.Should().ContainSingle().Which.AttemptCount.Should().Be(expectedAttempts);
     }
 
+    [Theory]
+    [InlineData(EmailDeliveryFailure.Deferred)]
+    [InlineData(EmailDeliveryFailure.RecipientRejected)]
+    public async Task DeliverDueAsyncMessagesRefusedForWhatTheirAccountsTypedNeverPause(
+        EmailDeliveryFailure failure
+    )
+    {
+        var store = Store();
+        foreach (var name in new[] { "uno", "dos", "tres", "cuatro" })
+        {
+            await store.TryEnqueueAsync(Batch($"{name}@example.test"), Ct());
+        }
+
+        transport.ThrowOnSend = new EmailDeliveryException(failure, "Refused.", null);
+        var deliverer = Create(store);
+
+        await deliverer.DeliverDueAsync(Ct());
+
+        deliverer.PausedUntil.Should().Be(DateTimeOffset.MinValue);
+    }
+
     [Fact]
     public async Task DeliverDueAsyncServerUnavailableHandsTheBatchBackWithoutSpendingAttempts()
     {

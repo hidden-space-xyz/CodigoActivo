@@ -81,7 +81,14 @@ public sealed class OpenBlockedDataConsultationCommandHandler(
 
         var verified = await accountLock.RunAsync(
             user,
-            attempt => secondFactor.VerifyLockedAsync(user, command.Code, clock.UtcNow, attempt),
+            attempt =>
+                secondFactor.VerifyLockedAsync(
+                    user,
+                    command.Code,
+                    SecondFactorPurpose.BlockedDataConsultation,
+                    clock.UtcNow,
+                    attempt
+                ),
             Error.Forbidden(ApplicationErrorCode.BlockedDataOfficerOnly),
             ct
         );

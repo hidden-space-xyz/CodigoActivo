@@ -2,6 +2,7 @@ import { computed, readonly, ref, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useI18n } from 'vue-i18n'
 
+import { accountMutations } from '@/entities/account'
 import { refreshSession, useSession } from '@/entities/session'
 import {
   fullName,
@@ -54,7 +55,8 @@ export interface UserRelationFilter {
  * account or designate the data protection officer; personal data and consents are only changed by
  * their holder or guardian from «Mi cuenta». Resetting the second factor, designating the officer
  * and giving any staff role but none need the caller's password: a refused one is shown in the
- * dialog instead of a toast. Only the superadministrator deletes, after confirmation; they can
+ * dialog instead of a toast. The last two also need a code of the caller's second factor, emailed
+ * on request unless an authenticator application shows it. Only the superadministrator deletes, after confirmation; they can
  * never be deleted, and the caller can neither change their own type nor delete their own account
  * here; the block reasons explain why. The caller is not offered a reset of their own second
  * factor, which they change from «Mi cuenta» with a current code. Designating the officer away
@@ -93,6 +95,7 @@ export function useUsersAdmin() {
   const setStaffRole = useMutation(userMutations.setStaffRole())
   const designateOfficer = useMutation(userMutations.designatePrivacyOfficer())
   const resetTwoFactor = useMutation(userMutations.resetTwoFactor())
+  const requestCode = useMutation(accountMutations.requestConfirmationCode())
 
   const typeDialog = useCrudDialog<User>()
   const staffRoleDialog = useCrudDialog<User>()
@@ -116,6 +119,14 @@ export function useUsersAdmin() {
         feedback.error(failure)
       },
     }
+  }
+
+  function requestPermissionCode(currentPassword: string, error: Ref<string>): void {
+    error.value = ''
+    requestCode.mutate(
+      { currentPassword, purpose: 'PermissionGrant' },
+      passwordAware(error, t('pages.admin.users.toasts.codeSent'), () => undefined),
+    )
   }
 
   function showsField(field: string): boolean {
@@ -185,6 +196,7 @@ export function useUsersAdmin() {
   }
 
   const mayDelete = computed(() => session.isSuperAdmin)
+  const usesAuthenticator = computed(() => session.user?.twoFactorMethod === 'Authenticator')
 
   function deleteBlockReason(user: User): string | undefined {
     if (user.isInitialAdmin) return t('pages.admin.users.blocked.initialAdmin')
@@ -206,12 +218,20 @@ export function useUsersAdmin() {
     void staffRoleDialog.openEdit(user)
   }
 
-  function saveStaffRole(staffRole: StaffRole, currentPassword: string | null): void {
+  function requestStaffRoleCode(currentPassword: string): void {
+    requestPermissionCode(currentPassword, staffRoleError)
+  }
+
+  function saveStaffRole(
+    staffRole: StaffRole,
+    currentPassword: string | null,
+    code: string | null,
+  ): void {
     const user = staffRoleDialog.editing.value
     if (!user) return
     staffRoleError.value = ''
     setStaffRole.mutate(
-      { id: user.id, staffRole, currentPassword },
+      { id: user.id, staffRole, currentPassword, code },
       passwordAware(
         staffRoleError,
         t('pages.admin.users.toasts.staffRoleChanged'),
@@ -225,13 +245,17 @@ export function useUsersAdmin() {
     void officerDialog.openEdit(user)
   }
 
-  function designatePrivacyOfficer(currentPassword: string): void {
+  function requestOfficerCode(currentPassword: string): void {
+    requestPermissionCode(currentPassword, officerError)
+  }
+
+  function designatePrivacyOfficer(currentPassword: string, code: string): void {
     const user = officerDialog.editing.value
     if (!user) return
     officerError.value = ''
     const changesSession = isOwnAccount(user) || session.isPrivacyOfficer
     designateOfficer.mutate(
-      { id: user.id, currentPassword },
+      { id: user.id, currentPassword, code },
       passwordAware(officerError, t('pages.admin.users.toasts.privacyOfficerDesignated'), () => {
         officerDialog.close()
         if (changesSession) void refreshSession(queryClient)
@@ -286,13 +310,17 @@ export function useUsersAdmin() {
     staffRoleDialog,
     staffRoleError,
     openStaffRole,
+    requestStaffRoleCode,
     saveStaffRole,
     settingStaffRole: setStaffRole.isPending,
     officerDialog,
     officerError,
     openPrivacyOfficer,
+    requestOfficerCode,
     designatePrivacyOfficer,
     designatingOfficer: designateOfficer.isPending,
+    usesAuthenticator,
+    sendingCode: requestCode.isPending,
     resetDialog,
     resetError,
     mayResetTwoFactor,

@@ -40,6 +40,7 @@ public sealed class DesignatePrivacyOfficerCommandHandlerTests
             isPrivacyOfficer: true
         );
         Persisted.Overwrite(initialAdmin, new { PasswordHash = hasher.Hash(ActingPassword) });
+        PermissionGrants.ReceivesCode(initialAdmin, clock);
         currentUser.Id = initialAdmin.Id;
         events = new CommittedEvents(
             new AccountSecurityNotifications(
@@ -55,16 +56,22 @@ public sealed class DesignatePrivacyOfficerCommandHandlerTests
         sut = new DesignatePrivacyOfficerCommandHandler(
             users,
             currentUser,
-            PasswordGuards.Create(hasher, uow, clock, users: users, currentUser: currentUser),
+            PermissionGrants.Guard(users, currentUser, hasher, uow, clock),
             uow.RunsTransactions(),
             clock
         );
     }
 
-    private Task<Result> HandleAsync(Guid userId, string currentPassword = ActingPassword)
+    private Task<Result> HandleAsync(
+        Guid userId,
+        string currentPassword = ActingPassword,
+        string code = PermissionGrants.Code
+    )
     {
         return sut.HandleAsync(
-            new DesignatePrivacyOfficerRequest(currentPassword).ToCommand(UserId.From(userId)),
+            new DesignatePrivacyOfficerRequest(currentPassword, code).ToCommand(
+                UserId.From(userId)
+            ),
             TestContext.Current.CancellationToken
         );
     }
@@ -111,6 +118,20 @@ public sealed class DesignatePrivacyOfficerCommandHandlerTests
 
         result.ShouldFail(ErrorKind.Validation, ApplicationErrorCode.UserCurrentPasswordIncorrect);
         initialAdmin.PasswordLockout.FailedAttempts.Should().Be(1);
+        user.IsPrivacyOfficer.Should().BeFalse();
+        initialAdmin.IsPrivacyOfficer.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task HandleAsyncWrongCodeCountsTheFailureAndDesignatesNobody()
+    {
+        var user = NewUser(isAdmin: true);
+        users.FindReturns(initialAdmin, user);
+
+        var result = await HandleAsync(user.Id.Value, code: "000000");
+
+        result.ShouldFail(ErrorKind.Validation, ApplicationErrorCode.TwoFactorCodeInvalid);
+        initialAdmin.TwoFactorLockout.FailedAttempts.Should().Be(1);
         user.IsPrivacyOfficer.Should().BeFalse();
         initialAdmin.IsPrivacyOfficer.Should().BeTrue();
     }
@@ -181,7 +202,9 @@ public sealed class DesignatePrivacyOfficerCommandHandlerTests
         var result = await HandleAsync(user.Id.Value);
 
         result.IsSuccess.Should().BeTrue();
-        saved.Should().Equal((false, false), (false, true));
+        saved
+            .Should()
+            .Equal([(true, false), (false, false), (false, true)], "the spent code is saved first");
         users.FindReturns(initialAdmin, user);
         await events.PublishAsync(initialAdmin, user);
         composer
@@ -205,7 +228,7 @@ public sealed class DesignatePrivacyOfficerCommandHandlerTests
         result.IsSuccess.Should().BeTrue();
         holder.IsPrivacyOfficer.Should().BeFalse();
         initialAdmin.IsPrivacyOfficer.Should().BeTrue();
-        await uow.Received(2).SaveChangesAsync(Arg.Any<CancellationToken>());
+        await uow.Received(3).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]

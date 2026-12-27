@@ -6458,11 +6458,16 @@
       },
       "ChangeAssignmentStatusRequest": {
         "required": [
+          "activityRoleTypeId",
           "assignmentStatusId"
         ],
         "type": "object",
         "properties": {
           "assignmentStatusId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "activityRoleTypeId": {
             "type": "string",
             "format": "uuid"
           }
@@ -6501,7 +6506,8 @@
         "enum": [
           "AccountDeletion",
           "EmailChange",
-          "AuthenticatorSetup"
+          "AuthenticatorSetup",
+          "PermissionGrant"
         ],
         "type": "string"
       },
@@ -7301,11 +7307,15 @@
       },
       "DesignatePrivacyOfficerRequest": {
         "required": [
+          "code",
           "currentPassword"
         ],
         "type": "object",
         "properties": {
           "currentPassword": {
+            "type": "string"
+          },
+          "code": {
             "type": "string"
           }
         },
@@ -7487,6 +7497,7 @@
           "ActivityHouseholdAssignmentsRequired",
           "ActivityHouseholdMemberNotAllowed",
           "ActivityAssignmentNotFound",
+          "ActivityAssignmentRoleChanged",
           "ActivityScheduleRequired",
           "ActivityScheduleInvalidRange",
           "ActivityScheduleOutsideEventRange",
@@ -7581,7 +7592,6 @@
           "UserPhoneInvalid",
           "DisposableEmailNotAllowed",
           "InvalidCredentials",
-          "UserAccountPendingVerification",
           "CurrentUserNotFound",
           "OtpInvalidOrExpired",
           "OtpResendCooldownActive",
@@ -10622,6 +10632,10 @@
             "$ref": "#/components/schemas/StaffRole"
           },
           "currentPassword": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
             "type": "string",
             "nullable": true
           }

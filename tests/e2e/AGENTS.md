@@ -45,8 +45,13 @@ part of a journey.
   `privacyOfficer` stay signed in across tests. A test that logs out, changes credentials, the second factor
   or the household, or deletes an account uses `accounts.actor(...)`. Shared actors never sign in through the
   login pages, since a new password step invalidates the open one.
-- The API limits each account to 600 requests and 30 uploads a minute, so `admin` changes every few tests and
-  the `seed` fixture, which creates content through the API, shares one image per worker.
+- The API limits each account to 600 requests and 30 uploads a minute, so the workers share six administrators
+  who take turns as `admin`, and the `seed` fixture, which creates content through the API, shares one image per
+  worker.
+- Giving a staff role or the designation spends a code emailed to the initial administrator, whose address gets
+  20 at once and 10 more each hour. A whole run on a new stack needs about 16, so use `admin` or `editor`
+  instead of an `accounts.actor` with a role unless the test changes that account, and expect a second whole
+  run on the same stack to need the hour to pass.
 - The featured event and news item, the legal policies and the designation for data protection exist once per
   site: besides `setup`, which designates `privacyOfficer`, only `specs/public/featured.spec.ts`,
   `specs/admin-content/legal-policies.spec.ts` and `specs/admin-people/data-protection.spec.ts` change them, and

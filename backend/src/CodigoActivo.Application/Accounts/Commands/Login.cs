@@ -54,8 +54,7 @@ public sealed class LoginCommandHandler(
     /// <returns>
     /// A task whose result names the challenge just opened;
     /// <see cref="ApplicationErrorCode.InvalidCredentials"/> for an unknown identifier, a wrong
-    /// password or an account without a password or locked by wrong passwords;
-    /// <see cref="ApplicationErrorCode.UserAccountPendingVerification"/> or
+    /// password or an account without a password, locked by wrong passwords or still unverified;
     /// <see cref="DomainErrorCode.TwoFactorLocked"/> after a correct password; or the failure of
     /// emailing the login code.
     /// </returns>
@@ -98,14 +97,12 @@ public sealed class LoginCommandHandler(
     )
     {
         var now = clock.UtcNow;
-        if (!PasswordAttemptGuard.StillVerified(user, verifiedHash, now))
+        if (
+            user.IsPendingVerification
+            || !PasswordAttemptGuard.StillVerified(user, verifiedHash, now)
+        )
         {
             return InvalidCredentials();
-        }
-
-        if (user.IsPendingVerification)
-        {
-            return Error.Forbidden(ApplicationErrorCode.UserAccountPendingVerification);
         }
 
         if (user.TwoFactorLockout.IsLocked(now))

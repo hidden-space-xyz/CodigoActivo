@@ -229,6 +229,7 @@
     "ActivityHouseholdAssignmentsRequired": "Debes inscribir al menos a un integrante de la unidad familiar.",
     "ActivityHouseholdMemberNotAllowed": "Este integrante de la unidad familiar no puede participar en la actividad.",
     "ActivityAssignmentNotFound": "No se encontró la inscripción a la actividad.",
+    "ActivityAssignmentRoleChanged": "La persona ha cambiado de rol desde que abriste la inscripción. Revísala antes de decidir.",
     "ActivityScheduleRequired": "Debes indicar un horario para la actividad.",
     "ActivityScheduleInvalidRange": "El horario de la actividad no es válido.",
     "ActivityScheduleOutsideEventRange": "El horario de la actividad debe estar dentro de las fechas del evento.",
@@ -322,8 +323,7 @@
     "SecondaryPhoneSameAsPrimary": "El teléfono secundario debe ser distinto del principal.",
     "UserPhoneInvalid": "El teléfono no es válido. Usa solo números (entre 7 y 15), con espacios, guiones o un prefijo con +.",
     "DisposableEmailNotAllowed": "Por motivos de seguridad no se permite usar direcciones de correo electrónico temporales o desechables. Utiliza una dirección de correo permanente.",
-    "InvalidCredentials": "El correo electrónico o la contraseña no son correctos.",
-    "UserAccountPendingVerification": "Tu cuenta aún no ha sido verificada.",
+    "InvalidCredentials": "El correo electrónico o la contraseña no son correctos, o la cuenta aún no se ha verificado.",
     "CurrentUserNotFound": "No se encontró el usuario de la sesión actual.",
     "OtpInvalidOrExpired": "El enlace de verificación no es válido o ha expirado.",
     "OtpResendCooldownActive": "Espera un momento antes de solicitar un nuevo enlace.",
@@ -954,6 +954,7 @@
           "deleted": "Usuario eliminado.",
           "typeUpdated": "Tipo de usuario actualizado.",
           "staffRoleChanged": "Cargo actualizado.",
+          "codeSent": "Te hemos enviado un código por correo.",
           "privacyOfficerDesignated": "Se ha cambiado la persona responsable de protección de datos.",
           "twoFactorReset": "Verificación en dos pasos restablecida: volverá a recibir el código por correo."
         },
@@ -968,23 +969,26 @@
           "placeholder": "Selecciona un tipo"
         },
         "adminPassword": {
+          "authenticatorHint": "Escribe el código que muestra tu aplicación de autenticación.",
           "form": {
             "problems": {
+              "codeRequired": "Introduce el código de verificación.",
               "passwordRequired": "Introduce tu contraseña."
             }
-          }
+          },
+          "sendCode": "Enviarme el código por correo"
         },
         "staffRole": {
           "confirm": "Cambiar cargo",
           "header": "Cambiar cargo",
-          "message": "Elige el cargo de {fullName}. Para darle un cargo, confirma tu contraseña por seguridad.",
+          "message": "Elige el cargo de {fullName}. Para darle un cargo, confirma tu contraseña y un código de verificación por seguridad.",
           "label": "Cargo",
           "superAdmin": "Superadministrador"
         },
         "privacyOfficer": {
           "confirm": "Designar",
           "header": "Designar responsable de protección de datos",
-          "message": "Vas a designar a {fullName} como responsable de protección de datos: quien lo sea ahora dejará de serlo. Por seguridad, confirma tu contraseña."
+          "message": "Vas a designar a {fullName} como responsable de protección de datos: quien lo sea ahora dejará de serlo. Por seguridad, confirma tu contraseña y un código de verificación."
         },
         "resetTwoFactor": {
           "confirm": "Restablecer",
@@ -1820,7 +1824,7 @@
       "identifierLabel": "Correo electrónico",
       "forgotLink": "¿Has olvidado tu contraseña?",
       "keepSignedIn": "Mantener la sesión iniciada en este dispositivo (guarda una cookie durante 30 días)",
-      "error": "No hemos podido iniciar sesión. Revisa tus datos e inténtalo de nuevo. Tras varios intentos fallidos seguidos bloqueamos la cuenta 15 minutos por seguridad; si te ha pasado, espera o restablece la contraseña desde el enlace de arriba.",
+      "error": "No hemos podido iniciar sesión. Revisa tus datos e inténtalo de nuevo y, si acabas de registrarte, abre antes el enlace de verificación que te enviamos por correo. Tras varios intentos fallidos seguidos bloqueamos la cuenta 15 minutos por seguridad; si te ha pasado, espera o restablece la contraseña desde el enlace de arriba.",
       "noAccount": "¿Aún no tienes cuenta?"
     },
     "loginTwoFactor": {

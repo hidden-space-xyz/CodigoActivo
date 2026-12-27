@@ -36,7 +36,7 @@ public sealed class DeleteInventoryEntryCommandHandler(IInventoryCategoryReposit
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        var category = await categories.GetByIdAsync(command.CategoryId, ct);
+        var category = await categories.GetWithEntryAsync(command.CategoryId, command.EntryId, ct);
         if (category is null)
         {
             return Error.NotFound(ApplicationErrorCode.InventoryCategoryNotFound);

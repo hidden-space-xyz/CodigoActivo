@@ -57,6 +57,7 @@ public sealed class EventTermsAcceptanceConfiguration
         builder.Property(x => x.TermsDocumentId).IsRequired();
         builder.Property(x => x.Accepted).IsRequired();
         builder.Property(x => x.DecidedAt).IsRequired();
+        builder.Property(x => x.Signature).ExcludedFromHistory();
         builder.Property(x => x.WithdrawalNoticePending).IsRequired().ExcludedFromHistory();
 
         builder

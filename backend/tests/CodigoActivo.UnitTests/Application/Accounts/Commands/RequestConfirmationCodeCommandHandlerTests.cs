@@ -336,7 +336,8 @@ public sealed class RequestConfirmationCodeCommandHandlerTests
         var code = email.Code;
         code.Should().MatchRegex("^[0-9]{6}$");
         emailSender.Sent.Should().ContainSingle().Which.ToAddress.Should().Be("ana@test.com");
-        user.LoginCode.Hash.Should().Be(FakeOneTimeCodeHasher.Prefix + code);
+        user.LoginCode.Hash.Should()
+            .Be(FakeOneTimeCodeHasher.HashOf(ConfirmationCodePurpose.AccountDeletion, code!));
         user.LoginCode.ExpiresAt.Should().Be(clock.UtcNow + options.ChallengeLifetime);
         user.LoginCode.LastSentAt.Should().Be(clock.UtcNow);
     }
@@ -357,7 +358,7 @@ public sealed class RequestConfirmationCodeCommandHandlerTests
     [Theory]
     [InlineData(ConfirmationCodePurpose.EmailChange)]
     [InlineData(ConfirmationCodePurpose.AuthenticatorSetup)]
-    public async Task HandleAsyncOtherChangeEmailsItsCodeToTheCurrentAddressAsTheLoginCode(
+    public async Task HandleAsyncOtherChangeEmailsItsCodeToTheCurrentAddressForThatChangeOnly(
         ConfirmationCodePurpose purpose
     )
     {
@@ -370,7 +371,7 @@ public sealed class RequestConfirmationCodeCommandHandlerTests
         email.Name.Should().Be(nameof(IAccountEmailComposer.ConfirmationCode));
         email.Purpose.Should().Be(purpose);
         email.Recipient.Should().Be(new EmailRecipient("ana@test.com", user.FirstName));
-        user.LoginCode.Hash.Should().Be(FakeOneTimeCodeHasher.Prefix + email.Code);
+        user.LoginCode.Hash.Should().Be(FakeOneTimeCodeHasher.HashOf(purpose, email.Code!));
     }
 
     [Fact]

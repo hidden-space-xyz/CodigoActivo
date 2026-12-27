@@ -4,6 +4,7 @@ using CodigoActivo.API.Errors;
 using CodigoActivo.API.News.Contracts;
 using CodigoActivo.Application.Files.Contracts;
 using CodigoActivo.IntegrationTests.Infrastructure;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
 
 namespace CodigoActivo.IntegrationTests.Diagnostics;
@@ -90,6 +91,27 @@ public sealed class NormalUseLoggingTests(CodigoActivoWebAppFactory factory)
         email.StatusCode.Should().Be(HttpStatusCode.OK);
 
         await LogoutAsync(client);
+    }
+
+    [Fact]
+    public async Task UnreadableCsrfCookieLeavesNothingInTheLog()
+    {
+        var client = Factory.CreateClient(
+            new WebApplicationFactoryClientOptions
+            {
+                BaseAddress = new Uri("https://localhost"),
+                HandleCookies = false,
+            }
+        );
+        using var issued = await client.GetAsync(TestUri.Rel("/api/auth/csrf"), Ct);
+        var cookie = issued.Headers.GetValues("Set-Cookie").Single().Split('=')[0];
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/auth/csrf");
+        request.Headers.Add("Cookie", $"{cookie}=not-a-token");
+
+        using var response = await client.SendAsync(request, Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        Factory.Logs.Collector.GetSnapshot().Should().BeEmpty();
     }
 
     [Fact]

@@ -84,8 +84,9 @@ it and must not be deployed. Every security, abuse and retention value is
   keys the cached list by user id.
 - Only members may hold a leader signup; this is checked on signup and when an administrator changes the role
   of a signup. A person holds at most one signup per activity, enforced by the primary key (`user_id`,
-  `activity_id`), so concurrent signups cannot leave a spare leader row and an administrator's change of status
-  or role always hits the row they see.
+  `activity_id`), so concurrent signups cannot leave a spare leader row. A change of status names the role the
+  administrator reviewed and is refused (`ActivityAssignmentRoleChanged`) when the person has signed up again
+  with another one; the role is also a concurrency token, so a swap during the change fails it.
 
 #### Registration and account enumeration
 
@@ -107,17 +108,23 @@ it and must not be deployed. Every security, abuse and retention value is
 - An account still unverified 24 hours after registering is erased with its dependents, keeping their data
   history, by `PurgeUnverifiedAccounts` (hourly).
 - Only someone who knows an account's password learns its state: after a correct password, the password step
-  answers an unverified account with `UserAccountPendingVerification` and a locked second factor with
-  `TwoFactorLocked`.
+  answers a locked second factor with `TwoFactorLocked`. An unverified account gets `InvalidCredentials` like a
+  wrong password: anyone can register an address with a password of their own, so a different answer would tell
+  that nobody had verified it.
+- An account nobody verified gets no password reset link, so registering an alias of someone's mailbox cannot
+  spend the reset budget of its owner. `forgot-password` and `resend-verification` never answer in less than
+  300 ms (`IUniformDurationCommand`), above what their longest path takes, so their duration does not tell
+  whether the address has an account.
 
 #### Staff roles and the data protection designation
 
 - Giving a staff role (`PATCH /api/users/{id}/staff-role`) or designating the privacy officer
-  (`POST /api/users/{id}/privacy-officer`) requires the initial administrator to re-enter their password (a
-  stolen session cookie alone cannot promote another account); a wrong password returns
-  `UserCurrentPasswordIncorrect` and changes nothing. Removing an account's role needs no password (the SPA
-  asks for confirmation), but the body must state `staffRole`: a body without it is refused instead of being
-  read as a revocation.
+  (`POST /api/users/{id}/privacy-officer`) requires the initial administrator to re-enter their password and a
+  current code of their second factor (`PermissionGrantGuard`), so neither a stolen session nor the password
+  with it can promote another account, which would outlive both; a wrong password returns
+  `UserCurrentPasswordIncorrect`, a wrong or missing code `TwoFactorCodeInvalid`, and nothing changes.
+  Removing an account's role needs neither (the SPA asks for confirmation), but the body must state
+  `staffRole`: a body without it is refused instead of being read as a revocation.
 - Public registration never grants a staff role; the only account created with one is the
   [initial administrator](DEPLOYMENT.md#initial-administrator), whose random password is discarded, so there
   is no bootstrap password. That account can be neither demoted (`UserCannotRemoveInitialAdmin`) nor
@@ -201,10 +208,12 @@ locked since it was checked is answered like a wrong one (not counted) and opens
 
 Each user chooses one second factor from their account:
 
-- **Email (default)**: a 6-digit code, emailed on the password step, stored as a keyed hash, expiring
-  with the challenge, single use. The password step reuses a code sent within the last minute instead of
-  resending; `POST /api/auth/login/two-factor/resend` enforces the same 60-second cooldown. These codes pass
-  the [email guard](#email-abuse-controls) under the second-factor budgets.
+- **Email (default)**: a 6-digit code, emailed on the password step, stored as a keyed hash, expiring with the
+  challenge, single use. The hash covers what the code was emailed for (`SecondFactorPurpose`), so a code only
+  authorizes what its email named: one for a login deletes no account and changes no email. The password step
+  reuses a code sent within the last minute instead of resending; `POST /api/auth/login/two-factor/resend`
+  enforces the same 60-second cooldown. These codes pass the [email guard](#email-abuse-controls) under the
+  second-factor budgets.
 - **Authenticator application**: RFC 6238 TOTP (HMAC-SHA1, 6 digits, 30-second steps, one step of clock
   drift) via Otp.NET; the project implements no cryptographic algorithm itself. Enrollment starts with the
   user's password and a current emailed code (`POST /api/me/confirmation-code`), stores the shared secret
@@ -215,14 +224,15 @@ Each user chooses one second factor from their account:
   cannot enroll another one (`AuthenticatorAlreadyEnabled`, before the password is checked) until it returns
   to email, so a session and the password alone cannot change the second factor.
 
-Wrong codes are counted per account across logins, authenticator enrollment and removal, email changes, account
-deletion and blocked data consultations (`SecondFactorGuard`): after 5 failures the second factor locks for
-15 minutes (`TwoFactorLocked`) and, since only someone who knew the password could try those codes, the owner
-is emailed a security alert telling them to change the password. An accepted login code, or the code that
-returns the account to email, resets the counter; the other routes leave it as it is. These checks run with
-the account row locked and reloaded, so parallel attempts are counted one by one and an emailed code or a time
-step is accepted only once. Confirming a new authenticator enrollment is not counted: it needs the session and
-the secret just issued to that session after its password and emailed code.
+Wrong codes, one emailed for something else included, are counted per account across logins, authenticator
+enrollment and removal, email changes, account deletion, permission grants and blocked data consultations
+(`SecondFactorGuard`): after 5 failures the second factor locks for 15 minutes (`TwoFactorLocked`) and, since
+only someone who knew the password could try those codes, the owner is emailed a security alert telling them to
+change the password. An accepted login code, or the code that returns the account to email, resets the counter;
+the other routes leave it as it is. These checks run with the account row locked and reloaded, so parallel
+attempts are counted one by one and an emailed code or a time step is accepted only once. Confirming a new
+authenticator enrollment is not counted: it needs the session and the secret just issued to that session after
+its password and emailed code.
 
 An administrator can reset a user's second factor to email (`POST /api/users/{id}/two-factor/reset`) after
 re-entering their own password, which also lifts a second-factor lockout; the user is only notified when the
@@ -300,8 +310,20 @@ whether it executes, waits or is refused, and before it waits for a concurrency 
 the refetch that 1,000 open event pages send together when signups open; a request waiting for a route's own
 limit holds none of those 64.
 
+Accounts without a staff role also have a budget of 200 requests in 24 hours for the endpoints marked
+`[LastingWrite]`: signing up and leaving, withdrawing a consent, rating, editing a profile and adding or
+deleting a dependent. Each such request can leave a copy in the [data history](#data-history), which is kept for
+years, so without it one account could fill the database.
+
+nginx also caps what one address holds open: 1,200 requests, 200 of them with a body and 20 with a body that may
+not fit in memory (4 on the upload and email routes), out of 20,000 for the whole server. A client that sends
+its body slowly can therefore neither take every connection nor fill the temporary files. It refuses with 400 a
+path with an empty or dot segment or an encoded slash or dot, which Kestrel would normalize in another way than
+the rules that pick its limits.
+
 Requests rejected by nginx or the API answer 429 `TooManyRequests` with `Retry-After`: the time until the
-sliding window returns a permit, at most 60 seconds, when an API budget refuses them, and 1 second otherwise.
+sliding window returns a permit, at most 60 seconds (or an hour for the daily budget), when an API budget
+refuses them, and 1 second otherwise.
 These are per-instance controls; scaling API replicas multiplies aggregate capacity.
 
 ### CSRF
@@ -320,9 +342,9 @@ nothing that the token's holder could not already do.
 
 Erasing one's own account requires the current password and the second factor on `POST /api/me/deletion`
 (email code via `POST /api/me/confirmation-code`, or the authenticator code). `POST /api/me/confirmation-code`
-checks the password first and emails the login code: same stored code, lifetime and cooldown, so a code sent
-for any of its purposes (`AccountDeletion`, `EmailChange`, `AuthenticatorSetup`, which only change what the
-email names) or for a login is accepted by the others, and each still needs the password.
+checks the password first and emails a code for one purpose (`AccountDeletion`, `EmailChange`,
+`AuthenticatorSetup` or `PermissionGrant`), which its email names and which no other change or login accepts.
+It takes the place of any other emailed code of the account, with the same lifetime and cooldown.
 
 Deletion signs the caller out and removes the user, their dependents and their signups, terms decisions and
 [event ratings](#event-ratings). It is refused only to the initial administrator
@@ -357,10 +379,10 @@ recover the account.
   (`[SingleLine]`); lists in request bodies are bounded with `MaxLength`. Such input is answered
   `RequestValidationFailed` instead of failing in PostgreSQL, which refuses U+0000. `null` items of those
   lists are skipped.
-- A list `sort` parameter keeps only the first occurrence of each known key, so a request cannot grow the
-  query EF Core translates recursively.
-- Account emails must read as one mailbox: no whitespace, control character or `()<>[]:;,\"`
-  (`UserEmailInvalid`, answered as `RequestValidationFailed`).
+- A list `sort` parameter keeps only its first two distinct known keys: EF Core compiles a query for each
+  different ordering, so any order of every key would make each request compile one.
+- Account emails must read as one mailbox: no whitespace, control character, `()<>[]:;,\"` or empty part
+  between dots (`UserEmailInvalid`, answered as `RequestValidationFailed`).
 - The SPA refuses to send a request whose path the browser would rewrite (dot segments, backslashes,
   stripped tabs), because generated paths interpolate their parameters unencoded. Its detail routes only
   match GUID ids, since Vue Router decodes `%2F`, `%3F` and `%23` in params, and it treats an emailed
@@ -385,20 +407,21 @@ recover the account.
 
 ### Files and multipart requests
 
-Uploads are limited to 10 MiB; nginx also enforces a `12m` request-body limit and receives each body
-completely before forwarding it, so a slow sender never holds an API request slot. Kestrel refuses any
-other request body above 2 MiB, which no valid JSON request reaches; only the multipart upload and email
-endpoints raise it, to the upload limit plus 64 KiB.
+Uploads are limited to 10 MiB; nginx also enforces a `2m` request-body limit, `12m` on the upload and email
+routes, and receives each body completely before forwarding it, so a slow sender never holds an API request
+slot. Kestrel refuses any other request body above 2 MiB, which no valid JSON request reaches; only the
+multipart upload and email endpoints raise it, to the upload limit plus 64 KiB.
 
 Only JPEG, PNG and WebP are accepted, detected from their first bytes. No upload is stored as sent:
 `VipsImageProcessor` reads the dimensions from the header and refuses more than 50 megapixels before decoding
-(`FileUploadDimensionsTooLarge`), keeps only the libvips JPEG, PNG and WebP loaders enabled, decodes at most
-two uploads at a time, applies the EXIF orientation, converts to sRGB, drops every metadata block (EXIF with
-any GPS position, XMP, IPTC, color profile) and stores two WebP variants: the content, at most 2048 × 2048
-pixels, and a thumbnail at most 800 pixels wide, lossless when the image has an alpha channel. An upload no
-loader decodes is refused (`FileUploadInvalidImage`). The name it was sent with is discarded too, since it may
-name the people the image shows: the file is known only by its id, which the administration forms show, and
-the rich text editor inserts images with an empty `alt`.
+(`FileUploadDimensionsTooLarge`), refuses before that a PNG with more than 8 compressed metadata blocks, since
+reading the header would inflate them all (over 1 GB from a file under 1 MB), keeps only the libvips JPEG, PNG
+and WebP loaders enabled, decodes at most two uploads at a time, applies the EXIF orientation, converts to sRGB,
+drops every metadata block (EXIF with any GPS position, XMP, IPTC, color profile) and stores two WebP variants:
+the content, at most 2048 × 2048 pixels, and a thumbnail at most 800 pixels wide, lossless when the image has an
+alpha channel. An upload no loader decodes is refused (`FileUploadInvalidImage`). The name it was sent with is
+discarded too, since it may name the people the image shows: the file is known only by its id, which the
+administration forms show, and the rich text editor inserts images with an empty `alt`.
 
 The variants are saved under `/app/files` in the `api-files` volume, each written to a temporary entry,
 flushed to disk and only then moved to its name, which never replaces stored content. Files are served only by
@@ -477,7 +500,11 @@ lowercases addresses, strips sub-address tags and, only for Gmail/Googlemail, fo
 destination has three sets of burst/hourly/daily budgets, one for second-factor codes, one for password reset
 links and one for the rest, so registrations naming an address never stop its login codes or reset links. The
 mail anyone can ask for (everything but the second-factor codes) also shares one budget that never exceeds
-half of `SMTP_MAX_PER_MINUTE` over an hour, so a flood of it never stops a login code.
+half of `SMTP_MAX_PER_MINUTE` over an hour, so a flood of it never stops a login code. Registration mail and
+password reset links each have a daily budget of a fifth of `SMTP_MAX_PER_DAY`, so a flood of one leaves the
+other, the notices and the login codes their part of the day. Every code also counts against a daily budget of
+the client address that asked for it, whatever its kind and recipient, so a handful of accounts behind one
+address cannot spend the day's mail on login codes.
 
 Every other automatic email and every manual email is never refused by the guard: the outbox keeps one waiting
 message per address and topic, and the delivery worker paces each recipient with the same burst/hourly/daily
@@ -493,6 +520,8 @@ neither disabled nor configured (`EmailGuardOptions`); they are in-memory and re
 | Daily limit per address and budget                                                                | 50     |
 | Immediate budget of mail anyone can ask for, at most (900 with the default `SMTP_MAX_PER_MINUTE`) | 1,000  |
 | Sustained hourly budget of mail anyone can ask for, at most (900 with the default)                | 1,000  |
+| Daily budget of registration mail, and of password reset links (400 with the default)             | 20%    |
+| Daily budget of the codes one client address asks for                                             | 150    |
 | Maximum address budgets held in memory                                                            | 50,000 |
 | Idle-budget cleanup interval                                                                      | 5 min  |
 | Minimum interval between repeated guard alerts or outbox failures                                 | 15 min |
@@ -661,7 +690,7 @@ code cite only these laws.
   - the user's event ratings and the open sessions;
   - the audit entries the user ran or that name a household member as main or related entity, logins before
     the session included (time, action, outcome, kind of actor and client IP, without the IP when an
-    administrator ran it and never what else the entry touched).
+    administrator ran it and never what else the entry touched), the latest 10,000 at most.
 
   It never holds password or code hashes, authenticator secrets, the login challenge or lockout counters. It
   leaves out the data history, which nobody may use (LOPDGDD article 32); the email outbox, which only holds a
@@ -773,8 +802,8 @@ itself is the record, and neither does a change of excluded properties alone.
   Historized: users, signups, terms decisions and their history, news consent changes, ratings, events,
   activities, terms documents and their versions, news, partners, resources and file metadata (never the file).
   `ExcludedFromHistory()` keeps out the password hash, every code (an email change keeps only the address asked
-  for), authenticator secrets, the login challenge, lockouts, the last login, the row version and the pending
-  mark of a consent withdrawal notice.
+  for), authenticator secrets, the login challenge, lockouts, the last login, the row version, the pending
+  mark of a consent withdrawal notice and the current signature of a decision, which its own history keeps.
 - **Coverage**: historized rows change only through the change tracker, the only writes the recorder sees, so
   none escapes the history; the model and `DataHistoryConventionTests` enforce it.
 - **Entry**: `id` (UUID v7), `entity`, `occurred_at`, `subject_ids` and `payload`. `subject_ids` holds every
@@ -863,7 +892,9 @@ failed on, such as the path of a file under `/app/files`; the message is written
   console. `Default` is `Warning`, which also drops the framework's start and stop messages.
   `Microsoft.EntityFrameworkCore` is `None`: every EF Core failure is rethrown and recorded where it is caught,
   and its own entries would only repeat it, quote the SQL of a failing command (which can carry literal values)
-  and report expected unique-key races and deadlocks as errors. `Logging__LogLevel__<Category>` overrides a
+  and report expected unique-key races and deadlocks as errors. `Microsoft.AspNetCore.Antiforgery` is `None`
+  too: it logs an error with its stack trace for every CSRF cookie it cannot read, which any anonymous client
+  can send. `Logging__LogLevel__<Category>` overrides a
   category, but Compose forwards none; raising a framework category such as `Microsoft.AspNetCore` to
   `Information` would store requested paths and query strings in the diagnostic log.
 - **Security events**: only two events exist, both `Warning` and free of any user id:
@@ -929,7 +960,8 @@ are attributed to their account.
   hand over personal data on request (`IAuditedQuery`, `AuditQueryDecorator`), once they succeeded: the copy of
   an account, a signature, the roster and the badges of an event; and what the application detects by itself:
   an account or a second factor locked by wrong attempts (`PasswordLocked`, `TwoFactorLocked`) and a signed-in
-  account an authorization attribute refused (`AccessDenied`, without the endpoint, since no path is stored).
+  account an authorization attribute refused (`AccessDenied`, without the endpoint, since no path is stored;
+  at most 10 a minute per account, so repeating it cannot fill the log).
 - **Never recorded** (`IUnaudited`): saving or deleting an event rating, and what says nothing about security or
   an incident: abandoning a pending login, resending a login code or a verification link, featuring an event
   or a news item and the housekeeping of expired sessions, expired account changes and unused uploads.

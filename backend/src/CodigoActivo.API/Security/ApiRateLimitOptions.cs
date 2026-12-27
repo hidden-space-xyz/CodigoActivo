@@ -39,4 +39,11 @@ public sealed class ApiRateLimitOptions
     /// Gets or sets the file upload requests allowed per user.
     /// </summary>
     public int FileUploadRequestsPerMinutePerUser { get; set; } = 30;
+
+    /// <summary>
+    /// Gets or sets the requests to endpoints marked <see cref="LastingWriteAttribute"/> allowed in
+    /// 24 hours per account without a staff role, well above what a large household signs up,
+    /// rates and edits in a day.
+    /// </summary>
+    public int LastingWritesPerDayPerUser { get; set; } = 200;
 }

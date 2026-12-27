@@ -101,10 +101,11 @@ public sealed class ForgotPasswordCommandHandlerTests
         await AssertNeverLockedAsync();
     }
 
-    [Fact]
-    public async Task HandleAsyncDependentReturnsSuccessWithoutSending()
+    [Theory]
+    [MemberData(nameof(StatusesWithoutRecovery))]
+    public async Task HandleAsyncAccountThatCannotRecoverReturnsSuccessWithoutSending(Guid statusId)
     {
-        users.FindReturns(NewUser(statusId: KnownIds.UserStatusTypes.Dependent));
+        users.FindReturns(NewUser(statusId: statusId));
 
         var result = await sut.HandleAsync(
             new ForgotPasswordCommand("ana@test.com"),
@@ -114,6 +115,11 @@ public sealed class ForgotPasswordCommandHandlerTests
         result.IsSuccess.Should().BeTrue();
         emailSender.Sent.Should().BeEmpty();
         await AssertNeverLockedAsync();
+    }
+
+    public static TheoryData<Guid> StatusesWithoutRecovery()
+    {
+        return [KnownIds.UserStatusTypes.Dependent, KnownIds.UserStatusTypes.Pending];
     }
 
     [Fact]

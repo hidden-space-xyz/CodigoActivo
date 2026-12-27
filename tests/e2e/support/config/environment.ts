@@ -4,6 +4,7 @@ export const environment = {
   mailpitUrl: process.env.MAILPIT_URL ?? 'http://localhost:8125',
   initialAdminEmail: process.env.BOOTSTRAP_ADMIN_EMAIL ?? 'admin@e2e.codigoactivo.test',
   privacyOfficerEmail: 'privacy@e2e.codigoactivo.test',
+  administratorEmails: [1, 2, 3, 4, 5, 6].map((index) => `admin-${index}@e2e.codigoactivo.test`),
   clientAddressBase: Number(process.env.CLIENT_ADDRESS_BASE ?? '1'),
 } as const
 

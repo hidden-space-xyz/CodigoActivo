@@ -94,7 +94,13 @@ public sealed class RequestBlockedDataConsultationCodeCommandHandlerTests
         email.Recipient.Should().Be(new EmailRecipient(OfficerEmail, user.FirstName));
         email.Lifetime.Should().Be(options.ChallengeLifetime);
         emailSender.Sent.Should().ContainSingle().Which.ToAddress.Should().Be(OfficerEmail);
-        user.LoginCode.Hash.Should().Be(FakeOneTimeCodeHasher.Prefix + email.Code);
+        user.LoginCode.Hash.Should()
+            .Be(
+                FakeOneTimeCodeHasher.HashOf(
+                    SecondFactorPurpose.BlockedDataConsultation,
+                    email.Code!
+                )
+            );
         user.LoginCode.ExpiresAt.Should().Be(clock.UtcNow + options.ChallengeLifetime);
     }
 

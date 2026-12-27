@@ -23,8 +23,9 @@ public class EventTermsAcceptanceRepository(CodigoActivoDbContext context)
         CancellationToken ct = default
     )
     {
-        return await Set.Include(acceptance => acceptance.Changes)
-            .Where(acceptance => acceptance.EventId == eventId && acceptance.UserId == userId)
+        return await Set.Where(acceptance =>
+                acceptance.EventId == eventId && acceptance.UserId == userId
+            )
             .ToListAsync(ct);
     }
 
@@ -36,14 +37,13 @@ public class EventTermsAcceptanceRepository(CodigoActivoDbContext context)
         CancellationToken ct = default
     )
     {
-        return Set.Include(acceptance => acceptance.Changes)
-            .FirstOrDefaultAsync(
-                acceptance =>
-                    acceptance.EventId == eventId
-                    && acceptance.UserId == userId
-                    && acceptance.TermsDocumentId == termsDocumentId,
-                ct
-            );
+        return Set.FirstOrDefaultAsync(
+            acceptance =>
+                acceptance.EventId == eventId
+                && acceptance.UserId == userId
+                && acceptance.TermsDocumentId == termsDocumentId,
+            ct
+        );
     }
 
     /// <inheritdoc />

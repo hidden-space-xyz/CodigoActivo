@@ -1,5 +1,6 @@
 using System.Threading.RateLimiting;
 using CodigoActivo.API.Extensions;
+using CodigoActivo.Domain.Users;
 using Microsoft.AspNetCore.RateLimiting;
 
 namespace CodigoActivo.API.Security;
@@ -103,6 +104,35 @@ public static class ClientRequestRateLimiter
         ArgumentOutOfRangeException.ThrowIfLessThan(permitLimit, 1);
 
         return ForPolicy(policyName, context => SlidingWindow(IpKey(context), permitLimit));
+    }
+
+    /// <summary>
+    /// Creates the daily budget of the endpoints marked <see cref="LastingWriteAttribute"/>, one per
+    /// account without a staff role. Permits return hour by hour.
+    /// </summary>
+    /// <param name="permitLimit">Requests allowed per account in 24 hours.</param>
+    /// <returns>The partitioned limiter.</returns>
+    public static PartitionedRateLimiter<HttpContext> CreateLastingWrites(int permitLimit)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(permitLimit, 1);
+
+        return PartitionedRateLimiter.Create<HttpContext, string>(context =>
+            context.GetEndpoint()?.Metadata.GetMetadata<LastingWriteAttribute>() is not null
+            && context.User.GetUserId() is { } userId
+            && !context.User.HasStaffRole(StaffRole.Editor)
+                ? RateLimitPartition.GetSlidingWindowLimiter(
+                    $"user:{userId:N}",
+                    _ => new SlidingWindowRateLimiterOptions
+                    {
+                        PermitLimit = permitLimit,
+                        Window = TimeSpan.FromDays(1),
+                        SegmentsPerWindow = 24,
+                        QueueLimit = 0,
+                        AutoReplenishment = true,
+                    }
+                )
+                : RateLimitPartition.GetNoLimiter("unlimited")
+        );
     }
 
     private static PartitionedRateLimiter<HttpContext> ForPolicy(

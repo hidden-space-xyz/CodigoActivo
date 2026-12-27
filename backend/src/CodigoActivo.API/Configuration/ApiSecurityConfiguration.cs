@@ -62,6 +62,7 @@ internal static class ApiSecurityConfiguration
 
     private static void AddAuthentication(WebApplicationBuilder builder)
     {
+        builder.Services.AddSingleton<AccessDeniedThrottle>();
         builder
             .Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>
@@ -75,14 +76,22 @@ internal static class ApiSecurityConfiguration
                     );
                 options.Events.OnRedirectToAccessDenied = context =>
                 {
-                    context
-                        .HttpContext.RequestServices.GetRequiredService<AuditWriter>()
-                        .Write(
-                            new AuditDraft(AuditAction.AccessDenied, AuditOutcome.Rejected)
-                            {
-                                ErrorCode = nameof(ErrorCode.AccessDenied),
-                            }
-                        );
+                    var services = context.HttpContext.RequestServices;
+                    if (
+                        context.HttpContext.User.GetUserId() is { } userId
+                        && services.GetRequiredService<AccessDeniedThrottle>().TryEnter(userId)
+                    )
+                    {
+                        services
+                            .GetRequiredService<AuditWriter>()
+                            .Write(
+                                new AuditDraft(AuditAction.AccessDenied, AuditOutcome.Rejected)
+                                {
+                                    ErrorCode = nameof(ErrorCode.AccessDenied),
+                                }
+                            );
+                    }
+
                     return context.HttpContext.WriteApiErrorAsync(
                         ApiError.Forbidden(ErrorCode.AccessDenied)
                     );

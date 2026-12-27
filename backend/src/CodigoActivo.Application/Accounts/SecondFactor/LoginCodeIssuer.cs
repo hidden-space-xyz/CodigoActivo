@@ -39,7 +39,13 @@ public sealed class LoginCodeIssuer(
     /// <returns>A task whose result indicates success or contains the application error.</returns>
     public Task<Result> IssueAsync(User user, DateTimeOffset now, CancellationToken ct)
     {
-        return IssueCoreAsync(user, now, accountEmails.SendLoginCodeEmailAsync, ct);
+        return IssueCoreAsync(
+            user,
+            SecondFactorPurpose.Login,
+            now,
+            accountEmails.SendLoginCodeEmailAsync,
+            ct
+        );
     }
 
     /// <summary>
@@ -62,6 +68,7 @@ public sealed class LoginCodeIssuer(
     {
         return IssueCoreAsync(
             user,
+            SecondFactorCodes.Authorizes(purpose),
             now,
             (recipient, code, cancellation) =>
                 accountEmails.SendConfirmationCodeEmailAsync(
@@ -91,6 +98,7 @@ public sealed class LoginCodeIssuer(
     {
         return IssueCoreAsync(
             user,
+            SecondFactorPurpose.BlockedDataConsultation,
             now,
             accountEmails.SendBlockedDataConsultationCodeEmailAsync,
             ct
@@ -125,6 +133,7 @@ public sealed class LoginCodeIssuer(
 
     private async Task<Result> IssueCoreAsync(
         User user,
+        SecondFactorPurpose purpose,
         DateTimeOffset now,
         Func<User, string, CancellationToken, Task> send,
         CancellationToken ct
@@ -151,7 +160,11 @@ public sealed class LoginCodeIssuer(
             return Error.Conflict(ApplicationErrorCode.EmailSendFailed);
         }
 
-        return user.IssueLoginCode(codeHasher.Hash(code), now, options.ChallengeLifetime);
+        return user.IssueLoginCode(
+            codeHasher.Hash(SecondFactorCodes.For(purpose, code)),
+            now,
+            options.ChallengeLifetime
+        );
     }
 
     private static string GenerateCode()

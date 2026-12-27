@@ -1,4 +1,5 @@
 using CodigoActivo.Application.Abstractions.Email;
+using CodigoActivo.Application.Abstractions.Security;
 using CodigoActivo.Application.Abstractions.Time;
 using CodigoActivo.Infrastructure.Diagnostics;
 using Microsoft.Extensions.Logging;
@@ -13,14 +14,18 @@ namespace CodigoActivo.Infrastructure.Communication;
 /// </summary>
 /// <param name="outbox">Outbox the accepted message is stored in for background delivery.</param>
 /// <param name="options">Email guard limits applied before a code is stored.</param>
-/// <param name="smtp">SMTP provider pace, which caps the budget of mail anyone can ask for.</param>
+/// <param name="smtp">
+/// SMTP provider pace and daily limit, which cap the budgets of mail anyone can ask for.
+/// </param>
 /// <param name="clock">Clock used to obtain consistent application timestamps.</param>
+/// <param name="origin">Client address of the current request, which has a budget of its own.</param>
 /// <param name="logger">Logger used to record operational diagnostics.</param>
 public sealed class ThrottledEmailSender(
     IEmailOutbox outbox,
     EmailGuardOptions options,
     SmtpOptions smtp,
     IClock clock,
+    IRequestOrigin origin,
     ILogger<ThrottledEmailSender> logger
 ) : IEmailSender
 {
@@ -49,7 +54,11 @@ public sealed class ThrottledEmailSender(
 
         if (EmailQueueOptions.IsGuarded(message.Kind))
         {
-            var decision = limiter.TryConsume(message.Kind, message.ToAddress);
+            var decision = limiter.TryConsume(
+                message.Kind,
+                message.ToAddress,
+                origin.ClientAddress
+            );
             Report(decision);
 
             if (decision.Scope is not EmailLimitScope.None)

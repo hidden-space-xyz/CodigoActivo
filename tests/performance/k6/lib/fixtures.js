@@ -136,7 +136,10 @@ export function seedSignups(admin, members, fixtures) {
     })
     admin.session.patch('/api/activities/{activityId}/{userId}/change-status', {
       route: { activityId, userId: session.userId },
-      json: { assignmentStatusId: LOOKUPS.statuses.confirmed },
+      json: {
+        assignmentStatusId: LOOKUPS.statuses.confirmed,
+        activityRoleTypeId: LOOKUPS.roles.participant,
+      },
     })
   }
   admin.session.patch('/api/activities/{activityId}/{userId}/change-role', {

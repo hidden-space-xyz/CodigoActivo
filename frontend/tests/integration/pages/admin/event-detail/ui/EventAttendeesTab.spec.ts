@@ -471,7 +471,7 @@ describe('EventAttendeesTab', () => {
     expect(changes).toEqual([
       {
         path: '/api/activities/act-2/user-2/change-status',
-        body: { assignmentStatusId: 'status-2' },
+        body: { assignmentStatusId: 'status-2', activityRoleTypeId: 'role-1' },
       },
     ])
 

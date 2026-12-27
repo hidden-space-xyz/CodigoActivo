@@ -100,16 +100,8 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     { scope: 'worker' },
   ],
   administrators: [
-    async ({ anonymousApi, mailbox, initialAdmin, clientAddress }, use) => {
-      const roster = new AdminRoster(async () => {
-        const account = await createAccount(
-          { label: 'admin', type: 'member', admin: true },
-          anonymousApi,
-          mailbox,
-          initialAdmin,
-        )
-        return actorFor(account, mailbox, clientAddress)
-      })
+    async ({ clientAddress }, use, { parallelIndex }) => {
+      const roster = await AdminRoster.open(clientAddress, parallelIndex)
       await use(roster)
       await roster.dispose()
     },
@@ -184,7 +176,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     WORKER_SETUP,
   ],
   admin: async ({ administrators }, use) => {
-    await use(await administrators.next())
+    await use(administrators.next())
   },
   extraHTTPHeaders: async ({ clientAddress }, use) => {
     await use({ 'X-Forwarded-For': clientAddress })

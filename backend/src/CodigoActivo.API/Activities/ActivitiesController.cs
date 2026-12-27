@@ -1,6 +1,7 @@
 using CodigoActivo.API.Activities.Contracts;
 using CodigoActivo.API.Attributes;
 using CodigoActivo.API.Controllers.Abstractions;
+using CodigoActivo.API.Security;
 using CodigoActivo.Application.Abstractions.Messaging;
 using CodigoActivo.Application.Abstractions.Querying;
 using CodigoActivo.Application.Activities.Commands;
@@ -290,6 +291,7 @@ public class ActivitiesController : ApiControllerBase
     /// <param name="ct">Cancellation token used to stop the asynchronous operation.</param>
     /// <returns>An HTTP response containing the signup, or an error response.</returns>
     [HttpPatch("{activityId:guid}/{userId:guid}/assign")]
+    [LastingWrite]
     [AllowOnlySelf(AdministratorsAllowed = false)]
     public async Task<ActionResult<AssignmentResponse>> AssignAsync(
         Guid activityId,
@@ -324,6 +326,7 @@ public class ActivitiesController : ApiControllerBase
     /// <param name="ct">Cancellation token used to stop the asynchronous operation.</param>
     /// <returns>An HTTP response containing the signups made now, or an error response.</returns>
     [HttpPost("{activityId:guid}/assign-household")]
+    [LastingWrite]
     [Authorize]
     public async Task<ActionResult<IReadOnlyList<AssignmentResponse>>> AssignHouseholdAsync(
         Guid activityId,
@@ -355,6 +358,7 @@ public class ActivitiesController : ApiControllerBase
     /// <param name="ct">Cancellation token used to stop the asynchronous operation.</param>
     /// <returns>A 204 response, or an error response.</returns>
     [HttpPatch("{activityId:guid}/{userId:guid}/unassign")]
+    [LastingWrite]
     [AllowOnlySelf]
     public async Task<IActionResult> UnassignAsync(
         Guid activityId,

@@ -63,6 +63,17 @@ public sealed class NewsConsentTests
     }
 
     [Fact]
+    public void ApplyProfileChangeWithTheSameDetailsLeavesTheAccountUntouched()
+    {
+        var account = Account(newsConsent: true);
+
+        ApplyProfile(account, Details(newsConsent: true));
+
+        account.UpdatedAt.Should().BeNull("an update would add a copy to the data history");
+        account.PullDomainEvents().Should().BeEmpty();
+    }
+
+    [Fact]
     public void CreateIndependentWithoutConsentRecordsNoChange()
     {
         Account(newsConsent: false).NewsConsentChanges.Should().BeEmpty();

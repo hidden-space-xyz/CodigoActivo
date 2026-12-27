@@ -22,11 +22,17 @@ const props = defineProps<{
   saving: boolean
   /** Rejection reported by the parent, such as an incorrect password; empty hides it. */
   error: string
+  /** The caller reads codes from an authenticator application, so none is emailed. */
+  authenticator: boolean
+  /** Shows a loading state on the button that emails the code. */
+  sendingCode: boolean
 }>()
 
 const emit = defineEmits<{
-  /** Fired with the chosen staff role and the caller's password, `null` when it is `None`. */
-  submit: [staffRole: StaffRole, currentPassword: string | null]
+  /** Fired with the chosen staff role and the caller's password and code, `null` for `None`. */
+  submit: [staffRole: StaffRole, currentPassword: string | null, code: string | null]
+  /** Fired with the caller's password when they ask for the emailed code. */
+  requestCode: [currentPassword: string]
 }>()
 
 const staffRole = ref<StaffRole>('None')
@@ -35,8 +41,9 @@ watch(visible, (open) => {
   if (open) staffRole.value = props.user?.staffRole ?? 'None'
 })
 
-function confirm(currentPassword: string): void {
-  emit('submit', staffRole.value, staffRole.value === 'None' ? null : currentPassword)
+function confirm(currentPassword: string, code: string): void {
+  if (staffRole.value === 'None') emit('submit', 'None', null, null)
+  else emit('submit', staffRole.value, currentPassword, code)
 }
 </script>
 
@@ -52,6 +59,10 @@ function confirm(currentPassword: string): void {
     :saving="saving"
     :error="error"
     :passwordless="staffRole === 'None'"
+    with-code
+    :authenticator="authenticator"
+    :sending-code="sendingCode"
+    @request-code="emit('requestCode', $event)"
     @submit="confirm"
   >
     <FormField for="staff-role" :label="$t('pages.admin.users.staffRole.label')">

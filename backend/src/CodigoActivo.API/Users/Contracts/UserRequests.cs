@@ -20,9 +20,14 @@ namespace CodigoActivo.API.Users.Contracts;
 /// Password of the initial administrator. Required to give a role; ignored when the user is left
 /// without one.
 /// </param>
+/// <param name="Code">
+/// Current second-factor code of the initial administrator, required and ignored like the password:
+/// emailed for <c>PermissionGrant</c> or shown by the authenticator application.
+/// </param>
 public record SetStaffRoleRequest(
     [property: JsonRequired] [EnumDataType(typeof(StaffRole))] StaffRole StaffRole,
-    [MaxLength(128)] string? CurrentPassword
+    [MaxLength(128)] string? CurrentPassword,
+    [MaxLength(16)] string? Code = null
 )
 {
     /// <summary>
@@ -32,7 +37,7 @@ public record SetStaffRoleRequest(
     /// <returns>The command.</returns>
     public SetStaffRoleCommand ToCommand(UserId userId)
     {
-        return new SetStaffRoleCommand(userId, StaffRole.ToDomain(), CurrentPassword);
+        return new SetStaffRoleCommand(userId, StaffRole.ToDomain(), CurrentPassword, Code);
     }
 }
 
@@ -43,7 +48,14 @@ public record SetStaffRoleRequest(
 /// <param name="CurrentPassword">
 /// Password of the initial administrator, re-entered to authorize it.
 /// </param>
-public record DesignatePrivacyOfficerRequest([Required] [MaxLength(128)] string CurrentPassword)
+/// <param name="Code">
+/// Current second-factor code of the initial administrator, emailed for <c>PermissionGrant</c> or
+/// shown by the authenticator application.
+/// </param>
+public record DesignatePrivacyOfficerRequest(
+    [Required] [MaxLength(128)] string CurrentPassword,
+    [Required] [MaxLength(16)] string Code
+)
 {
     /// <summary>
     /// Builds the command that designates the account.
@@ -52,7 +64,7 @@ public record DesignatePrivacyOfficerRequest([Required] [MaxLength(128)] string 
     /// <returns>The command.</returns>
     public DesignatePrivacyOfficerCommand ToCommand(UserId userId)
     {
-        return new DesignatePrivacyOfficerCommand(userId, CurrentPassword);
+        return new DesignatePrivacyOfficerCommand(userId, CurrentPassword, Code);
     }
 }
 

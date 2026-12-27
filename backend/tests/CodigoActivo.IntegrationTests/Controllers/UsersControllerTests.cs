@@ -1295,7 +1295,11 @@ public sealed class UsersControllerTests(CodigoActivoWebAppFactory factory)
         var superadmin = await LoginAsAdminAsync();
         using var response = await superadmin.PatchJsonAsync(
             $"/api/users/{userId}/staff-role",
-            new SetStaffRoleRequest(staffRole, TestSeedData.Password),
+            new SetStaffRoleRequest(
+                staffRole,
+                TestSeedData.Password,
+                await PermissionCodeAsync(superadmin)
+            ),
             Ct
         );
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -1320,7 +1324,11 @@ public sealed class UsersControllerTests(CodigoActivoWebAppFactory factory)
 
         var response = await client.PatchJsonAsync(
             $"/api/users/{TestSeedData.Users.MemberId}/staff-role",
-            new SetStaffRoleRequest(requested, TestSeedData.Password),
+            new SetStaffRoleRequest(
+                requested,
+                TestSeedData.Password,
+                await PermissionCodeAsync(client)
+            ),
             Ct
         );
 
@@ -1359,7 +1367,11 @@ public sealed class UsersControllerTests(CodigoActivoWebAppFactory factory)
 
         var response = await client.PatchJsonAsync(
             $"/api/users/{TestSeedData.Users.MemberChildId}/staff-role",
-            new SetStaffRoleRequest(StaffRoleContract.Editor, TestSeedData.Password),
+            new SetStaffRoleRequest(
+                StaffRoleContract.Editor,
+                TestSeedData.Password,
+                await PermissionCodeAsync(client)
+            ),
             Ct
         );
 
@@ -1377,7 +1389,11 @@ public sealed class UsersControllerTests(CodigoActivoWebAppFactory factory)
 
         var response = await client.PatchJsonAsync(
             $"/api/users/{TestSeedData.Users.PendingId}/staff-role",
-            new SetStaffRoleRequest(StaffRoleContract.Administrator, TestSeedData.Password),
+            new SetStaffRoleRequest(
+                StaffRoleContract.Administrator,
+                TestSeedData.Password,
+                await PermissionCodeAsync(client)
+            ),
             Ct
         );
 
@@ -1455,7 +1471,11 @@ public sealed class UsersControllerTests(CodigoActivoWebAppFactory factory)
 
         var response = await editor.PatchJsonAsync(
             $"/api/users/{TestSeedData.Users.MemberId}/staff-role",
-            new SetStaffRoleRequest(StaffRoleContract.Administrator, TestSeedData.Password),
+            new SetStaffRoleRequest(
+                StaffRoleContract.Administrator,
+                TestSeedData.Password,
+                "000000"
+            ),
             Ct
         );
 
@@ -1515,7 +1535,10 @@ public sealed class UsersControllerTests(CodigoActivoWebAppFactory factory)
 
         using var response = await superadmin.PostJsonAsync(
             $"/api/users/{TestSeedData.Users.MemberId}/privacy-officer",
-            new DesignatePrivacyOfficerRequest(TestSeedData.Password),
+            new DesignatePrivacyOfficerRequest(
+                TestSeedData.Password,
+                await PermissionCodeAsync(superadmin)
+            ),
             Ct
         );
         using var memberAccess = await member.GetAsync(TestUri.Rel(BlockedDataAccessUrl), Ct);
@@ -1540,7 +1563,7 @@ public sealed class UsersControllerTests(CodigoActivoWebAppFactory factory)
 
         using var response = await another.PostJsonAsync(
             $"/api/users/{TestSeedData.Users.MemberId}/privacy-officer",
-            new DesignatePrivacyOfficerRequest(TestSeedData.Password),
+            new DesignatePrivacyOfficerRequest(TestSeedData.Password, "000000"),
             Ct
         );
 
@@ -1555,7 +1578,7 @@ public sealed class UsersControllerTests(CodigoActivoWebAppFactory factory)
 
         using var response = await superadmin.PostJsonAsync(
             $"/api/users/{TestSeedData.Users.MemberId}/privacy-officer",
-            new DesignatePrivacyOfficerRequest("Wr0ngPass!23"),
+            new DesignatePrivacyOfficerRequest("Wr0ngPass!23", "000000"),
             Ct
         );
 
@@ -1570,7 +1593,10 @@ public sealed class UsersControllerTests(CodigoActivoWebAppFactory factory)
 
         using var response = await superadmin.PostJsonAsync(
             $"/api/users/{TestSeedData.Users.MemberChildId}/privacy-officer",
-            new DesignatePrivacyOfficerRequest(TestSeedData.Password),
+            new DesignatePrivacyOfficerRequest(
+                TestSeedData.Password,
+                await PermissionCodeAsync(superadmin)
+            ),
             Ct
         );
 
@@ -1585,7 +1611,10 @@ public sealed class UsersControllerTests(CodigoActivoWebAppFactory factory)
         var superadmin = await LoginAsAdminAsync();
         using var designated = await superadmin.PostJsonAsync(
             $"/api/users/{TestSeedData.Users.MemberId}/privacy-officer",
-            new DesignatePrivacyOfficerRequest(TestSeedData.Password),
+            new DesignatePrivacyOfficerRequest(
+                TestSeedData.Password,
+                await PermissionCodeAsync(superadmin)
+            ),
             Ct
         );
         designated.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -1622,7 +1651,10 @@ public sealed class UsersControllerTests(CodigoActivoWebAppFactory factory)
 
         using var response = await superadmin.PostJsonAsync(
             $"/api/users/{TestSeedData.Users.MemberId}/privacy-officer",
-            new DesignatePrivacyOfficerRequest(TestSeedData.Password),
+            new DesignatePrivacyOfficerRequest(
+                TestSeedData.Password,
+                await PermissionCodeAsync(superadmin)
+            ),
             Ct
         );
 
@@ -1637,14 +1669,21 @@ public sealed class UsersControllerTests(CodigoActivoWebAppFactory factory)
         var superadmin = await LoginAsAdminAsync();
         using var designated = await superadmin.PostJsonAsync(
             $"/api/users/{TestSeedData.Users.MemberId}/privacy-officer",
-            new DesignatePrivacyOfficerRequest(TestSeedData.Password),
+            new DesignatePrivacyOfficerRequest(
+                TestSeedData.Password,
+                await PermissionCodeAsync(superadmin)
+            ),
             Ct
         );
         designated.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         var response = await superadmin.PatchJsonAsync(
             $"/api/users/{TestSeedData.Users.MemberId}/staff-role",
-            new SetStaffRoleRequest(StaffRoleContract.Editor, TestSeedData.Password),
+            new SetStaffRoleRequest(
+                StaffRoleContract.Editor,
+                TestSeedData.Password,
+                await PermissionCodeAsync(superadmin)
+            ),
             Ct
         );
 
@@ -1667,7 +1706,11 @@ public sealed class UsersControllerTests(CodigoActivoWebAppFactory factory)
 
         var response = await superadmin.PatchJsonAsync(
             $"/api/users/{TestSeedData.Users.MemberId}/staff-role",
-            new SetStaffRoleRequest(StaffRoleContract.Editor, TestSeedData.Password),
+            new SetStaffRoleRequest(
+                StaffRoleContract.Editor,
+                TestSeedData.Password,
+                await PermissionCodeAsync(superadmin)
+            ),
             Ct
         );
 

@@ -7,4 +7,5 @@
 
 export interface DesignatePrivacyOfficerRequest {
   currentPassword: string;
+  code: string;
 }

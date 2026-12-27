@@ -29,6 +29,13 @@ public static class RepositoryStubs
         categories
             .GetByIdAsync(Arg.Any<InventoryCategoryId>(), Arg.Any<CancellationToken>())
             .Returns(category);
+        categories
+            .GetWithEntryAsync(
+                Arg.Any<InventoryCategoryId>(),
+                Arg.Any<InventoryEntryId?>(),
+                Arg.Any<CancellationToken>()
+            )
+            .Returns(category);
     }
 
     public static void Finds(this IPartnerRepository partners, Partner? partner)

@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { watch } from 'vue'
 
-import { PASSWORD_MAX_LENGTH } from '@/shared/config'
+import { PASSWORD_MAX_LENGTH, TWO_FACTOR_CODE_MAX_LENGTH } from '@/shared/config'
 import { useForm } from '@/shared/lib/form'
+import { BrandButton } from '@/shared/ui/brand-button'
 import { FormDialog } from '@/shared/ui/form-dialog'
 import { FormField } from '@/shared/ui/form-field'
 
 import { readAdminPasswordDraft, toAdminPasswordDraft } from '../model/admin-password-form'
 
-/** Opens the dialog; the password is discarded whenever it opens or closes. */
+/** Opens the dialog; the password and the code are discarded whenever it opens or closes. */
 const visible = defineModel<boolean>('visible', { required: true })
 
 const props = defineProps<{
@@ -26,13 +27,21 @@ const props = defineProps<{
   saving: boolean
   /** Rejection reported by the parent, such as an incorrect password; empty hides it. */
   error: string
-  /** Hides the password field for a choice that needs none; `submit` then carries `''`. */
+  /** Hides both fields for a choice that needs neither; `submit` then carries `''`. */
   passwordless?: boolean
+  /** Also asks for a second-factor code, which outlives neither the action nor its purpose. */
+  withCode?: boolean
+  /** The admin reads codes from an authenticator application, so none is emailed. */
+  authenticator?: boolean
+  /** Shows a loading state on the button that emails the code. */
+  sendingCode?: boolean
 }>()
 
 const emit = defineEmits<{
-  /** Fired with the signed-in admin's password, empty only when `passwordless`. */
-  submit: [currentPassword: string]
+  /** Fired with the signed-in admin's password, empty only when `passwordless`, and the code. */
+  submit: [currentPassword: string, code: string]
+  /** Fired with the password when the admin asks for the emailed code. */
+  requestCode: [currentPassword: string]
 }>()
 
 defineSlots<{
@@ -40,7 +49,10 @@ defineSlots<{
   default?: () => unknown
 }>()
 
-const form = useForm({ initial: toAdminPasswordDraft, read: readAdminPasswordDraft })
+const form = useForm({
+  initial: toAdminPasswordDraft,
+  read: (typed) => readAdminPasswordDraft(typed, props.withCode),
+})
 const { draft, errors, invalid } = form
 
 watch(visible, () => {
@@ -49,11 +61,16 @@ watch(visible, () => {
 
 function confirm(): void {
   if (props.passwordless) {
-    emit('submit', '')
+    emit('submit', '', '')
     return
   }
-  const password = form.submit()
-  if (password) emit('submit', password)
+  const typed = form.submit()
+  if (typed) emit('submit', typed.password, typed.code)
+}
+
+function askForCode(): void {
+  if (draft.password) emit('requestCode', draft.password)
+  else form.submit()
 }
 </script>
 
@@ -87,6 +104,37 @@ function confirm(): void {
         :maxlength="PASSWORD_MAX_LENGTH"
       />
     </FormField>
+    <template v-if="withCode && !passwordless">
+      <p v-if="authenticator" class="form__message">
+        {{ $t('pages.admin.users.adminPassword.authenticatorHint') }}
+      </p>
+      <BrandButton
+        v-else
+        variant="link"
+        data-testid="admin-password-send-code"
+        :loading="sendingCode"
+        @click="askForCode"
+      >
+        {{ $t('pages.admin.users.adminPassword.sendCode') }}
+      </BrandButton>
+      <FormField
+        v-slot="{ control }"
+        :for="`${inputId}-code`"
+        :label="$t('common.verificationCode')"
+        :invalid="invalid('code')"
+        :error="errors.code"
+        error-testid="admin-password-code-error"
+      >
+        <el-input
+          v-model="draft.code"
+          v-bind="control"
+          data-testid="admin-password-code"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          :maxlength="TWO_FACTOR_CODE_MAX_LENGTH"
+        />
+      </FormField>
+    </template>
   </FormDialog>
 </template>
 
