@@ -117,7 +117,7 @@ public sealed class HandlerRegistrationTests
     }
 
     [Fact]
-    public void AddCodigoActivoCommandsRunThroughTheirDurationLoggingAuditValidationAndTheUnitOfWork()
+    public void AddCodigoActivoCommandsRunThroughLoggingAuditValidationAndTheUnitOfWork()
     {
         using var provider = BuildServices().BuildServiceProvider();
         using var scope = provider.CreateScope();
@@ -132,7 +132,6 @@ public sealed class HandlerRegistrationTests
         Decorators(resolved)
             .Should()
             .Equal(
-                typeof(UniformDurationCommandDecorator<,>),
                 typeof(LoggingCommandDecorator<,>),
                 typeof(AuditCommandDecorator<,>),
                 typeof(ValidationCommandDecorator<,>),

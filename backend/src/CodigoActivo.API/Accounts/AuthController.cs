@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using CodigoActivo.API.Accounts.Contracts;
+using CodigoActivo.API.Attributes;
 using CodigoActivo.API.Contracts;
 using CodigoActivo.API.Controllers.Abstractions;
 using CodigoActivo.API.Diagnostics;
@@ -65,6 +66,7 @@ public class AuthController : ApiControllerBase
     /// <param name="ct">Cancellation token used to stop the asynchronous operation.</param>
     /// <returns>A 204 response, or an error response.</returns>
     [HttpPost("register")]
+    [UniformDuration]
     [AllowAnonymous]
     [EnableRateLimiting(SecurityPolicies.Credentials)]
     [PasswordHashing]
@@ -112,6 +114,7 @@ public class AuthController : ApiControllerBase
     /// <param name="ct">Cancellation token used to stop the asynchronous operation.</param>
     /// <returns>A 204 response, or an error response.</returns>
     [HttpPost("resend-verification")]
+    [UniformDuration]
     [AllowAnonymous]
     [EnableRateLimiting(SecurityPolicies.Credentials)]
     public async Task<ActionResult> ResendVerificationAsync(
@@ -159,6 +162,7 @@ public class AuthController : ApiControllerBase
     /// <param name="ct">Cancellation token used to stop the asynchronous operation.</param>
     /// <returns>A 204 response, or an error response.</returns>
     [HttpPost("forgot-password")]
+    [UniformDuration]
     [AllowAnonymous]
     [EnableRateLimiting(SecurityPolicies.Credentials)]
     public async Task<ActionResult> ForgotPasswordAsync(

@@ -161,7 +161,10 @@ public sealed class LoginCodeIssuer(
         }
 
         return user.IssueLoginCode(
-            codeHasher.Hash(SecondFactorCodes.For(purpose, code)),
+            SecondFactorCodes.Stored(
+                purpose,
+                codeHasher.Hash(SecondFactorCodes.For(purpose, code))
+            ),
             now,
             options.ChallengeLifetime
         );

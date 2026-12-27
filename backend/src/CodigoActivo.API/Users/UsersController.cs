@@ -268,6 +268,7 @@ public class UsersController : ApiControllerBase
     /// <param name="ct">Cancellation token used to stop the asynchronous operation.</param>
     /// <returns>A 204 response, or an error response.</returns>
     [HttpPatch("{userId:guid}/password")]
+    [LastingWrite]
     [AllowOnlySelf]
     [EnableRateLimiting(SecurityPolicies.Credentials)]
     [PasswordHashing]

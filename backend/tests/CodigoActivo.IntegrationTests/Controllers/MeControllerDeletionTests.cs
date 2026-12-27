@@ -348,6 +348,22 @@ public sealed class MeControllerDeletionTests(CodigoActivoWebAppFactory factory)
     }
 
     [Fact]
+    public async Task LoginRightAfterAskingForADeletionCodeEmailsACodeThatCompletesIt()
+    {
+        await SignedInMemberWithCodeAsync();
+        Factory.EmailSender.ForgetLoginCodes();
+        var another = CreateClient();
+
+        await PassPasswordStepAsync(another, TestSeedData.MemberCredentials);
+        var user = await CompleteTwoFactorAsync(
+            another,
+            Factory.EmailSender.LastLoginCodeSentTo(TestSeedData.MemberEmail)
+        );
+
+        user.Id.Should().Be(TestSeedData.Users.MemberId);
+    }
+
+    [Fact]
     public async Task ConfirmationCodeWithoutPurposeReturnsValidationErrorWithoutEmailing()
     {
         var client = await LoginAsMemberAsync();

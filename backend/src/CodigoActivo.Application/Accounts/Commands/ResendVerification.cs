@@ -12,7 +12,7 @@ namespace CodigoActivo.Application.Accounts.Commands;
 /// <param name="Email">Email of the account waiting for its verification.</param>
 public sealed record ResendVerificationCommand(
     [property: Required, EmailAddress, MaxLength(256)] string Email
-) : ICommand<Result>, IUnaudited, IUniformDurationCommand;
+) : ICommand<Result>, IUnaudited;
 
 /// <summary>
 /// Executes the command that emails a new verification link, replacing the previous one.

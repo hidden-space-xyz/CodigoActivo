@@ -9,7 +9,7 @@ public sealed class FakeOneTimeCodeHasher : IOneTimeCodeHasher
 
     public static string HashOf(SecondFactorPurpose purpose, string code)
     {
-        return Prefix + $"{purpose}:{code}".ToLowerInvariant();
+        return $"{purpose}:{Prefix}" + $"{purpose}:{code}".ToLowerInvariant();
     }
 
     public static string HashOf(ConfirmationCodePurpose purpose, string code)

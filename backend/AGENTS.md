@@ -73,7 +73,7 @@ this file leaves out; each failing test or diagnostic names the rule it guards.
 - Read deployment settings through `Settings` and `AddValidatedOptions` so an unusable value stops the start
   instead of falling back. Register options whose values are fixed in code with `AddFixedOptions`, which no
   setting can reach (`FixedOptionsTests`); it is internal to Composition, so the API registers its
-  `ApiRateLimitOptions` as a plain singleton.
+  `ApiRateLimitOptions` and `UniformDurationOptions` as plain singletons.
 
 ## Tests
 
@@ -87,10 +87,10 @@ this file leaves out; each failing test or diagnostic names the rule it guards.
   works on its own database, copied from a template migrated once (`PostgresDatabaseFixture`, or
   `Factory.Database` for classes on `CodigoActivoWebAppFactory`), so classes run in parallel and the tests of a
   class run one after another.
-- The test host lifts the email guard and request rate limits (exercise them with the factory's
-  `WithEmailGuard`/`WithRateLimits`), delivers the email outbox inline instead of running the background worker
-  (tests that queue mail indirectly or advance the clock to a scheduled retry call
-  `Factory.DrainEmailOutboxAsync()`), runs no scheduled job on its own, and never downloads the disposable
+- The test host lifts the email guard, the request rate limits and the uniform durations (exercise them with the
+  factory's `WithEmailGuard`/`WithRateLimits`/`WithUniformDuration`), delivers the email outbox inline instead
+  of running the background worker (tests that queue mail indirectly or advance the clock to a scheduled retry
+  call `Factory.DrainEmailOutboxAsync()`), runs no scheduled job on its own, and never downloads the disposable
   email domain list, so every domain is accepted unless a test seeds `disposable_email_domains`.
 - The k6 performance suite in `tests/performance/` at the repository root sends the requests the SPA sends when
   its pages open. Give a new or renamed endpoint that such a page requests a latency budget and add the request

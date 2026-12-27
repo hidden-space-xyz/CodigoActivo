@@ -6,6 +6,7 @@ const BUDGETS = {
   write: 500,
   heavy: 1000,
   credential: 1000,
+  registration: 1500,
   upload: 2000,
 }
 
@@ -114,8 +115,8 @@ const endpoints = {
     'PATCH /api/auth/{userId}/verify',
     'POST /api/auth/login',
     'POST /api/auth/login/two-factor',
-    'POST /api/auth/register',
   ],
+  registration: ['POST /api/auth/register'],
   upload: ['POST /api/files'],
 }
 

@@ -307,6 +307,16 @@ describe('nginx request bodies', () => {
     expect([server, ...uploads].map(kept)).toEqual([40, 48])
   })
 
+  it('repeats on the upload routes the other limits of the server, which nginx does not inherit', () => {
+    const shared = (block: NginxBlock) =>
+      statementsOf(block.ownStatements, 'limit_conn').filter(
+        (statement) => !statement.includes('codigoactivo_large_bodies_per_ip'),
+      )
+
+    expect(shared(server)).toHaveLength(3)
+    expect(uploads.map(shared)).toEqual([shared(server)])
+  })
+
   it('counts a body as large unless its stated length fits in memory, and a request without one never', () => {
     const block = mapBlock('$codigoactivo_large_body_client')
     const small = mapKeyRegex(onlyRegexEntry(block))

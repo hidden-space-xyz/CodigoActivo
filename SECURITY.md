@@ -105,6 +105,11 @@ it and must not be deployed. Every security, abuse and retention value is
 - Before looking the address up, registration refuses invalid details and a disposable domain
   (`DisposableEmailNotAllowed`), which depend only on the request, and hashes the password, so every other
   outcome costs the same Argon2 work.
+- What those three routes do afterwards takes longer in some cases, such as erasing one household and storing
+  another, so their 204 never leaves before a minimum above the longest one (`[UniformDuration]`): 1 second for
+  registration, which also hashes a password, and 300 ms for the other two. It counts from the start of the
+  action, so a wait for a permit does not use it up, and the response waits after giving back the permits of the
+  request, so waiting registrations never hold up a login (`UniformDurationTests`).
 - An account still unverified 24 hours after registering is erased with its dependents, keeping their data
   history, by `PurgeUnverifiedAccounts` (hourly).
 - Only someone who knows an account's password learns its state: after a correct password, the password step
@@ -112,9 +117,7 @@ it and must not be deployed. Every security, abuse and retention value is
   wrong password: anyone can register an address with a password of their own, so a different answer would tell
   that nobody had verified it.
 - An account nobody verified gets no password reset link, so registering an alias of someone's mailbox cannot
-  spend the reset budget of its owner. `forgot-password` and `resend-verification` never answer in less than
-  300 ms (`IUniformDurationCommand`), above what their longest path takes, so their duration does not tell
-  whether the address has an account.
+  spend the reset budget of its owner.
 
 #### Staff roles and the data protection designation
 
@@ -211,9 +214,9 @@ Each user chooses one second factor from their account:
 - **Email (default)**: a 6-digit code, emailed on the password step, stored as a keyed hash, expiring with the
   challenge, single use. The hash covers what the code was emailed for (`SecondFactorPurpose`), so a code only
   authorizes what its email named: one for a login deletes no account and changes no email. The password step
-  reuses a code sent within the last minute instead of resending; `POST /api/auth/login/two-factor/resend`
-  enforces the same 60-second cooldown. These codes pass the [email guard](#email-abuse-controls) under the
-  second-factor budgets.
+  reuses a login code sent within the last minute instead of resending, and replaces a code sent for anything
+  else; `POST /api/auth/login/two-factor/resend` enforces the same 60-second cooldown. These codes pass the
+  [email guard](#email-abuse-controls) under the second-factor budgets.
 - **Authenticator application**: RFC 6238 TOTP (HMAC-SHA1, 6 digits, 30-second steps, one step of clock
   drift) via Otp.NET; the project implements no cryptographic algorithm itself. Enrollment starts with the
   user's password and a current emailed code (`POST /api/me/confirmation-code`), stores the shared secret
@@ -311,9 +314,9 @@ the refetch that 1,000 open event pages send together when signups open; a reque
 limit holds none of those 64.
 
 Accounts without a staff role also have a budget of 200 requests in 24 hours for the endpoints marked
-`[LastingWrite]`: signing up and leaving, withdrawing a consent, rating, editing a profile and adding or
-deleting a dependent. Each such request can leave a copy in the [data history](#data-history), which is kept for
-years, so without it one account could fill the database.
+`[LastingWrite]`: signing up and leaving, withdrawing a consent, rating, editing a profile, changing the
+password and adding or deleting a dependent. Each such request can leave a copy in the
+[data history](#data-history), which is kept for years, so without it one account could fill the database.
 
 nginx also caps what one address holds open: 1,200 requests, 200 of them with a body and 20 with a body that may
 not fit in memory (4 on the upload and email routes), out of 20,000 for the whole server. A client that sends

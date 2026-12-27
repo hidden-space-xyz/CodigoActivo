@@ -126,6 +126,19 @@ public sealed class CodigoActivoWebAppFactory : WebApplicationFactory<Program>, 
         );
     }
 
+    public WebApplicationFactory<Program> WithUniformDuration(UniformDurationOptions duration)
+    {
+        return Track(
+            WithWebHostBuilder(builder =>
+                builder.ConfigureTestServices(services =>
+                {
+                    services.RemoveAll<UniformDurationOptions>();
+                    services.AddSingleton(duration);
+                })
+            )
+        );
+    }
+
     private WebApplicationFactory<Program> Track(WebApplicationFactory<Program> factory)
     {
         derived.Add(factory);
@@ -192,6 +205,15 @@ public sealed class CodigoActivoWebAppFactory : WebApplicationFactory<Program>, 
 
             services.RemoveAll<ApiRateLimitOptions>();
             services.AddSingleton(UnboundedRateLimits());
+
+            services.RemoveAll<UniformDurationOptions>();
+            services.AddSingleton(
+                new UniformDurationOptions
+                {
+                    Minimum = TimeSpan.Zero,
+                    PasswordHashingMinimum = TimeSpan.Zero,
+                }
+            );
 
             services.RemoveAll<FileStorageOptions>();
             services.AddSingleton(new FileStorageOptions { RootPath = fileStorageRoot });

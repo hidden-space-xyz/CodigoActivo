@@ -559,17 +559,16 @@ never mutate, commit or invalidate caches.
 
 Commands load aggregates through repositories, call the domain and stage the changes; the decorator commits them
 and the committed domain events evict caches and run the effects. A handler saves on its own only when it must
-react to the outcome of the save (a unique violation answered as a conflict, file content to compensate) or when
-several saves form one transaction. `ICommand<TResult>` requires `TResult` to be a `Result`, so the decorators
-can refuse and commit every command alike. A command marked `IUniformDurationCommand`, which works longer when
-an account exists but must not tell, answers no sooner than `UniformDurationOptions.Minimum`. Commands return
-`Result`, or `Result<TId>` with the typed ID of what they create; they return data only when it exists nowhere
-else after the operation, such as the authenticator secret of `BeginAuthenticatorSetup`, the queued and skipped
-recipient counts of `SendEmail*` (`EmailDispatch`) or the number of rows a scheduled purge removed. The
-controller then runs the query that builds the HTTP response. Commands never call query handlers; they and the
-listeners may read the read store only for lookups that change nothing, each one reviewed in
-`HandlerConventionTests`: email audiences, the names a notification shows, the guardianship `ActingUserPolicy`
-checks, and the accounts a blocked data consultation searches, exports or holds, with their personal data copy.
+react to the outcome of the save (a unique violation answered as a conflict, file content to compensate) or
+when several saves form one transaction. `ICommand<TResult>` requires `TResult` to be a `Result`, so the
+decorators can refuse and commit every command alike. Commands return `Result`, or `Result<TId>` with the typed
+ID of what they create; they return data only when it exists nowhere else after the operation, such as the
+authenticator secret of `BeginAuthenticatorSetup`, the queued and skipped recipient counts of `SendEmail*`
+(`EmailDispatch`) or the number of rows a scheduled purge removed. The controller then runs the query that
+builds the HTTP response. Commands never call query handlers; they and the listeners may read the read store
+only for lookups that change nothing, each one reviewed in `HandlerConventionTests`: email audiences, the names
+a notification shows, the guardianship `ActingUserPolicy` checks, and the accounts a blocked data consultation
+searches, exports or holds, with their personal data copy.
 
 #### Auditing
 

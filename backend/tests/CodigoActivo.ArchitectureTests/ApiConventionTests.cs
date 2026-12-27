@@ -1,9 +1,11 @@
 using System.Reflection;
 using AwesomeAssertions;
+using CodigoActivo.API.Attributes;
 using CodigoActivo.API.Controllers.Abstractions;
 using CodigoActivo.API.Security;
 using CodigoActivo.Application.Abstractions.Messaging;
 using CodigoActivo.Application.Abstractions.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.RateLimiting;
@@ -104,6 +106,32 @@ public sealed class ApiConventionTests
         hashing.Should().HaveCountGreaterThan(10);
         marked.Select(ActionName).Should().BeEquivalentTo(hashing);
         outsideCredentials.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void AnonymousEndpointsThatTakeAnEmailAlwaysAnswerInAUniformDuration()
+    {
+        var actions = ProductionAssemblies.ControllerActions.ToList();
+
+        var takingAnEmail = actions
+            .Where(action => action.IsDefined(typeof(AllowAnonymousAttribute), inherit: false))
+            .Where(action =>
+                action
+                    .GetParameters()
+                    .Any(parameter =>
+                        parameter.IsDefined(typeof(FromBodyAttribute), inherit: false)
+                        && parameter.ParameterType.GetProperty("Email") is not null
+                    )
+            )
+            .Select(ActionName)
+            .ToList();
+        var marked = actions
+            .Where(action => action.IsDefined(typeof(UniformDurationAttribute), inherit: false))
+            .Select(ActionName)
+            .ToList();
+
+        takingAnEmail.Should().HaveCountGreaterThan(2);
+        marked.Should().BeEquivalentTo(takingAnEmail);
     }
 
     private static string ActionName(MethodInfo action)

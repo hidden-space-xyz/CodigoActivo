@@ -110,10 +110,11 @@ public sealed class LoginCommandHandler(
             return Error.Forbidden(DomainErrorCode.TwoFactorLocked);
         }
 
-        if (
-            user.TwoFactorMethod == TwoFactorMethod.Email
-            && !user.LoginCode.IsRecent(now, twoFactor.ResendCooldown)
-        )
+        var emailedJustNow =
+            user.LoginCode.IsRecent(now, twoFactor.ResendCooldown)
+            && SecondFactorCodes.HashFor(SecondFactorPurpose.Login, user.LoginCode.Hash)
+                is not null;
+        if (user.TwoFactorMethod == TwoFactorMethod.Email && !emailedJustNow)
         {
             var issued = await loginCodes.IssueAsync(user, now, ct);
             if (issued.IsFailure)

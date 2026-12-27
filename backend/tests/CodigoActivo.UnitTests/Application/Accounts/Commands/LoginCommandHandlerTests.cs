@@ -263,6 +263,21 @@ public sealed class LoginCommandHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsyncRecentCodeEmailedForAnotherPurposeEmailsALoginCode()
+    {
+        var user = Returns(NewUser());
+        PermissionGrants.ReceivesCode(user, clock, SecondFactorPurpose.AccountDeletion);
+
+        var result = await LoginAsync();
+
+        result.IsSuccess.Should().BeTrue();
+        var email = composer.Composed.Should().ContainSingle().Subject;
+        email.Name.Should().Be(nameof(IAccountEmailComposer.LoginCode));
+        user.LoginCode.Hash.Should()
+            .Be(FakeOneTimeCodeHasher.HashOf(SecondFactorPurpose.Login, email.Code!));
+    }
+
+    [Fact]
     public async Task HandleAsyncOldCodeOutsideCooldownIssuesANewOne()
     {
         var user = Returns(

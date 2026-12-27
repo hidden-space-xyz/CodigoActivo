@@ -63,7 +63,7 @@ public sealed class SecondFactorGuard(
                 && user.Authenticator.Accepts(matched),
             _ => otpValidator.IsCodeValid(
                 SecondFactorCodes.For(purpose, code),
-                user.LoginCode.UsableHash(now)
+                SecondFactorCodes.HashFor(purpose, user.LoginCode.UsableHash(now))
             ),
         };
 

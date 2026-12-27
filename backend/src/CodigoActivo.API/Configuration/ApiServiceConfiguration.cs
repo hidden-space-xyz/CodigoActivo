@@ -31,6 +31,7 @@ internal static class ApiServiceConfiguration
         builder.Services.AddSingleton<IRequestOrigin, HttpRequestOrigin>();
         builder.Services.AddScoped<SessionTicketValidator>();
         builder.Services.AddScoped<TwoFactorTicketValidator>();
+        builder.Services.AddSingleton(new UniformDurationOptions());
 
         builder.Services.AddRequestTracing();
         AddForwardedHeaders(builder.Services);
